@@ -1,0 +1,18 @@
+const express = require('express')
+const router = express.Router();
+const getAll_client = require('../../controllers/Leads/getAll_Leads')
+const bulkUploadLead = require('../../controllers/Leads/fileUploadLead')
+const update_Lead = require("../../controllers/Leads/update_Leads")
+const uploadFile = require('../../middlewares/uploadFile')
+const createLead = require('../../controllers/Leads/createLead')
+const deleteLead = require('../../controllers/Leads/deleteLead')
+
+router.get('/', getAll_client)
+router.post('/create_lead', createLead)
+router.post('/csv_upload', uploadFile.single('file'), bulkUploadLead)
+router.put('/:id',update_Lead )
+router.delete('/:id', deleteLead)
+module.exports = router 
+
+
+

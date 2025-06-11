@@ -1,0 +1,49 @@
+const express = require('express')
+const connectDb = require('./config/db')
+const clientRoutes = require('./routes/wordpress/clientRoute')
+const leads = require('./routes/frontend/lead')
+const authRoutes = require("./routes/frontend/authRoutes")
+const authMiddleware = require('./middlewares/autheMiddlware')
+const user = require('./routes/frontend/user')
+
+const app = express()
+const cors = require('cors')
+
+
+require('dotenv').config()
+app.use(express.json())
+
+
+app.use(cors())
+app.use(express.urlencoded({ extended: true }));
+
+
+// calling db connection
+connectDb()
+
+// for users
+app.use("/api/auth", authRoutes)
+
+
+// for wordpress webhook
+app.use('/wp_api', clientRoutes)
+
+// for leads
+app.use('/api/leads', authMiddleware,leads)
+
+
+// for users
+app.use('/api/users',authMiddleware ,user)
+
+
+
+app.get('/', (req, res) => {
+    res.cookie("name", "shivam patel")
+    res.send("<h1> hello this is crm server</h1>")
+})
+
+const PORT = process.env.PORT || 3000
+
+app.listen(PORT, () => {
+    console.log(`server is running on port ${PORT}`)
+})
