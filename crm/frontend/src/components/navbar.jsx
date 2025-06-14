@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from 'react-router-dom';
 import { useNavigate } from "react-router-dom";
 const Navbar = () => {
+  console.log("working")
   const navigate = useNavigate()
   return (
     <nav className="bg-gray-800 text-white px-6 py-4 flex justify-between items-center shadow-md">
