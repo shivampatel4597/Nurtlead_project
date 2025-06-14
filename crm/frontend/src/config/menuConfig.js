@@ -1,4 +1,4 @@
-import { Home, Users,UserPlus, ShoppingCart, BarChart2, Settings } from "lucide-react";
+import { Home, Users,UserPlus, ShoppingCart, BarChart2, Settings, ListChecks } from "lucide-react";
 export const menuItems = [
     { name: "Dashboard", path:"/dashboard",  icon: Home, },
    
@@ -6,5 +6,8 @@ export const menuItems = [
       { name: "Orders", path:"/orders", icon: ShoppingCart },
    
     { name: "User Management",  icon: UserPlus,  children : [ {name:"Manage User", path:"/manage_user"}, {name:"Roles & Permissions", path:"/roles_permission"}]},
+      { name: "Task", path:"/task", icon: ListChecks },
     { name: "Settings",path:"/dashboard/settings", icon: Settings },
+    
+
   ];

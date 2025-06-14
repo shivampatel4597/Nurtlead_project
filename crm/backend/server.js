@@ -5,7 +5,7 @@ const leads = require('./routes/frontend/lead')
 const authRoutes = require("./routes/frontend/authRoutes")
 const authMiddleware = require('./middlewares/autheMiddlware')
 const user = require('./routes/frontend/user')
-
+const task = require('./routes/frontend/task')
 const app = express()
 const cors = require('cors')
 
@@ -35,6 +35,8 @@ app.use('/api/leads', authMiddleware,leads)
 // for users
 app.use('/api/users',authMiddleware ,user)
 
+// for task assignment creation
+app.use('/api/task',authMiddleware ,task)
 
 
 app.get('/', (req, res) => {

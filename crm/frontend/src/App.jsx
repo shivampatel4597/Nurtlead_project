@@ -15,6 +15,7 @@ import Roles_permission from './Pages/Roles_permission'
 import EditUser from './Pages/EditUser'
 import Customer from './Pages/Customer'
 import Sign from './Pages/Sign'
+import Task_page from './Pages/Task_page'
 
 
 function App() {
@@ -49,6 +50,9 @@ function App() {
 
            {/* for customers */}
            <Route path='customers' element={<Customer/>}/>
+
+           {/* for task */}
+           <Route path='/task' element={<Task_page/>}/>
        
         </Route>
       </Routes>
