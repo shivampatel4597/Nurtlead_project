@@ -25,12 +25,12 @@ const CreateLead = () => {
     // you can send `data` to backend here
     setLoading(false)
 
-    navigate('/dashboard/Leads')
+    navigate('/Leads')
   };
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-900 p-4 ">
-  <div className="w-full max-w-4xl bg-[#1F2937]  rounded-lg shadow-md md:flex-row overflow-hidden">
+  <div className="w-full max-w-2xl bg-[#1F2937]  rounded-lg shadow-md md:flex-row overflow-hidden">
         
         {/* Left Image Section */}
        
@@ -84,7 +84,7 @@ const CreateLead = () => {
 
             {/* Mobile Input */}
             <div>
-                 <label htmlFor="phone" className="block mb-1 font-medium text-gray-700">Phone no</label>
+                 <label htmlFor="phone" className="block mb-1 font-medium text-white">Phone no</label>
               <input
               id="phone"
                 type="tel"

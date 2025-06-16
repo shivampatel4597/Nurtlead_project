@@ -6,7 +6,7 @@ import axiosInstance from '../../axios_utilities/axios_instance';
 export const fetchUsers = createAsyncThunk('users/all_users', async () => {
     console.log("workign")
   const res = await axiosInstance.get('/users');
-  console.log(res.data)
+  // console.log(res.data)
   return res.data;
 
 });

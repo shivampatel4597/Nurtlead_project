@@ -102,7 +102,7 @@ const Roles_permission = () => {
                 </button>
               )}
 
-              <button onClick={() => navigate(`/dashboard/editUsers/${id}`)}>
+              <button onClick={() => navigate(`/editUsers/${id}`)}>
                 <PenBox className="text-white cursor-pointer hover:bg-green-600 bg-green-500 p-[2px] rounded-sm" />
               </button>
         
@@ -121,12 +121,18 @@ const Roles_permission = () => {
     dispatch(fetchUsers())  // 🔥 this is how you run it
   }, [dispatch])
 
-  const data = useMemo(() => users || [], [users])
+  const data = useMemo(() => users , [users])
+  console.log(data)
   const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() })
 
+if (loading) {
+  return (
+  <div className="flex items-center justify-center min-h-screen">
+    <span className="loader"></span>
+  </div>
+) }
 
 
-  if (loading) return <p>Loading...</p>
   if (error) return <p>Error: {error}</p>
   // console.log(leads)
 
@@ -136,15 +142,10 @@ const Roles_permission = () => {
  {/* Sidebar */}
  <View_user showRightSidebar={showRightSidebar} setShowRightSidebar={setShowRightSidebar} selectedUser={selectedUser}  />
 
-
-
-
-
-
 {/* main content */}
     <div className="flex-1 flex flex-col">
      <div className="p-[2vw] border-b-2 border-gray-600 flex items-center justify-end">
-        <button className="px-4 py-2 font-md rounded-md bg-blue-500 cursor-pointer text-white hover:bg-blue-600" onClick={() => navigate('/dashboard/createLeads')} >Add User</button>
+        <button className="px-4 py-2 font-md rounded-md bg-blue-500 cursor-pointer text-white hover:bg-blue-600" onClick={() => navigate('/createLeads')} >Add User</button>
       </div>
       <div className="w-full mt-15   bg-[#1F2937] p-[2vw] rounded-xl overflow-x-auto">
         <table className="min-w-full   text-[#9CA3AF] ">
@@ -159,7 +160,9 @@ const Roles_permission = () => {
               </tr>
             ))}
           </thead>
+
           {/* table body data */}
+      
           <tbody>
             {table.getRowModel().rows.map(row => (
               <tr key={row.id}>

@@ -4,10 +4,13 @@ const jwt = require('jsonwebtoken')
  const authMiddleware = (req, res, next)=>{
     console.log("inside auth middlware")
   const authHeader = req.headers.authorization;
+
+
+
   const token = authHeader.split(" ")[1]
 
 
-console.log(token)
+console.log("token",token)
 
 if(!token){
 
@@ -26,7 +29,8 @@ const decoded = jwt.verify(token, process.env.JWT_SECRET)
  next()
 }
 catch(err){
-    req.user = null
+ console.log("❌ Invalid token:", err.message);
+    return res.status(403).json({ message: "Invalid or expired token" });
 }
 
 

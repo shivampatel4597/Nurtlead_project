@@ -1,11 +1,17 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "../../axios_utilities/axios_instance";
 
-export const login = createAsyncThunk("login", async({login_details})=>{
+export const login = createAsyncThunk("login", async({login_details},{rejectWithValue})=>{
+  try{
     const res = await axiosInstance.post("auth/user_login",login_details )
        console.log(res.data)
        localStorage.setItem("access_token", res.data.token)
+       console.log(res.data)
        return res.data
+  } catch(err){
+    return rejectWithValue(err.response.data)
+  }
+   
 })
 
 export const logout = createAsyncThunk("logout", async()=>{
@@ -18,7 +24,7 @@ export const logout = createAsyncThunk("logout", async()=>{
 export const authSlice = createSlice({
      name:"auth",
     initialState :{
-      access_token :null || localStorage.getItem("access_token")
+      access_token :localStorage.getItem("access_token")  || null 
     },
 
     reducers: {},

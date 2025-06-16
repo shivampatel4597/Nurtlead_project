@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux'
 import { updateLeads } from '../redux/features/leadSlice';
+import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import { LoaderCircle, X } from 'lucide-react';
 import { useParams } from 'react-router-dom';
@@ -22,7 +23,7 @@ const EditLead = () => {
     useEffect(() => {
         if (user) {
             reset({ name: user.name || "", email: user.email || "", phone: user.phone || "",
-                 priority: user.priority || "", status: user.status || "", note:user.note || "" })
+                 priority: user.priority.toUpperCase() || "", status: user.status.toUpperCase() || "", note:user.note || "" })
         }
     }, [leads, reset])
 
@@ -30,13 +31,19 @@ const EditLead = () => {
     
   
 const onSubmit = async (formData) => {
-  try {
+
     setLoading(true);
-    await dispatch(updateLeads({ id, update: formData }));
-    navigate(-1);
-  } finally {
-    setLoading(false);
+   const result = await dispatch(updateLeads({ id, update: formData }));
+  if(updateLeads.fulfilled.match(result)){
+    toast.success(result.payload?.message)
   }
+  else{
+     toast.error(result.payload?.message)
+  }
+    navigate(-1);
+
+    setLoading(false);
+
 }
 
 
@@ -44,7 +51,7 @@ const onSubmit = async (formData) => {
         <>
 
             <div className="flex items-center justify-center min-h-screen bg-gray-900 p-4 ">
-                <div className="w-full max-w-4xl bg-[#1F2937]  rounded-lg shadow-md md:flex-row overflow-hidden">
+                <div className="w-full max-w-2xl  bg-[#1F2937]  rounded-lg shadow-md md:flex-row overflow-hidden">
 
                     {/* Left Image Section */}
 
@@ -125,10 +132,10 @@ const onSubmit = async (formData) => {
                                 <div className='w-full'>
                                     <label htmlFor="phone" className=" text-white block mb-1 font-medium text-gray-700">Priority</label>
                                     <select {...register("priority", { required: "Priority is required" })} className="w-1/2 px-4 py-2 border rounded-md bg-gray-100">
-
-                                        <option>High</option>
-                                        <option>Medium</option>
-                                        <option>Low</option>
+                                          <option value="">Select...</option>
+                                        <option>HIGH</option>
+                                        <option>MEDIUM</option>
+                                        <option>LOW</option>
                                     </select>
                                     {errors.priority && (
                                         <p className="text-red-500 text-sm mt-1">{errors.priority.message}</p>
@@ -138,11 +145,11 @@ const onSubmit = async (formData) => {
                                 <div className='w-full'>
                                     <label htmlFor="phone" className=" text-white block mb-1 font-medium text-gray-700">Status</label>
                                     <select {...register("status", { required: "status is required" })} className="w-1/2 px-4 py-2 border rounded-md bg-gray-100">
-
-                                        <option>Active</option>
-                                        <option>Inactive</option>
-                                        <option>Pending</option>
-                                            <option>Converted</option>
+                                     <option value="">Select...</option>
+                                        <option>ACTIVE</option>
+                                        <option>INACTIVE</option>
+                                        <option>PENDING</option>
+                                            <option>CONVERTED</option>
                                     </select>
                                     {errors.status && (
                                         <p className="text-red-500 text-sm mt-1">{errors.status.message}</p>

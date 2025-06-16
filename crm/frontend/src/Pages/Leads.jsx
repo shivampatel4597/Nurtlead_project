@@ -63,17 +63,17 @@ const LeadsTable = () => {
 columnHelper.accessor("priority", {
   header: "Priority",
   cell: info => {
-    const value = info.getValue();
+    const value = info.getValue().toUpperCase();
 
     let color = "";
     switch (value) {
-      case "High":
+      case "HIGH":
         color = "bg-red-500 text-white";
         break;
-      case "Medium":
+      case "MEDIUM":
         color = "bg-yellow-500 text-white";
         break;
-      case "Low":
+      case "LOW":
         color = "bg-green-500 text-white";
         break;
       default:
@@ -92,23 +92,23 @@ columnHelper.accessor("priority", {
     
     cell: info => {
       
-    let value = info.getValue()
+    let value = info.getValue().toUpperCase()
   
      let color = ""
      switch(value){
-      case  "Active":
+      case  "ACTIVE":
       color = "bg-green-500 text-white"
       break;
 
-      case "Inactive" :
+      case "INACTIVE" :
         color = "bg-red-500 text-white"
         break;
 
-        case "Pending" :
+        case "PENDING" :
         color = "bg-yellow-500 text-white"
         break;
 
-          case  "Converted":
+          case  "CONVERTED":
       color = "bg-blue-500 text-white"
       break;
      }
@@ -138,7 +138,7 @@ columnHelper.accessor("priority", {
         </button>
         )}
        
-        <button onClick={() => navigate(`/dashboard/editLeads/${id}`)}>
+        <button onClick={() => navigate(`/editLeads/${id}`)}>
           <PenBox className="text-white cursor-pointer hover:bg-green-600 bg-green-500 p-[2px] rounded-sm" />
         </button>
         <button onClick={()=>handleDeleteUser(id)}>
@@ -157,13 +157,19 @@ columnHelper.accessor("priority", {
   }, [dispatch])
 
 const data = useMemo(()=> leads || [] , [leads])
+console.log("data is ", data)
   const table = useReactTable({data, columns, getCoreRowModel: getCoreRowModel()})
 
  
 
-  if (loading) return <p>Loading...</p>
+ if (loading) return (
+  <div className="flex items-center justify-center min-h-screen">
+    <span className="loader"></span>
+  </div>
+);
+
   if (error) return <p>Error: {error}</p>
-  console.log(leads)
+  // console.log(leads)
 
   return (
     <>
@@ -177,7 +183,7 @@ const data = useMemo(()=> leads || [] , [leads])
 </div>
  
       <button className="px-4 py-2 font-md rounded-md bg-blue-500 cursor-pointer text-white 
-      hover:bg-blue-600" onClick={()=>navigate('/dashboard/createLeads')} >Add Lead</button>
+      hover:bg-blue-600" onClick={()=>navigate('/createLeads')} >Add Lead</button>
         
    
     </div>

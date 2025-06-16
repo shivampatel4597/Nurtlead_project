@@ -1,0 +1,30 @@
+import React from 'react'
+import { Moon, Sun , Grid2x2Plus,Bell } from 'lucide-react';
+const Dashboard_header = () => {
+  return (
+   <>
+   <div className='w-full flex items-center justify-between mb-2 '>
+    {/* left sec */}
+<div className='w-1/2 p-2 '>
+<input type='text' className='w-2/3 bg-gray-200 border-1 border-white py-2 px-3 rounded-md' placeholder='Search'/>
+</div>
+
+{/* right sec */}
+<div className='flex items-center gap-4'>
+    {/* dark-light mode */}
+    <div className='flex  items-center border-1 bordere-gray-300 gap-4 p-2 rounded-md cursor-pointer bg-white'>
+<Moon size={28} className='p-1 bg-black text-white rounded-md'/>  <Sun className='text-yellow-500'/>
+    </div>
+    {/* notification */}
+    <Bell size={40} className='p-2 bg-gray-100 text-gray-600 rounded-md cursor-pointer'/>
+    <Grid2x2Plus size={40} className='p-2 bg-gray-100 text-gray-600 rounded-md cursor-pointer'/>
+</div>
+  
+
+</div>
+  
+   </>
+  )
+}
+
+export default Dashboard_header

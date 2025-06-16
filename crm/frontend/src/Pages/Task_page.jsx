@@ -1,16 +1,35 @@
-import React from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-
+import { useSelector, useDispatch } from 'react-redux'
 import { Plus , Search, EllipsisVertical, CalendarDays, Star } from 'lucide-react'
-
+import { getTask } from '../redux/features/taskSlice'
 import Task_date_categrzn from '../components/Task_date_categrzn'
 import Add_task from '../components/Add_task'
 const Task_page = () => {
+      const [showRightSidebar, setShowRightSidebar] = useState(false);
+
     const navigate = useNavigate()
+ const dispatch = useDispatch()
+   const ALL_task = useSelector(state => state.task.task)
+   const[search, setSearch] = useState("")
+   const[debouncedsearch, setDebouncedSearch] = useState(search)
 
-       const [showRightSidebar, setShowRightSidebar] = useState(false);
+useEffect(()=>{
+  if(ALL_task.length == 0){
+ dispatch(getTask())
+  }
+ 
+},[dispatch, ALL_task ])
 
+
+useEffect(()=>{
+  const timeout= setTimeout(()=>{
+    setDebouncedSearch(search)
+  },300)
+
+  return clearTimeout(timeout)
+},[search])
 
   return (
    <>
@@ -33,7 +52,7 @@ const Task_page = () => {
 
 {/* date section start here */}
              
-      <Task_date_categrzn/>
+      <Task_date_categrzn ALL_task ={ALL_task}/>
         
     
         </div>

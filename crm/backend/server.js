@@ -29,11 +29,11 @@ app.use("/api/auth", authRoutes)
 app.use('/wp_api', clientRoutes)
 
 // for leads
-app.use('/api/leads', authMiddleware,leads)
+app.use('/api/leads', leads)
 
 
 // for users
-app.use('/api/users',authMiddleware ,user)
+app.use('/api/users' ,user)
 
 // for task assignment creation
 app.use('/api/task',authMiddleware ,task)

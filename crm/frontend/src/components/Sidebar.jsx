@@ -3,14 +3,16 @@ import { Link } from "react-router-dom";
 import { Menu, X,  ChevronDown, ChevronRight} from "lucide-react";
 import { menuItems } from "../config/menuConfig";
 
+
 const Sidebar = ({ isOpen, setIsOpen }) => {
+
   const[openMenu, setOpenMenu] = useState({})
   const handleSubmenu = (name)=>{
     setOpenMenu((prev)=>({...prev, [name] : !prev[name]}))
   }
   return (
     <aside className="flex flex-col fixed top-0 left-0 h-screen bg-gray-800 text-white overflow-y-auto shadow-lg">
-      <div className={`${isOpen ? "w-55" : "w-20"} transition-all duration-300 overflow-hidden`}>
+      <div className={`${isOpen ? "w-55" : "w-20"} transition-all duration-300 overflow-hidden `} >
         <div className="flex items-center justify-between p-4 border-b border-gray-700">
           <h2
             className={`text-xl font-bold transition-opacity duration-200 ${
@@ -24,7 +26,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             className="transition-transform duration-300"
           >
             <span
-              className="inline-block transition-transform duration-300"
+              className="inline-block transition-transform duration-300 cursor-pointer"
               style={{ transform: isOpen ? "rotate(90deg)" : "rotate(0deg)" }}
             >
               {isOpen ? <X /> : <Menu />}

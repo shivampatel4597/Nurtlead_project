@@ -9,7 +9,7 @@ const updateLead = async(req,res)=>{
             $set: updatedData
         },
     {new : true})
-    res.status(200).json(updatedLead )
+    res.status(200).json({message:"Updated succesfully"})
 
     }
 

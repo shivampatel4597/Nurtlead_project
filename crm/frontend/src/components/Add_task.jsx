@@ -6,7 +6,7 @@ import { createTask } from '../redux/features/taskSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchUsers } from '../redux/features/userSlice';
 import { toast } from 'react-toastify';
-
+import { getTask } from '../redux/features/taskSlice';
 
 
 
@@ -21,21 +21,46 @@ const Add_task = ({ showRightSidebar, setShowRightSidebar }) => {
        }
    }, [dispatch])
 
-  console.log(users)
+
 
 const options = users.map((user)=>({
      value:user._id,  label: user.name
 }))
 
+const categoryOptions = [
+  { value: "Content & Design", label: "Content & Design" },
+  { value: "Video Editing", label: "Video Editing" },
+  { value: "Graphic Design", label: "Graphic Design" },
+  { value: "Social Media Posting", label: "Social Media Posting" },
+  { value: "Meta Ad", label: "Meta Ad" },
+  { value: "LMS", label: "LMS" },
+  { value: "Website", label: "Website" },
+  { value: "Landing Page", label: "Landing Page" },
+  { value: "E-Commerce", label: "E-Commerce" },
+  { value: "Customer Support", label: "Customer Support" },
+  { value: "Email", label: "Email" },
+  { value: "Meeting", label: "Meeting" },
+  { value: "Call", label: "Call" },
+  { value: "Other", label: "Other" }
+];
+
+
+
+
   const { register, handleSubmit, control, reset } = useForm()
 
   const onSubmit = async(data) => {
     console.log('Form Data:', data)
-    const payload = {...data,assignedTo: data.assignedTo.map((item)=> item.value)}
+    
+    const payload = {...data,assignedTo: data.assignedTo.map((item)=> item.value), category: data.category.value}
    setShowRightSidebar(false)
      const result =  await dispatch(createTask(payload))
+     dispatch(getTask())
+     console.log(result)
 if(createTask.fulfilled.match(result)){
+  console.log("hello")
  toast.success(result.payload.message)
+ 
 }else{
   toast.error(result.payload?.message)
 }
@@ -69,18 +94,33 @@ if(createTask.fulfilled.match(result)){
           {/* Category */}
           <div className="flex flex-col rounded-lg py-2 px-1 shadow-sm bg-[#171724]">
             <label htmlFor="category" className="text-md text-gray-400 mb-1">Category <span className='text-red-600'>*</span></label>
-            <div className='border-1 border-gray-500 px-2 py-1 rounded-md'>
-              <select
-                {...register('category')}
-                id="category"
-                className="w-full text-lg py-1 text-white bg-[#171724] focus:outline-none"
-              >
-                <option value="">Select...</option>
-                <option value="Email">Email</option>
-                <option value="Calls">Calls</option>
-                <option value="Meeting">Meeting</option>
-              </select>
-            </div>
+           
+            <Controller
+  name="category"
+  control={control}
+  render={({ field }) => (
+    <Select
+      {...field}
+      options={categoryOptions}
+      placeholder="Select..."
+   styles={{
+                    control: (base) => ({ ...base, backgroundColor: "#171724", color: 'white', boxShadow: "none" }),
+                    singleValue: (base) => ({ ...base,  color:"white", fontWeight: "bold"  }),
+                  
+                    option: (base) => ({
+                      ...base,
+                      backgroundColor: '#1f2937',
+                      color: 'white',
+                      fontWeight: 'bold'
+                    }),
+                  }}
+    />
+  )}
+/>
+            
+         
+
+           
           </div>
 
           {/* Responsible Persons */}
@@ -96,7 +136,7 @@ if(createTask.fulfilled.match(result)){
                   options={options}
                   styles={{
                     control: (base) => ({ ...base, backgroundColor: "#171724", color: 'white', boxShadow: "none" }),
-                    multiValue: (base) => ({ ...base, backgroundColor: 'red' }),
+                    multiValue: (base) => ({ ...base, backgroundColor: 'blue' }),
                     multiValueLabel: (base) => ({ ...base, color: 'white', fontWeight: "bold" }),
                     option: (base) => ({
                       ...base,
@@ -119,7 +159,8 @@ if(createTask.fulfilled.match(result)){
                   {...register('startDate')}
                   type='date'
                   id='startDate'
-                  className="w-full text-lg text-gray-500 focus:outline-none"
+                  defaultValue={new Date().toISOString().split('T')[0]}
+                  className="w-full text-lg text-gray-500 focus:outline-none cursor-pointer"
                 />
               </div>
             </div>
@@ -131,7 +172,7 @@ if(createTask.fulfilled.match(result)){
                   {...register('dueDate')}
                   type='date'
                   id='dueDate'
-                  className="w-full text-lg text-gray-500 focus:outline-none"
+                  className="w-full text-lg text-gray-500 focus:outline-none cursor-pointer"
                 />
               </div>
             </div>
@@ -145,7 +186,7 @@ if(createTask.fulfilled.match(result)){
                 <select
                   {...register('priority')}
                   id="priority"
-                  className="w-full text-lg py-1 text-white bg-[#171724] focus:outline-none"
+                  className="w-full text-lg py-1 text-white bg-[#171724] focus:outline-none cursor-pointer"
                 >
                   <option value="">Select...</option>
                   <option value="High">High</option>
@@ -161,7 +202,7 @@ if(createTask.fulfilled.match(result)){
                 <select
                   {...register('status')}
                   id="status"
-                  className="w-full text-lg py-1 text-white bg-[#171724] focus:outline-none"
+                  className="w-full text-lg py-1 text-white bg-[#171724] focus:outline-none cursor-pointer"
                 >
                       <option value="">Select...</option>
                   <option value="Pending">Pending</option>
@@ -175,19 +216,19 @@ if(createTask.fulfilled.match(result)){
 
 
 <div className='flex items-center justify-end gap-8'>
-    <div className="text-right pt-4">
+    <div className="text-right pt-4 ">
             <button  onClick={()=>reset()}
               type="button"
-              className="bg-red-600 px-4 py-2 rounded text-white hover:bg-red-700 transition"
+              className="bg-red-600 px-4 py-2 rounded text-white hover:bg-red-700 transition cursor-pointer"
             >
             Cancel
             </button>
           </div>
           {/* Submit Button */}
-          <div className="text-right pt-4">
+          <div className="text-right pt-4 ">
             <button
               type="submit"
-              className="bg-blue-600 px-4 py-2 rounded text-white hover:bg-blue-700 transition"
+              className="bg-blue-600 px-4 py-2 rounded text-white hover:bg-blue-700 transition cursor-pointer"
             >
               Save Task
             </button>

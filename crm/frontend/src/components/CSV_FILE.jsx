@@ -25,7 +25,7 @@ const CSV_FILE = ({setShowImportBox}) => {
 
     const handleSubmit = async (e)=>{
        e.preventDefault()
-       console.log(file)
+     
 
        try{
            await dispatch(csvUpload(file)).unwrap()

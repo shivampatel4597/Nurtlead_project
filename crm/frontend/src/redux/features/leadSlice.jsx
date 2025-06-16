@@ -9,10 +9,17 @@ export const fetchLeads = createAsyncThunk("leads/all_leads", async () => {
     return res.data;
 })
 
-export const updateLeads = createAsyncThunk("leads/update", async({id, update})=>{
-    const  res = await axiosInstance.put(`/leads/${id}`, update)
+export const updateLeads = createAsyncThunk("leads/update", async({id, update}, {rejectWithValue})=>{
+
+    try{
+ const  res = await axiosInstance.put(`/leads/${id}`, update)
   
     return res.data
+    }
+    catch(err){
+        return rejectWithValue(err.response.data)
+    }
+   
 })
 export const createLeads = createAsyncThunk("leads/createlead", async({user})=>{
     console.log("in userslice", user)

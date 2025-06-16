@@ -6,7 +6,7 @@ const View_lead = ({showRightSidebar, setShowRightSidebar, selectedUser}) => {
     const leads = useSelector(state => state.lead.leads)
     console.log(leads)
       const data = leads.filter((lead,index)=> lead._id == selectedUser)
-      console.log(data)
+     
   return (
 <>
   <div className={`fixed top-0 right-0 h-full w-1/2 bg-gray-600 overflow-y-auto text-white p-6 transform ${showRightSidebar ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 ease-in-out z-50`}>

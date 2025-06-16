@@ -19,7 +19,7 @@ const hashedPassword = await bcrypt.hash(password, 10)
 
 // create user in User_Auth model
 
-const newUser = new User_Auth({userName,password: hashedPassword, role})
+const newUser = new User_Auth({userName,email,password: hashedPassword, role})
 console.log(newUser)
 const savedUser = await newUser.save()
 
@@ -46,25 +46,29 @@ const login = async(req, res)=>{
         const {email, password} = req.body
   
     const user = await User.findOne({email}).populate("userId")
-   
-    const userPassword = user.userId.password
+
     if(!user){
-     res.status(401).json({message: `user with email ${email} not found`})
+     res.status(401).json({message: `Email not found`})
     }
+
+       const userEmail = user.userId.email
+    const userPassword = user.userId.password
 
     const isMatch = await bcrypt.compare(password, userPassword)
 
     if(!isMatch){
-        return res.status(400).json({message : `invalid credentials`})
-    }
+            
+        return res.status(400).json({message : `Password not match`})
+                }
 
     // generate token
-    const token = jwt.sign({id: user._id, role: user.userId.role}, process.env.JWT_SECRET, {expiresIn:"1d"})
+    const token = jwt.sign({id: user._id, role: user.userId.role}, process.env.JWT_SECRET, {expiresIn:"7d"})
 
-    res.status(200).json({token ,user: user._id, email:user.email})
+    res.status(200).json({token ,user:{user:user._id, email:user.email}, message: "Login is succesfull" })
+
     }
-    catch(err){
-         res.status(500).json({message: "something went wrong"})
+    catch(err){  
+         res.status(500).json({message: "something went wrong"}) 
     }
   
 

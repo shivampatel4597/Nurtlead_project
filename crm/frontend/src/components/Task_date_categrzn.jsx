@@ -42,8 +42,8 @@ const TaskCard = ({ task }) => {
           </button>
           <p className="font-bold text-white">{task.title}</p>
           <div className="flex items-center gap-2">
-            <p className="px-2 bg-pink-600 rounded-md font-md text-white">Calls</p>
-            <p className="px-2 bg-blue-600 rounded-md font-md text-white">Pending</p>
+            <p className="px-2 bg-purple-600 rounded-md font-md text-white">{task.category}</p>
+            <p className="px-2 bg-blue-600 rounded-md font-md text-white">{task.status}</p>
           </div>
         </div>
 
@@ -81,40 +81,47 @@ const TaskCard = ({ task }) => {
   );
 };
 
-const Task_date_categrzn = () => {
+const Task_date_categrzn = ({ALL_task }) => {
+
+  if (!Array.isArray(ALL_task) || ALL_task.length === 0) {
+  console.log("Tasks are initially empty");
+}
+
     const[hide, setHide] = useState({yesterday:false, other:{}})
+    console.log(ALL_task.task || [] )
+    
+ 
 
-  const tasks = [
-    { title: "Call Client A", createdAt: "2025-06-11T10:00:00Z" },
-    { title: "Team Standup", createdAt: "2025-06-11T14:00:00Z" },
-    { title: "Email to HR", createdAt: "2025-06-10T09:00:00Z" },
-    { title: "Review Pull Request", createdAt: "2025-06-10T16:30:00Z" },
-    { title: "Submit Report", createdAt: "2025-06-08T08:00:00Z" },
-    { title: "Bug Fixes", createdAt: "2025-06-03T12:00:00Z" },
-    { title: "Team Meeting", createdAt: "2025-05-25T12:00:00Z" },
-    { title: "Client Feedback", createdAt: "2025-05-15T10:00:00Z" }
-  ];
-
-  const data = groupTask(tasks);
+  const data = groupTask(ALL_task || []);
 
   return (
     <div className="w-full px-4">
       {/* Today */}
-      {data.today.length > 0 && (
-        <>
-        <div>
-            <div className='flex items-center justify-between'>
-       <h1 className="text-xl font-bold mt-6 mb-2">Today</h1>
-       <button>click</button>
-            </div>
-      
-          {data.today.map((task, idx) => (
-            <TaskCard task={task} key={`today-${idx}`} />
-          ))}
-        </div>
-          
-        </>
-      )}
+   {/* Today */}
+{data.today.length > 0 && (
+  <div>
+    <div className='flex items-center justify-between'>
+      <h1 className="text-xl text-white font-bold mt-6 mb-2">Today</h1>
+      <button 
+        className='cursor-pointer'
+        onClick={() => setHide((prev) => ({ ...prev, today: !prev.today }))}
+      >
+        {hide.today ? (
+          <ChevronRight className='text-white font-bold' />
+        ) : (
+          <ChevronDown className='text-white font-bold' />
+        )}
+      </button>
+    </div>
+
+    <div className={`${hide.today ? 'hidden' : 'block'}`}>
+      {data.today.map((task, idx) => (
+        <TaskCard task={task} key={`today-${idx}`} />
+      ))}
+    </div>
+  </div>
+)}
+
 
       {/* Yesterday */}
       {data.yesterday.length > 0 && (

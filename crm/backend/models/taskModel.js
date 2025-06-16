@@ -9,7 +9,7 @@ const taskSchema = new mongoose.Schema({
     status:{
         type:String, enum:["Pending", "Inprogress", "Completed"], default:"Pending"
     },
-    category:{type:String, enum:["Email","Calls", "Meeting"]},
+    category:{type:String},
     priority:{type:String, enum:["High", "Medium", "Low"]},
     startDate:{type:Date},
     endDate:{type:Date}
