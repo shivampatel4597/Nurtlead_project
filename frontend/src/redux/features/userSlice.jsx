@@ -1,0 +1,73 @@
+// src/App/features/userSlice.jsx
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import axiosInstance from '../../axios_utilities/axios_instance';
+
+// Async thunks for user
+export const fetchUsers = createAsyncThunk('users/all_users', async () => {
+    console.log("workign")
+  const res = await axiosInstance.get('/users');
+  // console.log(res.data)
+  return res.data;
+
+});
+
+export const createUser = createAsyncThunk('users/create',    async (user) => {
+  const res = await axiosInstance.post('/users/create_user', user);
+  return res.data;
+});
+
+export const updateUser = createAsyncThunk('users/update', async ({ id, update }) => {
+  const res = await axiosInstance.put(`/users/${id}`, update);
+  return res.data;
+});
+
+export const deleteUser = createAsyncThunk('delete/user',async({id})=>{
+  const res = await axiosInstance.delete(`/users/${id}`)
+  return res.data
+})
+// Slice
+const userSlice = createSlice({
+  name: 'user',
+  initialState: {
+    users: [],
+    loading: false,
+    error: null
+  },
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchUsers.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(fetchUsers.fulfilled, (state, action) => {
+        state.loading = false;
+        state.users = action.payload;
+      })
+      .addCase(fetchUsers.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message;
+      })
+
+      // Create user
+      .addCase(createUser.fulfilled, (state, action) => {
+        state.users.push(action.payload);
+      })
+
+      // Update user
+      .addCase(updateUser.fulfilled, (state, action) => {
+        const updatedUser = action.payload;
+        const index = state.users.findIndex(user => user._id === updatedUser._id);
+        if (index !== -1) {
+          state.users[index] = updatedUser;
+        }
+      })
+
+      // delete user
+      .addCase(deleteUser.fulfilled, (state, action)=>{
+        const deletedUser_id = action.payload._id
+        state.users = state.users.filter((user)=> user._id !== deletedUser_id)
+      })
+  }
+});
+
+export default userSlice.reducer;
