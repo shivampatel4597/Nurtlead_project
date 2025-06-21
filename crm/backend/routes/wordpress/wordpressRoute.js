@@ -1,8 +1,9 @@
-const express = require('express')
+const express = require("express");
+const router = express.Router();
+const wordpressClient = require('../../controllers/wordpress/wordpressController')
 
-const router = express.Router()
-const addClient = require("../../controllers/wordpress/wordpressController")
+console.log("🔗 Setting up POST wordpress_submission route");
 
-router.post('/',addClient)
+router.post("/", wordpressClient);
 
-module.exports = router
+module.exports = router;
