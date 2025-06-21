@@ -1,35 +1,28 @@
-const submission = require("../../models/submission")
-
 const addClient = async (req, res) => {
-    try {
-        console.log(req.body.fields)
-        // const name = req.body.fields?.name?.value;
-        // const email = req.body.fields?.email?.value;
-        // const phone = req.body.fields?.message?.value;
+  try {
+    const { fields } = req.body;
 
-        // const submittedClient = await Client.findOne({ $or: [{ email }, { phone }] })
+    const name = fields?.name?.value;
+    const email = fields?.email?.value;
+    const phone = fields?.phone?.value || fields?.message?.value;
 
-        // if (existingClient) {
-        //     return res.status(400).json({
-        //         success: false,
-        //         message: 'Email or phone already exists',
-        //     })
-        // }
-        // const newClient = new Client({ name, email, phone })
-        // const savedClient = await newClient.save()
+    console.log("🚀 New WordPress submission received:");
+    console.log("Name:", name);
+    console.log("Email:", email);
+    console.log("Phone:", phone);
 
-        // console.log(name, email, phone)
-        // res.status(200).send("OK");
+    res.status(200).json({
+      success: true,
+      message: "Received submission successfully (not saved to DB)",
+    });
+  } catch (err) {
+    console.error("❌ Error in webhook handler:", err);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: err.message,
+    });
+  }
+};
 
-    } catch (err) {
-        res.status(500).json({
-            message: "error saving client",
-            error: err.message
-        })
-        console.log(err)
-    }
-
-
-}
-
-module.exports = addClient
+module.exports = addClient;

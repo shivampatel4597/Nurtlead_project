@@ -30,7 +30,7 @@ app.use("/api/auth", authRoutes)
 app.use('/api/wordpress_submission', wordpressSubmission)
 
 // for leads
-app.use('/api/leads', leads)
+app.use('/api/leads', authMiddleware,leads)
 
 // for customer 
 app.use('/api/customers', customers)
