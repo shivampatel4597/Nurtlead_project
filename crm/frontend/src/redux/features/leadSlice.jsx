@@ -21,9 +21,9 @@ export const updateLeads = createAsyncThunk("leads/update", async({id, update}, 
     }
    
 })
-export const createLeads = createAsyncThunk("leads/createlead", async({user})=>{
-    console.log("in userslice", user)
-    const res = await axiosInstance.post('/leads/create_lead', user)
+export const createLeads = createAsyncThunk("leads/createlead", async(finalLeads)=>{
+ 
+    const res = await axiosInstance.post('/leads/create_lead', finalLeads)
 
     return res.data
 })
@@ -56,6 +56,7 @@ const leadSlice = createSlice({
     reducers:{},
     extraReducers: (builder) =>{
         builder 
+        // for fetching leads
         .addCase(fetchLeads.pending, (state)=>{
             state.loading = true
         })

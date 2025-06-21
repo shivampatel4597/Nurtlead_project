@@ -1,11 +1,12 @@
 const express = require('express')
 const connectDb = require('./config/db')
-const clientRoutes = require('./routes/wordpress/clientRoute')
+const wordpressSubmission = require('./routes/wordpress/wordpressRoute')
 const leads = require('./routes/frontend/lead')
 const authRoutes = require("./routes/frontend/authRoutes")
 const authMiddleware = require('./middlewares/autheMiddlware')
 const user = require('./routes/frontend/user')
 const task = require('./routes/frontend/task')
+const customers = require('./routes/frontend/customer')
 const app = express()
 const cors = require('cors')
 
@@ -26,12 +27,13 @@ app.use("/api/auth", authRoutes)
 
 
 // for wordpress webhook
-app.use('/wp_api', clientRoutes)
+app.use('/api/wordpress_submission', wordpressSubmission)
 
 // for leads
 app.use('/api/leads', leads)
 
-
+// for customer 
+app.use('/api/customers', customers)
 // for users
 app.use('/api/users' ,user)
 

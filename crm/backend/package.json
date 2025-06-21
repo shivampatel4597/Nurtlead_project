@@ -4,7 +4,8 @@
   "description": "wordpress data to db",
   "main": "index.js",
   "scripts": {
-    "start": "nodemon server.js"
+    "start": "nodemon server.js",
+    "create:superadmin":"node controllers/superadmin/create_superadmin.js"
   },
   "author": "shivam patel",
   "license": "ISC",

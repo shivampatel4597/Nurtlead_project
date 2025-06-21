@@ -2,8 +2,8 @@ const mongoose = require('mongoose');
 
 const leadSchema = new mongoose.Schema({
     name: { type: String, required: true },
-    email: { type: String, required: true, unique: true },
-    phone: { type: String, required: true, unique: true },
+    email: { type: String, required: true  },
+    phone: { type: String, required: true},
 
     status: {
         type: String,
@@ -11,13 +11,8 @@ const leadSchema = new mongoose.Schema({
         default: 'pending',
         set: v => v.toLowerCase()
     },
-
-    category: {
-        type: String,
-        enum: ['form1', 'form2', 'form3'],
-        default: 'form3',
-        set: v => v.toLowerCase()
-    },
+ requirement: [{type:String}],
+  
 
     priority: {
         type: String,

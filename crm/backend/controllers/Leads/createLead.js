@@ -3,9 +3,10 @@ const Client =  require('../../models/clinetModel')
 const createClient = async(req,res)=>{
 
     try{
-           const {name, email, phone} = req.body
-
-          const user = new Client({name, email, phone})
+ 
+           const {name, email, phone, note, priority, status, requirement} = req.body
+     
+          const user = new Client({name, email, phone, note, priority, status, requirement})
             await user.save()
             res.status(200).send("OK")
     }

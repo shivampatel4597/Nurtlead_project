@@ -71,10 +71,10 @@ console.log(token || localStorage.getItem('access_token'))
                   type="email"
                   {...register("email", {
                     required: "Email is required",
-                    pattern: {
-                      value: /^[\w-]+@([\w-]+\.)+[\w-]{2,4}$/,
-                      message: "Enter a valid email"
-                    }
+                    // pattern: {
+                    //   value: /^[\w-]+@([\w-]+\.)+[\w-]{2,4}$/,
+                    //   message: "Enter a valid email"
+                    // }
                   })}
                   placeholder="Enter your email"
                   className="w-full px-4 py-2 border rounded-md bg-gray-100 focus:outline-none "

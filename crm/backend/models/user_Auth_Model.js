@@ -3,12 +3,15 @@ const mongoose = require('mongoose')
 
 
 const user_auth_Schema = new mongoose.Schema({
-    userName:{type:String, required:true},
+    userName:{type:String, required:true, trim:true},
     password:{type:String, required:true},
+      company: {type:mongoose.Schema.Types.ObjectId, ref: "companies", required:function(){
+        return this.role !== 'superadmin'
+      } },
     role: {
         type: String, required:true, enum:["superadmin", "admin","manager","hr", "user"]
     },
-    email:{type:String, required:true}
+    email:{type:String, required:true, trim:true}
 },{
     timestamps: true,
 })

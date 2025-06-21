@@ -16,6 +16,9 @@ import EditUser from './Pages/EditUser'
 import Customer from './Pages/Customer'
 import Sign from './Pages/Sign'
 import Task_page from './Pages/Task_page'
+import Register_companies from './Pages/Register_companies'
+import Submission from './Pages/Submission'
+import EditCustomer from './Pages/Editcustomer'
 
 
 function App() {
@@ -49,10 +52,18 @@ function App() {
            <Route path='editUsers/:id' element={<EditUser/>}/>
 
            {/* for customers */}
-           <Route path='customers' element={<Customer/>}/>
+           <Route path='/customers' element={<Customer/>}/>
+           <Route path='/editCustomers/:id' element={<EditCustomer/>}/>
+
+           {/* for submission */}
+           <Route path='/submission' element={<Submission/>}/>
 
            {/* for task */}
            <Route path='/task' element={<Task_page/>}/>
+
+           {/* for superadmin  */}
+           {/* registeredCompanies */}
+               <Route path='/registered_companies' element={<Register_companies/>}/>
        
         </Route>
       </Routes>

@@ -1,27 +1,39 @@
 import React from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
+import Select from 'react-select'
 import { useDispatch , useSelector} from 'react-redux';
 import { createLeads } from '../redux/features/leadSlice';
 import { LoaderCircle, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+
 const CreateLead = () => {
     const leads = useSelector(state => state.lead.leads)
-  console.log("edit form", leads)
+
   const[loading, setLoading] = React.useState(false)
  
 
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const {
+  const requirementOptions = [
+  { value: "Old Data", label: "Old Data" },
+  { value: "Website", label: "Website" },
+  { value: "Landing Page", label: "Landing Page" },
+  { value: "Blog", label: "Blog" },
+
+ 
+];
+  const {control,
     register,
     handleSubmit, reset,
     formState: { errors }
   } = useForm();
 
-  const onSubmit = async (user) => {
-    console.log(user);
+  const onSubmit = async (leads) => {
+   
+    const finalLeads = {...leads, requirement: leads.requirement.map((item)=> item.value)}
+     console.log("users are", finalLeads);
     setLoading(true)
-    await dispatch(createLeads({user}))
+    await dispatch(createLeads(finalLeads))
     // you can send `data` to backend here
     setLoading(false)
 
@@ -103,7 +115,73 @@ const CreateLead = () => {
               )}
             </div>
 
+               {/* Requirements */}
+          <div className="flex flex-col rounded-lg py-2 px-1 shadow-sm ">
+            <label htmlFor="persons" className="text-md text-gray-400 mb-1">Lead Requirements <span className='text-red-600'>*</span></label>
+            <Controller
+              name="requirement"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  isMulti
+                  options={requirementOptions}
+                  styles={{
+                    control: (base) => ({ ...base, backgroundColor: "white", color: 'white', boxShadow: "none" }),
+                    multiValue: (base) => ({ ...base, backgroundColor: 'blue' }),
+                    multiValueLabel: (base) => ({ ...base, color: 'white', fontWeight: "bold" }),
+                    option: (base) => ({
+                      ...base,
+                      backgroundColor: 'white',
+                      color: 'black',
+                      fontWeight: 'bold'
+                    }),
+                  }}
+                />
+              )}
+            />
+          </div>
 
+
+  <div className='w-full flex items-center gap-10 '>
+                                {/* priority*/}
+                                <div className='w-1/2 '>
+                                    <label htmlFor="phone" className=" text-white block mb-1 font-medium text-gray-700">Priority</label>
+                                    <select {...register("priority", { required: "Priority is required" })} className="w-full px-4 py-2 border rounded-md bg-gray-100">
+                                          <option value="">Select...</option>
+                                        <option>HIGH</option>
+                                        <option>MEDIUM</option>
+                                        <option>LOW</option>
+                                    </select>
+                                    {errors.priority && (
+                                        <p className="text-red-500 text-sm mt-1">{errors.priority.message}</p>
+                                    )}
+                                </div>
+                                {/* status*/}
+                                <div className='w-1/2'>
+                                    <label htmlFor="phone" className=" text-white block mb-1 font-medium text-gray-700">Status</label>
+                                    <select {...register("status", { required: "status is required" })} className="w-full px-4 py-2 border rounded-md bg-gray-100">
+                                     <option value="">Select...</option>
+                                        <option>ACTIVE</option>
+                                        <option>INACTIVE</option>
+                                        <option>PENDING</option>
+                                            <option>CONVERTED</option>
+                                    </select>
+                                    {errors.status && (
+                                        <p className="text-red-500 text-sm mt-1">{errors.status.message}</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* for notes */}
+                            <div>
+          <label htmlFor='note' className='text-white block mb-1 font-medium text-gray-700'>Note</label> 
+                             <input id="note" type='text' {...register("note", {required:"note is required"}) }   placeholder="Write your note"
+                                    className="w-full px-4 py-2 border rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500"/>
+                            </div>
+                            {errors.note && (
+                                 <p className="text-red-500 text-sm mt-1">{errors.note.message}</p>
+                            )}
             {/* Submit Button */}
             <div className='flex  items-center  justify-center gap-4 ' >
                <div className="text-center">

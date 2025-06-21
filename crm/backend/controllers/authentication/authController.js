@@ -1,77 +1,106 @@
-const bcrypt = require('bcrypt')
-const User_Auth = require("../../models/user_Auth_Model")
-const User = require('../../models/user_Model')
-const jwt = require('jsonwebtoken')
+const bcrypt = require('bcrypt');
+const User_Auth = require("../../models/user_Auth_Model");
+const User = require('../../models/user_Model');
+const Company = require('../../models/companyModel');
+const findOrCreateCompany = require('../../controllers/company/com_creation')
+const jwt = require('jsonwebtoken');
+
+const register = async (req, res) => {
+  try {
+    console.log("Reached register route");
+
+    const {
+      userName, password, role, name, email,
+      gender, company, phone, plan, status,
+      department, position, address
+    } = req.body;
+
+    // Check if email already exists
+    const existingUser = await User_Auth.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ message: "Email already exists" });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+        
+
+    // Create user_auth record
+    const newUser_auth = new User_Auth({
+      userName,
+      email,
+      password: hashedPassword,
+    
+      role,
+      
+    });
 
 
-const register = async (req, res)=>{
 
-    try{
-  console.log("reached here")
-const {userName, password, role, name, email, gender, phone, status, department, position, address} = req.body
-const existingUser = await User.findOne({email})
+  let companyDoc = await findOrCreateCompany({ company, plan, status, createdBy:newUser_auth._id });
 
-if(existingUser) return(res.status(400).json({message:"Email already exist"}))
-   
-
-const hashedPassword = await bcrypt.hash(password, 10)
  
+newUser_auth.company = companyDoc._id
+   
+const savedUser =await newUser_auth.save()
+console.log("saved user", savedUser)
+    // Create user details
+    const newUserDetails = new User({
+      userId: savedUser._id,
+      name,
+      email,
+      gender,
+      phone,
+      status,
+      department,
+      position,
+      address
+    });
 
-// create user in User_Auth model
+    await newUserDetails.save();
 
-const newUser = new User_Auth({userName,email,password: hashedPassword, role})
-console.log(newUser)
-const savedUser = await newUser.save()
+    res.status(201).json({ message: `User registered with username ${userName}` });
 
-//  Create entry in UserDetails and reference savedUser._id
-const new_details = new User({
-      userId :  savedUser._id,
-       name, email, gender, phone, status, department, position, address
+  } catch (error) {
+    console.error("Register error:", error);
+    res.status(500).json({ message: "Internal server error", error });
+  }
+};
 
-     })
+const login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
 
-await new_details.save()
-res.status(201).json({message: `user registerd with username ${userName}`})
+    const userDetails = await User_Auth.findOne({ email })
+    if (!userDetails) {
+      return res.status(401).json({ message: "Email not found" });
     }
-    catch(error){   
-         console.error("Register error:", error);
-        res.status(500).json(error)
+
+    const isMatch = await bcrypt.compare(password, userDetails.password);
+    if (!isMatch) {
+      return res.status(400).json({ message: "Incorrect password" });
     }
 
-}
+    const token = jwt.sign(
+      { id: userDetails._id, role: userDetails.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
 
-const login = async(req, res)=>{
+    res.status(200).json({
+      token,
+      user: {
+        userId: userDetails._id,
+        email: userDetails.email,
+        role: userDetails.role
+      },
+      message: "Login successful"
+    });
 
-    try{
-        const {email, password} = req.body
-  
-    const user = await User.findOne({email}).populate("userId")
+  } catch (err) {
+    console.error("Login error:", err);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
 
-    if(!user){
-     res.status(401).json({message: `Email not found`})
-    }
-
-       const userEmail = user.userId.email
-    const userPassword = user.userId.password
-
-    const isMatch = await bcrypt.compare(password, userPassword)
-
-    if(!isMatch){
-            
-        return res.status(400).json({message : `Password not match`})
-                }
-
-    // generate token
-    const token = jwt.sign({id: user._id, role: user.userId.role}, process.env.JWT_SECRET, {expiresIn:"7d"})
-
-    res.status(200).json({token ,user:{user:user._id, email:user.email}, message: "Login is succesfull" })
-
-    }
-    catch(err){  
-         res.status(500).json({message: "something went wrong"}) 
-    }
-  
-
-}
-
-module.exports = {register, login}
+module.exports = { register, login };

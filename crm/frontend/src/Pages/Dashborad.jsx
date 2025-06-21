@@ -3,20 +3,23 @@ import { User2Icon } from 'lucide-react';
 import { useState } from 'react';
 import Sidebar from '../components/Sidebar'
 import { cards } from '../config/dashobardCards';
+import { useNavigate } from 'react-router-dom';
+
 
 const Dashborad = () => {
-
+const navigate = useNavigate()
   return (
    <>
    <div>
       <h1 className='text-white font-bold text-2xl'>Dashboard</h1>
-<div className=' text-xl font-bold   flex items-start py-4  '>
+<div className=' text-xl font-bold   flex items-center justify-around py-4  bg-[#3C2371] '>
 
 
-    <div className='w-full px-6 py-8 bg-[#3C2371] text-white rounded-md'>
+    <div className='w-full px-6 py-8 text-white rounded-md'>
       <h1 className='text-4xl font-bold text-black mb-3'>welcome back Adrain </h1>
       <p className='text-sm'>14 new companies subscribed today</p>
     </div>
+  <button onClick={()=> navigate('/registered_companies')} className='px-4 py-3 bg-[#131022] text-sm text-white rounded-md mr-20 tracking-wider cursor-pointer'>Companies</button>
  
 </div>
 {/* cards stats  */}
