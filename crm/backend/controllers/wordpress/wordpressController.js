@@ -3,6 +3,7 @@ const addClient = async (req, res) => {
 
   try {
   const fields = req.body.fields;
+  console.log("see what i am getting",req.body.fields )
 
   const name = fields?.name?.value;
   const email = fields?.email?.value;
