@@ -1,15 +1,19 @@
+const SubmittedLead = require("../../models/submission")
 const addClient = async (req, res) => {
 
   try {
-         console.log("hitting")
+  const fields = req.body.fields;
 
-    console.log(req.body.fields)
-
+  const name = fields?.name?.value;
+  const email = fields?.email?.value;
+  const phone = fields?.phone?.value;
+ let submittedClient =  new SubmittedLead({name,email,phone})
+ await submittedClient.save()
   
 res.status(200).json({
   success: true,
-  message: "Received submission successfully",
-  data: req.body
+  message: "Received submissio successfully",
+
 });
 
   } catch (err) {
