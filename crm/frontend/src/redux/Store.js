@@ -1,21 +1,21 @@
-import { configureStore } from '@reduxjs/toolkit'
-import leadReducer from './features/leadSlice'
-import userReducer from './features/userSlice'
-import authReducer from './features/authSlice'
-import taskReducder from './features/taskSlice'
-import customerReducer from './features/customerSlice'
+import { configureStore } from '@reduxjs/toolkit';
 
-
-
+import leadReducer from './features/leadSlice';
+import userReducer from './features/userSlice';
+import authReducer from './features/authSlice';
+import taskReducder from './features/taskSlice';
+import customerReducer from './features/customerSlice';
+import submissionReducer from './features/submissionSlice'
 
 const store = configureStore({
-  reducer:{
+  reducer: {
     lead: leadReducer,
-    user:userReducer,
+    user: userReducer,
     auth: authReducer,
     task: taskReducder,
-    customer:customerReducer
+    customer: customerReducer,
+    submission: submissionReducer,
   }
-})
+});
 
-export default store
+export default store;
