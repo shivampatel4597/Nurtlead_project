@@ -19,6 +19,7 @@ import Task_page from './Pages/Task_page'
 import Register_companies from './Pages/Register_companies'
 import Submission from './Pages/Submission'
 import EditCustomer from './Pages/Editcustomer'
+import EditSubmission from './Pages/EditSubmission'
 
 
 function App() {
@@ -57,6 +58,7 @@ function App() {
 
            {/* for submission */}
            <Route path='/submission' element={<Submission/>}/>
+                <Route path='/editSubmissions/:id' element={<EditSubmission/>}/>
 
            {/* for task */}
            <Route path='/task' element={<Task_page/>}/>

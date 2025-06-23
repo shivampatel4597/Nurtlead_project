@@ -7,11 +7,12 @@ import {
   getPaginationRowModel,
 } from "@tanstack/react-table";
 import { fetchSubmission } from "../redux/features/submissionSlice";
+import { deleteSubmissions } from "../redux/features/submissionSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { EyeIcon, PenBox, Beer } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import CSV_FILE from "../components/CSV_FILE";
-import View_lead from "../components/View_lead";
+
+import View_submission from "../components/View_submission";
 
 const columnHelper = createColumnHelper();
 
@@ -65,10 +66,29 @@ const Submission = () => {
     );
   };
 
-  const handleViewLead = useCallback((id) => {
+   // for delete submissions
+      const handleDelete = async(id)=>{
+       const confirmDelete = window.confirm("Are you sure you want to delete this user?");
+        if (confirmDelete) {
+          try {
+            await dispatch(deleteSubmissions({ id }));
+            dispatch(fetchSubmission()); // Refresh after deletion
+          } catch (err) {
+            console.error("Failed to delete user", err);
+          }
+        }
+      }
+
+  // for view submissions
+  const handleView = useCallback((id) => {
     setShowRightSidebar(true);
     setSelectedUser(id);
   }, []);
+
+  // handle edit submission
+  const handleEdit = useCallback((id)=>{
+   navigate(`/editSubmissions/${id}`)
+  })
 
   const columns = useMemo(
     () => [
@@ -133,8 +153,14 @@ const Submission = () => {
           const id = info.row.original._id;
           return (
             <div className="flex items-center space-x-2">
-              <button onClick={() => handleViewLead(id)}>
+              <button onClick={() => handleView(id)}>
                 <EyeIcon className="text-white cursor-pointer hover:bg-blue-600 bg-blue-500 p-[2px] rounded-sm" />
+              </button>
+              <button onClick={() => handleEdit(id)}>
+                <PenBox className="text-white cursor-pointer hover:bg-green-600 bg-green-500 p-[2px] rounded-sm" />
+              </button>
+              <button onClick={() => handleDelete(id)}>
+                <Beer className="text-white cursor-pointer hover:bg-red-600 bg-red-500 p-[2px] rounded-sm" />
               </button>
             </div>
           );
@@ -182,11 +208,13 @@ const Submission = () => {
       
       </div>
 
-      <View_lead
-        showRightSidebar={showRightSidebar}
+<View_submission
+ showRightSidebar={showRightSidebar}
         setShowRightSidebar={setShowRightSidebar}
         selectedUser={selectedUser}
-      />
+
+/>
+     
 
       <div className="w-full mt-15 bg-[#1F2937] p-[2vw] rounded-xl overflow-x-auto">
         <table className="min-w-full text-[#9CA3AF]">
