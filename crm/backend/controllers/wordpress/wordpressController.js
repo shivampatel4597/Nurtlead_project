@@ -4,17 +4,17 @@ const addClient = async (req, res) => {
   try {
   const fields = req.body.fields;
     console.log("see what i am getting here",req.body)
-  console.log("see what i am getting in body",req.body.fields )
 
-  const name = fields?.name?.value;
-  const email = fields?.email?.value;
-  const phone = fields?.phone?.value;
+
+  const name = req.body.Name
+  const email = req.body.Email
+  const phone = req.body.Number
  let submittedClient =  new SubmittedLead({name,email,phone})
  await submittedClient.save()
   
 res.status(200).json({
   success: true,
-  message: "Received submissio successfully",
+  message: "You have successfully submitted your details.",
 
 });
 
