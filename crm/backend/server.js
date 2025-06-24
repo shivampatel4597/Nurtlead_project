@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 require('dotenv').config();
+console.log("Loaded MONGO_URI:", process.env.MONGO_URI);
+
 
 const connectDb = require('./config/db');
 const wordpressSubmission = require('./routes/wordpress/wordpressRoute');
