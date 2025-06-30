@@ -1,15 +1,77 @@
-const Company = require('../../models/companyModel')
+const Company = require('../../models/companyModel');
+const User_Auth = require("../../models/user_Auth_Model");
+const User = require("../../models/user_Model"); // Assuming this is where user details are stored
+const bcrypt = require('bcrypt');
 
-const findOrCreateCompany = async ({ company, plan, status,  createdBy }) => {
-    console.log('company is', company)
-  let companyDoc = await Company.findOne({ company });
+const findOrCreateCompany = async (req, res) => {
+  try {
+        console.log("reached here")
+    const {
+      userName,
+      password,
+      name,
+      email,
+      website,
+      companyName,
+      phone,
+      plan,
+      plan_type,
+      status,
+      address,
+    } = req.body;
 
-  if (!companyDoc) {
-    companyDoc = await new Company({ company, plan, status, createdBy }).save();
+
+    // 1. Check if company already exists
+    const existingCompany = await Company.findOne({ email });
+    if (existingCompany) {
+      return res.status(400).json({ message: "Company already exists" });
+    }
+
+    // 2. Hash the password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // 3. Create admin user
+    const user = await new User_Auth({
+      userName,
+      email,
+      password: hashedPassword,
+      role: "admin",
+    })
+
+    // 4. Create company linked to user
+    const companyCreated = await new Company({
+      companyName,
+      ownedBy: user._id,
+      email,
+      plan,
+      plan_type,
+      status,
+    }).save();
+
+    user.company = companyCreated._id
+
+    // 5. Link company ID to user
+    user.company = companyCreated._id;
+   const userCreated =await user.save();
+
+    // 6. Create user details
+    const newUserDetails = new User({
+      userId: userCreated._id,
+      name,
+      email,
+      website,
+      phone,
+      status,
+      address,
+    });
+    await newUserDetails.save();
+
+    res.status(201).json({ message: `'${companyName}' registered successfully.` });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Something went wrong", error: error.message });
   }
-
-  console.log(companyDoc)
-  return companyDoc;
 };
 
 module.exports = findOrCreateCompany;

@@ -3,14 +3,19 @@ const mongoose = require('mongoose');
 
 const user_Schema = new mongoose.Schema({
     userId: {type:mongoose.Schema.Types.ObjectId, ref: "User_Auth", required:true },
+      createdBy: {type:mongoose.Schema.Types.ObjectId, ref: "User_Auth", required:true },
     name:{type:String, required:true},
     email:{type:String, required:true,unique:true},
     gender:{type:String, enum:["male", "female", "others"]},
+      role: {
+        type: String, required:true, enum:["superadmin", "admin","manager","hr", "employee"]
+    },
     phone:{type:String, required:true,unique:true},
-    department:{type:String, required:true},
-    position:{type:String, required:true},
+    department:{type:String},
+    position:{type:String},
     address:{type:String, required:true},
-    status:{type:String, required:true}
+    status:{type:String, required:true},
+    website:{type:String}
 }, {timestamps:true})
 
 

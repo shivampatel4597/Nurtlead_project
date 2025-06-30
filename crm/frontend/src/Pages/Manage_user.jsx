@@ -62,15 +62,15 @@ const Roles_permission = () => {
 
         cell: info => {
 
-          let value = info.getValue()
+          let value = info.getValue().toUpperCase()
 
           let color = ""
           switch (value) {
-            case "Active":
+            case "ACTIVE":
               color = "bg-green-500 text-white"
               break;
 
-            case "Inactive":
+            case "INACTIVE":
               color = "bg-red-500 text-white"
               break;
 
@@ -145,7 +145,7 @@ if (loading) {
 {/* main content */}
     <div className="flex-1 flex flex-col">
      <div className="p-[2vw] border-b-2 border-gray-600 flex items-center justify-end">
-        <button className="px-4 py-2 font-md rounded-md bg-blue-500 cursor-pointer text-white hover:bg-blue-600" onClick={() => navigate('/createLeads')} >Add User</button>
+        <button className="px-4 py-2 font-md rounded-md bg-blue-500 cursor-pointer text-white hover:bg-blue-600" onClick={() => navigate('/create_employee')} >Add Employee</button>
       </div>
       <div className="w-full mt-15   bg-[#1F2937] p-[2vw] rounded-xl overflow-x-auto">
         <table className="min-w-full   text-[#9CA3AF] ">
@@ -164,16 +164,25 @@ if (loading) {
           {/* table body data */}
       
           <tbody>
-            {table.getRowModel().rows.map(row => (
-              <tr key={row.id}>
-                {row.getVisibleCells().map(cell => (
-                  <td key={cell.id} className="border-2 px-4 py-2 whitespace-nowrap">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
+  {table.getRowModel().rows.length === 0 ? (
+    <tr>
+      <td colSpan={columns.length} className="text-center text-white py-4 font-bold text-3xl">
+        No users found.
+      </td>
+    </tr>
+  ) : (
+    table.getRowModel().rows.map(row => (
+      <tr key={row.id}>
+        {row.getVisibleCells().map(cell => (
+          <td key={cell.id} className="border-2 px-4 py-2 whitespace-nowrap">
+            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+          </td>
+        ))}
+      </tr>
+    ))
+  )}
+</tbody>
+
         </table>
       </div>
 

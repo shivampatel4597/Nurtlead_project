@@ -1,14 +1,27 @@
 import React from 'react'
-
+import { registerCompanies } from '../redux/features/companySlice';
+import { fetchCompanies } from '../redux/features/companySlice';
 import { useForm, Controller } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import { useDispatch, useSelector } from "react-redux";
 const Add_company = ({ showRightSide, setShowRightSide}) => {
-
-
+  
+ const dispatch = useDispatch()
 
     const { register, handleSubmit, control, reset } = useForm()
-    const onSubmit = async (data) => {
-        console.log('Form Data:', data)
-    }
+   const onSubmit = async (data) => {
+  const result = await dispatch(registerCompanies(data));
+
+  if (registerCompanies.fulfilled.match(result)) {
+    toast.success(result.payload.message);
+    dispatch(fetchCompanies());
+    setShowRightSide(false); // ✅ Close only on success
+    reset(); // ✅ Optional: Reset the form
+  } else {
+    toast.error(result.payload?.message || "Something went wrong.");
+  }
+};
+
     return (
         <>
             <div className={`fixed top-0 right-0 h-full w-1/2 bg-[#171724] overflow-y-auto text-white p-6 transform ${showRightSide ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 ease-in-out z-50`}>
@@ -28,18 +41,18 @@ const Add_company = ({ showRightSide, setShowRightSide}) => {
                                 {...register('name')}
                                 id="name"
                                 type="text"
-                                className="w-full text-lg text-white focus:outline-none"
+                                className="w-full text-lg text-gray-500 focus:outline-none"
                                 placeholder="Enter name"
                             />
                         </div>
                     </div>
      <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 shadow-sm bg-[#171724]">
-                            <label htmlFor='company' className="text-md text-gray-400 mb-1">Company  <span className='text-red-600'>*</span></label>
+                            <label htmlFor='companyName' className="text-md text-gray-400 mb-1">Company  <span className='text-red-600'>*</span></label>
                             <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
                                 <input
-                                    {...register('company')}
+                                    {...register('companyName')}
                                     type='text'
-                                    id='company'
+                                    id='companyName'
                                     placeholder="Enter company name"
                                     className="w-full text-lg text-gray-500 focus:outline-none"
                                 />
@@ -49,7 +62,35 @@ const Add_company = ({ showRightSide, setShowRightSide}) => {
                     </div>
                     
 
-
+{/* username password */}
+ <div className='flex items-center gap-2'>
+                        {/* username */}
+                    <div className="w-1/2 flex flex-col rounded-lg py-2 px-1 shadow-sm bg-[#171724]">
+                        <label htmlFor="username" className="text-md text-gray-400 mb-1">UserName <span className='text-red-600'>*</span></label>
+                        <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
+                            <input
+                                {...register('userName')}
+                                id="username"
+                                type="text"
+                                className="w-full text-lg text-gray-500 focus:outline-none"
+                                placeholder="Enter Username"
+                            />
+                        </div>
+                    </div>
+     <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 shadow-sm bg-[#171724]">
+                            <label htmlFor='password' className="text-md text-gray-400 mb-1">Password  <span className='text-red-600'>*</span></label>
+                            <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
+                                <input
+                                    {...register('password')}
+                                    type='text'
+                                    id='password'
+                                    placeholder="Enter password"
+                                    className="w-full text-lg text-gray-500 focus:outline-none"
+                                />
+                            </div>
+                        </div>
+                     
+                    </div>
                 
 
 
@@ -125,6 +166,25 @@ const Add_company = ({ showRightSide, setShowRightSide}) => {
                                 />
                             </div>
                         </div>
+
+                        <div className="w-full flex flex-col rounded-lg py-1 px-1 shadow-sm bg-[#171724]">
+  <label htmlFor='status' className="text-md text-gray-400 mb-1">
+    Status <span className='text-red-600'>*</span>
+  </label>
+  <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
+    <select
+      {...register('status')}
+      id='status'
+      className="w-full bg-transparent text-white text-lg cursor-pointer focus:outline-none"
+    >
+      <option value="" className="text-black">Select</option>
+      <option value="active" className="text-black">Active</option>
+      <option value="inactive" className="text-black">Inactive</option>
+      <option value="suspended" className="text-black">Suspended</option>
+    </select>
+  </div>
+</div>
+
 
 {/* plan type and plan duration */}
 <div className='flex items-center gap-2'>

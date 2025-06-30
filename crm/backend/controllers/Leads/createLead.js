@@ -6,7 +6,7 @@ const createClient = async(req,res)=>{
  
            const {name, email, phone, note, priority, status, requirement} = req.body
      
-          const user = new Client({name, email, phone, note, priority, status, requirement})
+          const user = new Client({userId:req.user.id,name, email, phone, note, priority, status, requirement})
             await user.save()
             res.status(200).send("OK")
     }

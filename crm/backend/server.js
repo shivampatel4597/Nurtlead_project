@@ -2,7 +2,6 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 require('dotenv').config();
-console.log("Loaded MONGO_URI:", process.env.MONGO_URI);
 
 
 const connectDb = require('./config/db');
@@ -13,7 +12,7 @@ const authMiddleware = require('./middlewares/autheMiddlware');
 const user = require('./routes/frontend/user');
 const task = require('./routes/frontend/task');
 const customers = require('./routes/frontend/customer');
-
+ const company = require('./routes/frontend/company')
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -26,20 +25,28 @@ app.use(express.urlencoded({ extended: true }));
 connectDb();
 
 // API Routes
+
 app.use("/api/auth", authRoutes);
+
 app.use("/api/wordpress_submission", wordpressSubmission);
+
 app.use("/api/leads", authMiddleware, leads);
-app.use("/api/customers", customers);
-app.use("/api/users", user);
+
+app.use("/api/customers", authMiddleware,customers);
+
+app.use("/api/users", authMiddleware,user);
+
 app.use("/api/task", authMiddleware, task);
 
-// Serve frontend build files
-app.use(express.static(path.join(__dirname, '../frontend/dist')));
+app.use("/api/company", company)
 
-// React SPA fallback
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
-});
+// // Serve frontend build files
+// app.use(express.static(path.join(__dirname, '../frontend/dist')));
+
+// // React SPA fallback
+// app.get('*', (req, res) => {
+//   res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
+// });
 
 // Start server
 app.listen(PORT, () => {

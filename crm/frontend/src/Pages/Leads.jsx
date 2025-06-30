@@ -209,7 +209,7 @@ const data = useMemo(()=>{
  let result =  searchFilters(leads, debounced)
   
  return sorLeadByDate(result)  } , [leads, debounced])
-
+   console.log(data)
   const table = useReactTable({data, columns, getCoreRowModel: getCoreRowModel() ,state: { pagination },
   onPaginationChange: setPagination,
   getPaginationRowModel: getPaginationRowModel(),})
@@ -260,20 +260,29 @@ const data = useMemo(()=>{
             </th>
           ))}
         </tr>
-      ))}
+      ))}   
      </thead>
      {/* table body data */}
      <tbody>
-      {table.getRowModel().rows.map(row=>(
-        <tr key={row.id}>
-{row.getVisibleCells().map(cell=>(
-  <td key={cell.id} className="border-1 px-4 py-2 whitespace-nowrap">
-     {flexRender(cell.column.columnDef.cell, cell.getContext())}
-  </td>
-))}
-        </tr>
-      ))}
-     </tbody>
+  {table.getRowModel().rows.length === 0 ? (
+    <tr>
+      <td colSpan={columns.length} className="text-center text-3xl py-4 text-white font-bold">
+        No leads found.
+      </td>
+    </tr>
+  ) : (
+    table.getRowModel().rows.map(row => (
+      <tr key={row.id}>
+        {row.getVisibleCells().map(cell => (
+          <td key={cell.id} className="border-1 px-4 py-2 whitespace-nowrap">
+            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+          </td>
+        ))}
+      </tr>
+    ))
+  )}
+</tbody>
+
    </table>
   
  {/* for pagination */}

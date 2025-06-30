@@ -8,7 +8,7 @@ export const login = createAsyncThunk("login", async ({ login_details }, { rejec
 
     // Save to localStorage
     localStorage.setItem("access_token", res.data.token);
-    localStorage.setItem("role", res.data.user.role);
+    localStorage.setItem("user", JSON.stringify(res.data.user));
 
     return res.data;
   } catch (err) {
@@ -19,16 +19,20 @@ export const login = createAsyncThunk("login", async ({ login_details }, { rejec
 // ------------------ LOGOUT ------------------
 export const logout = createAsyncThunk("logout", async () => {
   localStorage.removeItem("access_token");
-  localStorage.removeItem("role"); // ✅ Clear role too
+  localStorage.removeItem("user"); // ✅ Clear role too
   return { token: null };
 });
+
+const storedUser = localStorage.getItem("user")
+const parsedUser = storedUser? JSON.parse(storedUser) :null
+
 
 // ------------------ AUTH SLICE ------------------
 export const authSlice = createSlice({
   name: "auth",
   initialState: {
     access_token: localStorage.getItem("access_token") || null,
-    role: localStorage.getItem("role") || null, // ✅ Load from localStorage
+  role:  parsedUser?.role || null, // ✅ Load from localStorage
   },
 
   reducers: {},

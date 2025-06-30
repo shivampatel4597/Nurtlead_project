@@ -6,6 +6,7 @@ import authReducer from './features/authSlice';
 import taskReducder from './features/taskSlice';
 import customerReducer from './features/customerSlice';
 import submissionReducer from './features/submissionSlice'
+import companyReducer    from './features/companySlice'
 
 const store = configureStore({
   reducer: {
@@ -15,6 +16,7 @@ const store = configureStore({
     task: taskReducder,
     customer: customerReducer,
     submission: submissionReducer,
+    company:companyReducer
   }
 });
 

@@ -3,7 +3,7 @@ export const menuItems = [
     { name: "Dashboard", path:"/dashboard",  icon: Home, },
    
     { name: "Lead Mangement", icon: Users,  children : [{name:"Leads", path:"/leads"},{name:"Customers", path:"/customers"}, {name:"Submissions", path:"/submission"}]},
-      { name: "Orders", path:"/orders", icon: ShoppingCart },
+
    
     { name: "User Management",  icon: UserPlus,  children : [ {name:"Manage User", path:"/manage_user"}, {name:"Roles & Permissions", path:"/roles_permission"}]},
       { name: "Task", path:"/task", icon: ListChecks },

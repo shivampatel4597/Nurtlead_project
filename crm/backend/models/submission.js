@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const submissionSchema = new mongoose.Schema({
+    userId:{type:mongoose.Schema.Types.ObjectId, ref:"User"},
     name: { type: String, required: true },
     email: { type: String, required: true  },
     phone: { type: String, required: true},
@@ -19,6 +20,10 @@ const submissionSchema = new mongoose.Schema({
         enum: ['high', 'medium', 'low'],
         default: 'medium',
         set: v => v.toLowerCase()
+    },
+    stage:{
+       type:String,
+       enum:[""]
     },
 
     note: { type: String, default: 'Add note here' }

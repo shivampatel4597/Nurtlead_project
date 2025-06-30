@@ -3,7 +3,8 @@ const Customer  = require("../../models/customer")
 
 const getCustomer = async(req, res)=>{
     try{
-const customer = await Customer.find()
+        const userId = req.user.id
+const customer = await Customer.find({userId})
   res.status(200).json(customer)
     }
     catch(err){

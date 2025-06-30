@@ -14,6 +14,7 @@ const updateLead = async(req,res)=>{
 const customerExist = await Customer.findOne({email:Lead.email})
 if(!customerExist){
 await Customer.create({
+    userId:req.user.id,
     name:Lead.name,
     email:Lead.email, 
     phone:Lead.phone,

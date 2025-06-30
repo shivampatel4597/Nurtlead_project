@@ -11,9 +11,15 @@ export const fetchUsers = createAsyncThunk('users/all_users', async () => {
 
 });
 
-export const createUser = createAsyncThunk('users/create',    async (user) => {
-  const res = await axiosInstance.post('/users/create_user', user);
+export const createUserEmployee = createAsyncThunk('users/create_employee',    async (employeeData, {rejectWithValue}) => {
+  try{
+       const res = await axiosInstance.post('/users/create_employee', employeeData);
   return res.data;
+  }
+  catch(err){
+    return rejectWithValue(err.response.data)
+  }
+
 });
 
 export const updateUser = createAsyncThunk('users/update', async ({ id, update }) => {
@@ -49,7 +55,7 @@ const userSlice = createSlice({
       })
 
       // Create user
-      .addCase(createUser.fulfilled, (state, action) => {
+      .addCase(createUserEmployee.fulfilled, (state, action) => {
         state.users.push(action.payload);
       })
 

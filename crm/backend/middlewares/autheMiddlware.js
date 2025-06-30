@@ -22,10 +22,10 @@ try{
    
 const decoded = jwt.verify(token, process.env.JWT_SECRET)
 
-  console.log("verified",decoded)
+  // console.log("verified",decoded)
 
  req.user = decoded
- console.log(req.user)
+//  console.log(req.user)
  next()
 }
 catch(err){

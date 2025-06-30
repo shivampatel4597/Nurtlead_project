@@ -186,17 +186,26 @@ const Customer = () => {
               </tr>
             ))}
           </thead>
-          <tbody>
-            {table.getRowModel().rows.map(row => (
-              <tr key={row.id}>
-                {row.getVisibleCells().map(cell => (
-                  <td key={cell.id} className="border-1 px-4 py-2 whitespace-nowrap">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
+         <tbody>
+  {table.getRowModel().rows.length === 0 ? (
+    <tr>
+      <td colSpan={columns.length} className="text-center py-4 text-white font-bold text-3xl">
+        No customers found.
+      </td>
+    </tr>
+  ) : (
+    table.getRowModel().rows.map(row => (
+      <tr key={row.id}>
+        {row.getVisibleCells().map(cell => (
+          <td key={cell.id} className="border-1 px-4 py-2 whitespace-nowrap">
+            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+          </td>
+        ))}
+      </tr>
+    ))
+  )}
+</tbody>
+
         </table>
 
         {/* Pagination Controls */}

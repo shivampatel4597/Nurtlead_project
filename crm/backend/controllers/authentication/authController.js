@@ -10,55 +10,9 @@ const register = async (req, res) => {
     console.log("Reached register route");
 
     const {
-      userName, password, role, name, email,
-      gender, company, phone, plan, status,
-      department, position, address
-    } = req.body;
-
-    // Check if email already exists
-    const existingUser = await User_Auth.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: "Email already exists" });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-        
-
-    // Create user_auth record
-    const newUser_auth = new User_Auth({
-      userName,
-      email,
-      password: hashedPassword,
-    
-      role,
-      
-    });
-
-
-
-  let companyDoc = await findOrCreateCompany({ company, plan, status, createdBy:newUser_auth._id });
-
- 
-newUser_auth.company = companyDoc._id
-   
-const savedUser =await newUser_auth.save()
-console.log("saved user", savedUser)
-    // Create user details
-    const newUserDetails = new User({
-      userId: savedUser._id,
-      name,
-      email,
-      gender,
-      phone,
-      status,
-      department,
-      position,
-      address
-    });
-
-    await newUserDetails.save();
-
+       name, email,
+   phone
+    } = req.body;   
     res.status(201).json({ message: `User registered with username ${userName}` });
 
   } catch (error) {

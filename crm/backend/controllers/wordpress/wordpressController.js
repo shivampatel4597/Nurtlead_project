@@ -6,10 +6,11 @@ const addClient = async (req, res) => {
     console.log("see what i am getting here",req.body)
 
 
+    const userId = req.query.userId
   const name = req.body.Name
   const email = req.body.Email
   const phone = req.body.Number
- let submittedClient =  new SubmittedLead({name,email,phone})
+ let submittedClient =  new SubmittedLead({userId, name,email,phone})
  await submittedClient.save()
   
 res.status(200).json({

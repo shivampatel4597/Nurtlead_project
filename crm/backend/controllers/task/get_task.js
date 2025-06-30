@@ -2,7 +2,8 @@ const Task = require('../../models/taskModel')
 
 const get_task = async(req, res)=>{
     try{
-    const task = await Task.find()
+      const userId = req.user.id
+    const task = await Task.find({userId})
 
 res.status(200).json(task)
     }catch(err){
