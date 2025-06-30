@@ -4,7 +4,7 @@ const addClient = async (req, res) => {
   try {
   const fields = req.body.fields;
     console.log("see what i am getting here",req.body)
-
+   console.log("id is ", req.query.id)
 
     const userId = req.query.userId
   const name = req.body.Name
