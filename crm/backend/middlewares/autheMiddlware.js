@@ -2,7 +2,7 @@ const jwt = require('jsonwebtoken')
 
 
  const authMiddleware = (req, res, next)=>{
-    console.log("inside auth middlware")
+    
   const authHeader = req.headers.authorization;
 
 
@@ -10,7 +10,7 @@ const jwt = require('jsonwebtoken')
   const token = authHeader.split(" ")[1]
 
 
-console.log("token",token)
+
 
 if(!token){
 

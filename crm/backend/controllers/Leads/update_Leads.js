@@ -12,7 +12,9 @@ const updateLead = async(req,res)=>{
 
     if(Lead.status == "converted" ){
 const customerExist = await Customer.findOne({email:Lead.email})
+console.log(customerExist)
 if(!customerExist){
+
 await Customer.create({
     userId:req.user.id,
     name:Lead.name,

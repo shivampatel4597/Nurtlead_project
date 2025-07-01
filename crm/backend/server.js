@@ -28,7 +28,7 @@ connectDb();
 
 app.use("/api/auth", authRoutes);
 
-app.use("/api/wordpress_submission", wordpressSubmission);
+app.use("/api/wordpress_submission",authMiddleware ,wordpressSubmission);
 
 app.use("/api/leads", authMiddleware, leads);
 

@@ -6,6 +6,7 @@ const Customer = require("../../models/customer")
 const update_sub = async(req,res)=>{
     console.log("reaching inside update controller")
     try{
+  
         const updatedData = req.body
         console.log(updatedData)
         const Submission = await submissions.findByIdAndUpdate(req.params.id, {
@@ -17,6 +18,7 @@ const update_sub = async(req,res)=>{
 const customerExist = await Customer.findOne({email:Submission.email})
 if(!customerExist){
 await Customer.create({
+ userId :Submission.userId,
     name:Submission.name,
     email:Submission.email, 
     phone:Submission.phone,

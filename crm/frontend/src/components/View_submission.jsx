@@ -82,6 +82,11 @@ const View_submission = ({showRightSidebar, setShowRightSidebar, selectedUser}) 
         <div className="text-sm text-gray-400 mb-1">Priority</div>
         <div className="text-lg font-semibold">{user.priority}</div>
       </div>
+
+       <div className="flex-1 border border-gray-700 rounded-lg p-4 shadow-sm bg-gray-800">
+        <div className="text-sm text-gray-400 mb-1">Stage</div>
+        <div className="text-lg font-semibold">{user.stage}</div>
+      </div>
     </div>
 
     {/* Row 4 */}

@@ -223,7 +223,7 @@ const data = useMemo(()=>{
 );
 
   if (error) return <p>Error: {error}</p>
-  // console.log(leads)
+
 
   return (
     <>

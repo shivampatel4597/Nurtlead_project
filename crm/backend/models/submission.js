@@ -23,7 +23,8 @@ const submissionSchema = new mongoose.Schema({
     },
     stage:{
        type:String,
-       enum:[""]
+       enum:["Meeting Scheduled", "Meeting Conducted", "Follow-up Required", "Not Assigned" ],
+        default:'Not Assigned'
     },
 
     note: { type: String, default: 'Add note here' }

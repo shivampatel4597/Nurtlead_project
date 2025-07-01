@@ -99,6 +99,14 @@ const Submission = () => {
           return date.toLocaleDateString("en-GB");
         },
       }),
+
+      columnHelper.accessor("createdAt",{
+       header:"Time",
+       cell:(info)=>{
+        const date = new Date(info.getValue())
+        return date.toLocaleTimeString()
+       }
+      }),
       columnHelper.accessor("name", {
         header: "Name",
         cell: (info) => info.getValue(),
@@ -135,6 +143,22 @@ const Submission = () => {
           else if (value === "INACTIVE") color = "bg-red-500 text-white";
           else if (value === "PENDING") color = "bg-yellow-500 text-white";
           else if (value === "CONVERTED") color = "bg-blue-500 text-white";
+          return (
+            <span className={`px-4 py-1 rounded-md text-xs font-semibold ${color}`}>
+              {value}
+            </span>
+          );
+        },
+      }),
+       columnHelper.accessor("stage", {
+        header: "Stage",
+        cell: (info) => {
+          const value = info.getValue()?.toUpperCase();
+          let color = "bg-gray-500 text-white";
+          if (value === "Meeting Scheduled") color = "bg-green-500 text-white";
+          else if (value === "Follow-up Required") color = "bg-red-500 text-white";
+          else if (value === "Meeting Conducted") color = "bg-yellow-500 text-white";
+        
           return (
             <span className={`px-4 py-1 rounded-md text-xs font-semibold ${color}`}>
               {value}

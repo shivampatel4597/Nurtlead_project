@@ -5,7 +5,7 @@ import axiosInstance from "../../axios_utilities/axios_instance";
 export const fetchLeads = createAsyncThunk("leads/all_leads", async () => {
     // console.log("it is working fine")
     const res = await axiosInstance.get('/leads')
-    console.log(res.data)
+        
     return res.data;
 })
 
@@ -30,7 +30,7 @@ export const createLeads = createAsyncThunk("leads/createlead", async(finalLeads
 
 export const deleteLeads = createAsyncThunk("leads/delete", async({id})=>{
     const res = await axiosInstance.delete(`leads/${id}`)
-      console.log(res.data)
+    
     return res.data
 })
 

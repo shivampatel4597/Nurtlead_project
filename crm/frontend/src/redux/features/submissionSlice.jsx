@@ -5,7 +5,7 @@ import axiosInstance from "../../axios_utilities/axios_instance";
 export const fetchSubmission = createAsyncThunk("submission/all_submission", async () => {
 
     const res = await axiosInstance.get('/wordpress_submission')   
-    console.log(res.data)
+
     return res.data;
 })
 
