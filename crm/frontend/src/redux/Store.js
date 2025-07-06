@@ -8,7 +8,7 @@ import customerReducer from './features/customerSlice';
 import submissionReducer from './features/submissionSlice'
 import companyReducer    from './features/companySlice'
 import admindashboardReducer from './features/Admin_das_slice'
-
+import calendarReducer from './features/CalendarSlice'
 const store = configureStore({
   reducer: {
     lead: leadReducer,
@@ -18,7 +18,8 @@ const store = configureStore({
     customer: customerReducer,
     submission: submissionReducer,
     company:companyReducer,
-    adminDashboard: admindashboardReducer
+    adminDashboard: admindashboardReducer,
+    calendar: calendarReducer
   }
 });
 

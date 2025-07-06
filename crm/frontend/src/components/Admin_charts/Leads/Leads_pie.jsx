@@ -43,7 +43,7 @@ const Leads_pie = ({ leads }) => {
       },
       title: {
         display: true,
-        text: 'Leads by Priority',
+        text: 'Lead Status',
         color: '#fff',
         font: {
           size: 18,

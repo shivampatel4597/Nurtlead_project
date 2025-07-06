@@ -14,11 +14,13 @@ import { useNavigate } from 'react-router-dom';
 import { admin_dashboard } from '../redux/features/Admin_das_slice';
 import Submission_bar from '../components/Admin_charts/submissions/Submission_bar';
 import Submission_pie from '../components/Admin_charts/submissions/Submission_pie';
+import Task_Priority from '../components/Admin_charts/Tasks/Task_Priority';
+import Task_Status from '../components/Admin_charts/Tasks/Task_Status';
 const Admin_dashboard = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
 
-  const {loading, customers, leads, submissions, error} = useSelector((state)=> state.adminDashboard || {}, shallowEqual)
+  const {loading, customers, leads, submissions,tasks, error} = useSelector((state)=> state.adminDashboard || {}, shallowEqual)
 
 
   useEffect(()=>{
@@ -30,7 +32,7 @@ dispatch(admin_dashboard())
     <span className="loader"></span>
   </div>
 );
-       console.log(customers, leads, submissions)
+       console.log(customers, leads, submissions, tasks)
 const stats = [
   { title: 'Total Leads', value: leads?.length || 0, bg: 'bg-blue-400', icon: <Send size={68} /> },
   { title: 'Total Customers', value: customers?.length || 0, bg: 'bg-green-500', icon: <Users size={68} /> },
@@ -158,6 +160,31 @@ const stats = [
 
 </div>
 
+  {/* for tasks  */}
+<div className='mt-5'>
+  <h1 className='font-bold text-white text-2xl mb-5'>Tasks</h1>
+
+  <div className='w-full flex items-center justify-between gap-16'>
+<div className='w-1/2  bg-gray-800 rounded-lg shadow-lg p-4  border-1 border-white '>
+<Task_Priority tasks={tasks}/>
+
+</div>
+
+ <div className='w-1/2  bg-gray-800 rounded-lg shadow-lg p-4 border-1 border-white '>
+<Task_Status tasks={tasks}/>
+  
+</div>
+
+  </div>
+ 
+
+
+  <div>
+
+  </div>
+
+
+</div>
    </div>
 
 </>

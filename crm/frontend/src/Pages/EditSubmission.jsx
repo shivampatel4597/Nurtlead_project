@@ -155,9 +155,9 @@ const onSubmit = async (formData) => {
                                     <label htmlFor="priority" className=" text-white block mb-1 font-medium text-gray-700">Priority</label>
                                     <select id="priority" {...register("priority", { required: "Priority is required" })} className="w-full px-4 py-2 border rounded-md bg-gray-100">
                                           <option value="">Select...</option>
-                                        <option>HIGH</option>
-                                        <option>MEDIUM</option>
-                                        <option>LOW</option>
+                                        <option value="high">HIGH</option>
+                                        <option value="medium">MEDIUM</option>
+                                        <option value="low">LOW</option>
                                     </select>
                                     {errors.priority && (
                                         <p className="text-red-500 text-sm mt-1">{errors.priority.message}</p>

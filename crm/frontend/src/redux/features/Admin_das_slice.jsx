@@ -2,23 +2,25 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { fetchLeads } from "./leadSlice";
 import { fetchSubmission } from "./submissionSlice";
 import { fetchCustomer } from "./customerSlice";
-
+import { getTask } from "./taskSlice";
 // Async Thunk to fetch all dashboard-related data
 export const admin_dashboard = createAsyncThunk(
   'adminDashboard/fetchAll',
   async (_, { dispatch }) => {
-    const [leadsRes, submissionsRes, customersRes] = await Promise.all([
+    const [leadsRes, submissionsRes, customersRes, taskRes] = await Promise.all([
       dispatch(fetchLeads()),
       dispatch(fetchSubmission()),
-      dispatch(fetchCustomer())
+      dispatch(fetchCustomer()),
+      dispatch(getTask())
     ]);
 
 
-    console.log( customersRes.payload, submissionsRes.payload)
+
     return {
       leads: leadsRes.payload,
       submissions: submissionsRes.payload,
-      customers: customersRes.payload
+      customers: customersRes.payload,
+      tasks: taskRes.payload
     };
   }
 );
@@ -31,6 +33,7 @@ const admin_dashboard_slice = createSlice({
     customers: [],
     submissions: [],
     leads: [],
+    tasks:[],
     error: null,
   },
   extraReducers: (builder) => {
@@ -45,6 +48,7 @@ const admin_dashboard_slice = createSlice({
         state.customers = action.payload.customers;
         state.submissions = action.payload.submissions;
         state.leads = action.payload.leads;
+        state.tasks = action.payload.tasks
       })
       .addCase(admin_dashboard.rejected, (state, action) => {
         state.loading = false;

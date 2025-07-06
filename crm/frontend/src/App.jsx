@@ -24,6 +24,7 @@ import EditSubmission from './Pages/EditSubmission'
 import Admin_dashboard from './Pages/Admin_dashboard'
 import Create_Employee from './Pages/Create_Employee'
 import { Role_protectedroute } from './components/Role_protectedroute'
+import Admin_Calender from './Pages/Admin_Calender'
 
 
 function App() {
@@ -96,6 +97,10 @@ function App() {
             
             
             } />
+
+
+            {/* for calander sechduler */}
+            <Route path = "/calendar"  element={<Admin_Calender/>}/>
 
         </Route>
       </Routes>

@@ -133,9 +133,9 @@ const onSubmit = async (formData) => {
                                     <label htmlFor="phone" className=" text-white block mb-1 font-medium text-gray-700">Priority</label>
                                     <select {...register("priority", { required: "Priority is required" })} className="w-1/2 px-4 py-2 border rounded-md bg-gray-100">
                                           <option value="">Select...</option>
-                                        <option>HIGH</option>
-                                        <option>MEDIUM</option>
-                                        <option>LOW</option>
+                                        <option value="high">HIGH</option>
+                                        <option value="medium">MEDIUM</option>
+                                        <option value="low">LOW</option>
                                     </select>
                                     {errors.priority && (
                                         <p className="text-red-500 text-sm mt-1">{errors.priority.message}</p>
@@ -146,10 +146,10 @@ const onSubmit = async (formData) => {
                                     <label htmlFor="phone" className=" text-white block mb-1 font-medium text-gray-700">Status</label>
                                     <select {...register("status", { required: "status is required" })} className="w-1/2 px-4 py-2 border rounded-md bg-gray-100">
                                      <option value="">Select...</option>
-                                        <option>ACTIVE</option>
-                                        <option>INACTIVE</option>
-                                        <option>PENDING</option>
-                                            <option>CONVERTED</option>
+                                        <option value="active">ACTIVE</option>
+                                        <option value="inactive">INACTIVE</option>
+                                        <option value="pending">PENDING</option>
+                                            <option value="converted">CONVERTED</option>
                                     </select>
                                     {errors.status && (
                                         <p className="text-red-500 text-sm mt-1">{errors.status.message}</p>

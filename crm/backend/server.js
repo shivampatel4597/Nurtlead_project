@@ -13,6 +13,7 @@ const user = require('./routes/frontend/user');
 const task = require('./routes/frontend/task');
 const customers = require('./routes/frontend/customer');
  const company = require('./routes/frontend/company')
+ const calendar = require('./routes/frontend/calendarRoutes')
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -37,18 +38,15 @@ app.use("/api/customers", authMiddleware,customers);
 app.use("/api/users", authMiddleware,user);
 
 app.use("/api/task", authMiddleware, task);
+app.use("/api/calendar", authMiddleware, calendar)
 
 app.use("/api/company", company)
 
-// // Serve frontend build files
-// app.use(express.static(path.join(__dirname, '../frontend/dist')));
+app.get("/test", (req,res)=>{
 
-// // React SPA fallback
-// app.get('*', (req, res) => {
-//   res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
-// });
+  res.send("Server is live and working fine ")
+})
 
-// Start server
 app.listen(PORT, () => {
   console.log(`✅ Server is running on port ${PORT}`);
 });

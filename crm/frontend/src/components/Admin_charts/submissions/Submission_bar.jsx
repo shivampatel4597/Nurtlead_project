@@ -43,7 +43,7 @@ const Submission_bar = ({submissions}) => {
       legend: { display: false },
       title: {
         display: true,
-        text: 'Submissions',
+        text: 'Submission Priority',
         color: '#fff',
         font: { size: 18 }
       }

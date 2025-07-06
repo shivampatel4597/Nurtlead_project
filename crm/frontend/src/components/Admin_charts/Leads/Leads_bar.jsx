@@ -41,7 +41,7 @@ const Leads_bar = ({ leads }) => {
       legend: { display: false },
       title: {
         display: true,
-        text: 'Leads',
+        text: 'Lead Priority',
         color: '#fff',
         font: { size: 18 }
       }

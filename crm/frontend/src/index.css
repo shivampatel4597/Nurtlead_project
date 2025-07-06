@@ -29,3 +29,75 @@
    @keyframes rotate {
     100%{    transform: rotate(360deg)}
   }
+
+/* Style all headers */
+.rbc-header {
+ 
+  color: rgb(139, 134, 134) !important;
+text-transform: uppercase;
+}
+
+
+
+.rbc-time-slot{
+  background-color: white;
+  color:black;
+  font-size: medium;
+  border:1px;
+  border-color: rgb(139, 134, 134) !important;
+}
+
+.rbc-time-slot.rbc-today {
+  background-color: rgb(17, 17, 181) !important;
+  color: white !important; /* optional if you want a different text color */
+}
+
+.rbc-current-time-indicator{
+  background-color: red !important;
+
+}
+
+.rbc-date-cell.rbc-now  .rbc-button-link {
+  /* your styles here */
+  text-transform: uppercase;
+  color: white;
+  /* font-weight: bold; */
+  padding: 2px 4px;
+  background: rgb(72, 72, 255);
+  border-radius: 100% !important;
+}
+
+
+
+
+.rbc-events-container{
+  width: 100%;
+
+}
+
+.rbc-timeslot-group{
+  min-height: 120px !important;
+}
+
+.rbc-event {
+  background-color: #039BE5 !important;
+  color:white !important;
+  min-height: 45px; /* Adjust based on how many lines of text you expect */
+  padding: 4px 6px;
+  white-space: normal !important;
+  overflow: visible !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.rbc-date-cell{
+  text-align: center !important;
+}
+
+.rbc-event-content {
+  font-size: 14px;
+  line-height: 1.2;
+  white-space: normal;
+  word-wrap: break-word;
+}

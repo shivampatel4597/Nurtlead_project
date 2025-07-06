@@ -43,7 +43,7 @@ const Submission_pie = ({ submissions }) => {
       },
       title: {
         display: true,
-        text: 'Submissions',
+        text: 'Submission Status',
         color: '#fff',
         font: {
           size: 18,

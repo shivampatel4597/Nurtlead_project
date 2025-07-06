@@ -43,7 +43,7 @@ const Customers_pie = ({ customers }) => {
       },
       title: {
         display: true,
-        text: 'Customers',
+        text: 'Customer Status',
         color: '#fff',
         font: {
           size: 18,

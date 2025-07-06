@@ -43,7 +43,7 @@ const Customer_bar = ({customers}) => {
       legend: { display: false },
       title: {
         display: true,
-        text: 'Priority',
+        text: 'Customer Priority',
         color: '#fff',
         font: { size: 18 }
       }

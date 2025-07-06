@@ -189,9 +189,9 @@ if(createTask.fulfilled.match(result)){
                   className="w-full text-lg py-1 text-white bg-[#171724] focus:outline-none cursor-pointer"
                 >
                   <option value="">Select...</option>
-                  <option value="High">High</option>
-                  <option value="Low">Low</option>
-                  <option value="Medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
                 </select>
               </div>
             </div>

@@ -15,7 +15,7 @@ export const createTask = createAsyncThunk("/create_task", async(payload,  { rej
 
 export const getTask = createAsyncThunk("/getTask", async(_,{rejectWithValue})=>{
     try{
-        console.log("hitting task")
+
         const res = await axiosInstance.get("/task/get_task")
         console.log(res.data)
         return res.data
