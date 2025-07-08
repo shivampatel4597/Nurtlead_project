@@ -1,16 +1,24 @@
 import React, { useEffect } from 'react'
 import { useState } from 'react';
 import {Navigate, Outlet } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import Sidebar from './Sidebar';
 import Dashboard_header from './Dashboard_header';
+import { fetchUser } from '../redux/features/authSlice';
 const Protected_Layout = () => {
     const [isOpen, setIsOpen] = useState(false);
-    const access_token = useSelector((state)=> state.auth.access_token)
+    const dispatch = useDispatch()
+    const  {user,loading} = useSelector((state)=> state.auth)
+    
 
 
+    useEffect(()=>{
+        dispatch(fetchUser())
+    },[dispatch])
 
-    if(!access_token){
+    if(loading) return null;    
+
+    if(!user){
       return <Navigate to="/signin" replace/>
     }
   

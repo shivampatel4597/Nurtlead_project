@@ -5,6 +5,7 @@ const mongoose = require('mongoose')
 const user_auth_Schema = new mongoose.Schema({
     userName:{type:String,  trim:true},
     password:{type:String, required:true},
+    refreshToken:{type:String},
       company: {type:mongoose.Schema.Types.ObjectId, ref: "companies", required:function(){
         return this.role !== 'superadmin'
       } },

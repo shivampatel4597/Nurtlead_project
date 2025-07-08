@@ -3,12 +3,11 @@ const jwt = require('jsonwebtoken')
 
  const authMiddleware = (req, res, next)=>{
     
-  const authHeader = req.headers.authorization;
+ 
 
 
 
-  const token = authHeader.split(" ")[1]
-
+  const token = req.cookies.accessToken
 
 
 
@@ -22,7 +21,7 @@ try{
    
 const decoded = jwt.verify(token, process.env.JWT_SECRET)
 
-  // console.log("verified",decoded)
+  console.log("verified",decoded)
 
  req.user = decoded
 //  console.log(req.user)

@@ -1,52 +1,97 @@
+// src/features/auth/authSlice.js
+
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "../../axios_utilities/axios_instance";
 
 // ------------------ LOGIN ------------------
-export const login = createAsyncThunk("login", async ({ login_details }, { rejectWithValue }) => {
+export const login = createAsyncThunk(
+  "auth/login",
+  async ({ login_details }, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.post("auth/user_login", login_details);
+      return res.data
+    } catch (err) {
+      return rejectWithValue(err.response?.data || { message: "Login failed" });
+    }
+  }
+);
+
+// ------------------ LOGOUT ------------------
+export const logout = createAsyncThunk("auth/logout", async (_, { rejectWithValue }) => {
   try {
-    const res = await axiosInstance.post("auth/user_login", login_details);
-
-    // Save to localStorage
-    localStorage.setItem("access_token", res.data.token);
-    localStorage.setItem("user", JSON.stringify(res.data.user));
-
+const res =     await axiosInstance.post("/auth/logout");
     return res.data;
   } catch (err) {
-    return rejectWithValue(err.response?.data || { message: "Login failed" });
+    return rejectWithValue(err.response?.data || { message: "Logout failed" });
   }
 });
 
-// ------------------ LOGOUT ------------------
-export const logout = createAsyncThunk("logout", async () => {
-  localStorage.removeItem("access_token");
-  localStorage.removeItem("user"); // ✅ Clear role too
-  return { token: null };
+// ------------------ FETCH USER (/auth/me) ------------------
+export const fetchUser = createAsyncThunk("auth/fetchUser", async (_, { rejectWithValue }) => {
+  try {
+    const res = await axiosInstance.get("/auth/me"); // ✅ Relies on HttpOnly cookie
+    return res.data;
+  } catch (err) {
+    return rejectWithValue("Not authenticated");
+  }
 });
 
-const storedUser = localStorage.getItem("user")
-const parsedUser = storedUser? JSON.parse(storedUser) :null
-
-
 // ------------------ AUTH SLICE ------------------
-export const authSlice = createSlice({
+const authSlice = createSlice({
   name: "auth",
   initialState: {
-    access_token: localStorage.getItem("access_token") || null,
-  role:  parsedUser?.role || null, // ✅ Load from localStorage
+    user: null,
+    role: null,
+    loading: true, // for handling first-time auth check
+    error: null,
   },
 
   reducers: {},
 
   extraReducers: (builder) => {
     builder
+      // LOGIN
+      .addCase(login.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
       .addCase(login.fulfilled, (state, action) => {
-        state.access_token = action.payload.token;
-        state.role = action.payload.user.role; // ✅ Store role in Redux
+        state.user = action.payload.user_info;
+        state.role = action.payload.user_info.role;
+        state.loading = false;
+      })
+      .addCase(login.rejected, (state, action) => {
+        state.user = null;
+        state.role = null;
+        state.loading = false;
+        state.error = action.payload?.message || "Login failed";
       })
 
+      // LOGOUT
       .addCase(logout.fulfilled, (state) => {
-        state.access_token = null;
-        state.role = null; // ✅ Clear from Redux
+        state.user = null;
+        state.role = null;
+        state.loading = false;
+        state.error = null;
+      })
+      .addCase(logout.rejected, (state, action) => {
+        state.error = action.payload?.message || "Logout failed";
+      })
+
+      // FETCH USER (on refresh)
+      .addCase(fetchUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchUser.fulfilled, (state, action) => {
+        state.user = action.payload.user_info;
+    state.role = action.payload.user_info.role;
+        state.loading = false;
+      })
+      .addCase(fetchUser.rejected, (state) => {
+        state.user = null;
+        state.role = null;
+        state.loading = false;
       });
   },
 });

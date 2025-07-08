@@ -5,12 +5,13 @@
   "main": "index.js",
   "scripts": {
     "start": "nodemon server.js",
-    "create:superadmin":"node controllers/superadmin/create_superadmin.js"
+    "create:superadmin": "node controllers/superadmin/create_superadmin.js"
   },
   "author": "shivam patel",
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^5.1.1",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "csv-parser": "^3.2.0",
     "dotenv": "^16.5.0",

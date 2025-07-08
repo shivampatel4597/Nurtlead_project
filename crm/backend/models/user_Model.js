@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 
 const user_Schema = new mongoose.Schema({
     userId: {type:mongoose.Schema.Types.ObjectId, ref: "User_Auth", required:true },
-      createdBy: {type:mongoose.Schema.Types.ObjectId, ref: "User_Auth", required:true },
+      createdBy: {type:mongoose.Schema.Types.ObjectId, ref: "User_Auth"},
     name:{type:String, required:true},
     email:{type:String, required:true,unique:true},
     gender:{type:String, enum:["male", "female", "others"]},

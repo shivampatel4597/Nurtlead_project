@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const cookieParser = require('cookie-parser')
 require('dotenv').config();
 
 
@@ -18,16 +19,20 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: "http://localhost:5173", // ✅ specify the exact origin
+  credentials: true                // ✅ allow cookies to be sent
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser())
 
 // Connect to MongoDB
 connectDb();
 
 // API Routes
 
-app.use("/api/auth", authRoutes);
+app.use("/api/auth",authRoutes);
 
 app.use("/api/wordpress_submission",authMiddleware ,wordpressSubmission);
 

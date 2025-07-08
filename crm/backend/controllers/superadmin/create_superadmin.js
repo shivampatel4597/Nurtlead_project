@@ -29,12 +29,13 @@ const createSuperAdmin = async()=>{
     })
 
     const savedAuth = await superadminAuth.save()
-
+console.log("saved superadmin auth")
     // create super admin details
   const superAdminDetails = new user({
   userId: savedAuth._id,
   name: process.env.SUPERADMIN_NAME,
   email: process.env.SUPERADMIN_EMAIL,
+  role:process.env.ROLE,
   gender: 'others',
   phone: process.env.SUPERADMIN_PHONE,
   status: 'active',
@@ -42,11 +43,12 @@ const createSuperAdmin = async()=>{
   position: 'Super Admin',
   address: process.env.SUPERADMIN_ADDRESS
 });
+console.log("trying to save superadmin details")
 await superAdminDetails.save();
     console.log("✅ Superadmin created successfully.");
     }
     catch(err){
-     console.error("❌ Error creating superadmin:", error);
+     console.error("❌ Error creating superadmin:", err);
     }finally {
     await mongoose.disconnect();
   }
