@@ -10,6 +10,7 @@ const user_Schema = new mongoose.Schema({
       role: {
         type: String, required:true, enum:["superadmin", "admin","manager","hr", "employee"]
     },
+    userImage:{type:String},
     phone:{type:String, required:true,unique:true},
     department:{type:String},
     position:{type:String},

@@ -4,12 +4,15 @@ import { X, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { login } from '../redux/features/authSlice';
+
 import { toast } from 'react-toastify';
+import google from '../assets/google.png'
 
 const Sign = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
+  const [googleloading, setgoogleLoading] = useState(false);
   const [eye, setEye] = useState(false);
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
 
@@ -39,13 +42,17 @@ const Sign = () => {
       toast.error(result.payload?.message || "Login failed");
     }
   };
-
+  // google login handler
+  const googleLogins = async()=>{
+    setgoogleLoading(true);
+      window.location.href =`${import.meta.env.VITE_API_BASE_URL}/api/auth/google` ;
+  }
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-900 p-4">
-      <div className="w-full max-w-xl bg-[#1F2937] rounded-lg shadow-md overflow-hidden">
+    <div className="flex items-center justify-center min-h-screen bg-gray-900 p-4 ">
+      <div className="w-full max-w-md bg-[#1F2937] rounded-lg shadow-md overflow-hidden ">
         <div className="w-full p-8">
           <div className='flex items-center justify-between'>
-            <h1 className="text-2xl font-semibold text-white mb-6 p-2">Login</h1>
+            <h1 className="text-2xl font-semibold text-white mb-6  py-2">Login</h1>
             <button className='bg-red-500 text-white hover:bg-red-700 rounded-full' onClick={() => navigate(-1)}>
               <X />
             </button>
@@ -77,19 +84,19 @@ const Sign = () => {
                   className="w-[90%] px-4 py-2 rounded-md bg-gray-100 focus:outline-none"
                 />
                 <button type="button" onClick={() => setEye(!eye)}>
-                  {eye ? <Eye className='text-gray-600' /> : <EyeOff className='text-gray-600' />}
+                  {eye ? <Eye className='text-gray-600' /> : <EyeOff className='text-gray-400 hover:cursor-pointer' />}
                 </button>
               </div>
               {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>}
             </div>
 
             {/* Buttons */}
-            <div className='flex items-center justify-center gap-4'>
+            <div className='flex items-center justify-center gap-8  '>
               <div className="text-center">
                 <button
                   type="button"
                   onClick={() => reset()}
-                  className="hover:bg-red-300 text-red-600 font-semibold px-10 py-4 rounded-md transition border border-red-300"
+                  className=" hover:cursor-pointer text-white bg-black font-semibold px-16 py-2 rounded-md transition "
                 >
                   Cancel
                 </button>
@@ -97,12 +104,32 @@ const Sign = () => {
               <div className="text-center">
                 <button
                   type="submit"
-                  className="bg-blue-600 hover:bg-purple-700 text-white font-semibold px-10 py-4 rounded-md transition"
+                  className="bg-blue-600 hover:cursor-pointer hover:bg-purple-700 text-white font-semibold px-16 py-2 rounded-md transition"
                 >
                   {loading ? <LoaderCircle className="animate-spin" /> : 'Submit'}
                 </button>
               </div>
             </div>
+
+{/* sign with google */}
+{googleloading ?  <div className="text-center mt-4 text-sm text-gray-500 animate-pulse">
+          Please wait, redirecting to Google...
+        </div> :  
+        
+        <div className='flex items-center justify-center gap-4 border border-red-500 bg-red-500 rounded-md hover:cursor-pointer'>
+
+    <button
+      type="button"
+      onClick={() => googleLogins()}
+      className="hover:cursor-pointer flex items-center gap-6  text-red-600 font-semibold px-6 py-2  transition duration-200"
+    >
+      <img className='w-7 h-7  bg-white rounded-full' src={google} alt="Google" />
+      <span className='text-white'>Sign in with Google</span>
+    </button>
+ 
+</div>}
+         
+
           </form>
         </div>
       </div>

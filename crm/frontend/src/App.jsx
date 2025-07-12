@@ -25,6 +25,7 @@ import Admin_dashboard from './Pages/Admin_dashboard'
 import Create_Employee from './Pages/Create_Employee'
 import { Role_protectedroute } from './components/Role_protectedroute'
 import Admin_Calender from './Pages/Admin_Calender'
+import NotAuthorized from './Pages/Notauthorized'
 
 
 function App() {
@@ -37,9 +38,10 @@ function App() {
         <Route path="/" element={<Public_Layout />}>
           <Route index element={<Home />} />
           <Route path="/signin" element={<Sign />} />
+        
         </Route>
 
-
+  <Route path ="/notauthorized" element={<NotAuthorized/>}/>
 
         {/* Protected route */}
         <Route element={<Protected_Layout />}>

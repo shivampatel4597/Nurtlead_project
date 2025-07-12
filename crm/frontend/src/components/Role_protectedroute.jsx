@@ -4,10 +4,11 @@ import { useSelector } from 'react-redux'
 
 
 export const Role_protectedroute = ({allowedRoles, children}) => {
-    const access_token = useSelector((state) => state.auth.access_token)
+    const userExist = useSelector((state) => state.auth.user)
     const role = useSelector((state) => state.auth.role)
 
-    if(!access_token){
+    if(!userExist){
+      console.log("inside access token")
         return <Navigate to="/signin" replace/>
     }   
       if(!allowedRoles.includes(role)){

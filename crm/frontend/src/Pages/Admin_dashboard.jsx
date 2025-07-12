@@ -17,8 +17,10 @@ import Submission_pie from '../components/Admin_charts/submissions/Submission_pi
 import Task_Priority from '../components/Admin_charts/Tasks/Task_Priority';
 import Task_Status from '../components/Admin_charts/Tasks/Task_Status';
 const Admin_dashboard = () => {
+  
   const navigate = useNavigate()
   const dispatch = useDispatch()
+  const user_info = useSelector((state)=> state.auth.user)
 
   const {loading, customers, leads, submissions,tasks, error} = useSelector((state)=> state.adminDashboard || {}, shallowEqual)
 
@@ -49,7 +51,7 @@ const stats = [
 
 
     <div className='w-full px-6 py-8 text-white rounded-md'>
-      <h1 className='text-4xl  font-bold text-white mb-3'>welcome back ram </h1>
+      <h1 className='text-4xl  font-bold text-white mb-3'>welcome back {user_info.name} </h1>
     
     </div>
   <button onClick={()=> navigate('/manage_user')} className='px-4 py-3 bg-red-600  text-white rounded-md mr-20 tracking-wider cursor-pointer hover:border-2 hover:border-white'>Employees</button>

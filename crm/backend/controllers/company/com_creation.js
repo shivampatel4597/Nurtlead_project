@@ -48,8 +48,6 @@ const findOrCreateCompany = async (req, res) => {
       status,
     }).save();
 
-    user.company = companyCreated._id
-
     // 5. Link company ID to user
     user.company = companyCreated._id;
    const userCreated =await user.save();
@@ -60,6 +58,7 @@ const findOrCreateCompany = async (req, res) => {
       name,
       email,
       website,
+            role: "admin",
       phone,
       status,
       address,

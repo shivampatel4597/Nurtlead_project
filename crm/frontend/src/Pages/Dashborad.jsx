@@ -4,10 +4,10 @@ import { useState } from 'react';
 import Sidebar from '../components/Sidebar'
 import { cards } from '../config/dashobardCards';
 import { useNavigate } from 'react-router-dom';
-
+import { useSelector } from 'react-redux';
 
 const Dashborad = () => {
-
+const user_info = useSelector((state)=> state.auth.user)
 const navigate = useNavigate()
   return (
    <>
@@ -17,7 +17,7 @@ const navigate = useNavigate()
 
 
     <div className='w-full px-6 py-8 text-white rounded-md'>
-      <h1 className='text-4xl font-bold text-black mb-3'>welcome back Sam </h1>
+      <h1 className='text-4xl font-bold text-black mb-3'>welcome back {user_info.name} </h1>
       <p className='text-sm'>14 new companies subscribed today</p>
     </div>
   <button onClick={()=> navigate('/registered_companies')} className='px-4 py-3 bg-[#131022] text-sm text-white rounded-md mr-20 tracking-wider cursor-pointer'>Companies</button>

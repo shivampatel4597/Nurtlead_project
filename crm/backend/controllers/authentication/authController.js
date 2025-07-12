@@ -1,7 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const User_Auth = require("../../models/user_Auth_Model");
-
+const User_Details = require("../../models/user_Model")
 
 const register = async (req, res) => {
   try {
@@ -24,33 +24,37 @@ const login = async (req, res) => {
     const { email, password } = req.body;
 
     // 1️⃣ Check if user exists
-    const userDetails = await User_Auth.findOne({ email });
-    if (!userDetails) {
+    const user_auth = await User_Auth.findOne({ email });
+    const user_details = await User_Details.findOne({email})
+console.log(user_details)
+
+
+    if (!user_auth) {
       return res.status(401).json({ message: "Email not found" });
     }
 
     // 2️⃣ Compare hashed password
-    const isMatch = await bcrypt.compare(password, userDetails.password);
+    const isMatch = await bcrypt.compare(password, user_auth.password);
     if (!isMatch) {
       return res.status(400).json({ message: "Incorrect password" });
     }
 
     // 3️⃣ Generate tokens
     const access_token = jwt.sign(
-      { id: userDetails._id, role: userDetails.role },
+      { id: user_auth._id, role: user_auth.role },
       process.env.JWT_SECRET,
       { expiresIn: "15m" } // Access token should be short-lived
     );
 
     const refresh_token = jwt.sign(
-      { id: userDetails._id, role: userDetails.role },
+      { id: user_auth._id, role: user_auth.role },
       process.env.JWT_REFRESH_TOKEN,
       { expiresIn: "7d" }
     );
 
     // 4️⃣ Store refresh token in DB
-    userDetails.refreshToken = refresh_token;
-    await userDetails.save(); // await is important!
+   user_auth.refreshToken = refresh_token;
+    await user_auth.save(); // await is important!
 
     // 5️⃣ Set cookies
     res.cookie('accessToken', access_token, {
@@ -68,7 +72,7 @@ const login = async (req, res) => {
     });
    console.log("login is success")
     // 6️⃣ Success response
-    res.status(200).json({ message: "Login successful",user_info:{ id: userDetails._id, role: userDetails.role} });
+    res.status(200).json({ message: "Login successful",user_info:{ id: user_details.userId, role: user_details.role, email:user_details.email, image:user_details.userImage} });
 
   } catch (err) {
     console.error("Login error:", err);

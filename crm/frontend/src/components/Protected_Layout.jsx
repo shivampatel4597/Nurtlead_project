@@ -6,6 +6,7 @@ import Sidebar from './Sidebar';
 import Dashboard_header from './Dashboard_header';
 import { fetchUser } from '../redux/features/authSlice';
 const Protected_Layout = () => {
+
     const [isOpen, setIsOpen] = useState(false);
     const dispatch = useDispatch()
     const  {user,loading} = useSelector((state)=> state.auth)
@@ -16,9 +17,11 @@ const Protected_Layout = () => {
         dispatch(fetchUser())
     },[dispatch])
 
-    if(loading) return null;    
+    if(loading) return null;   
+    console.log(user) 
 
     if(!user){
+        console.log("reached here")
       return <Navigate to="/signin" replace/>
     }
   

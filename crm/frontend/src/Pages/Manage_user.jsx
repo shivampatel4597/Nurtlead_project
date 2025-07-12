@@ -136,67 +136,61 @@ if (loading) {
   if (error) return <p>Error: {error}</p>
   // console.log(leads)
 
-  return (
-    <>
-<div className="flex min-h-screen">
- {/* Sidebar */}
- <View_user showRightSidebar={showRightSidebar} setShowRightSidebar={setShowRightSidebar} selectedUser={selectedUser}  />
+ return (
+  <>
+    <div className="flex min-h-screen">
+      {/* Sidebar */}
+      <View_user showRightSidebar={showRightSidebar} setShowRightSidebar={setShowRightSidebar} selectedUser={selectedUser} />
 
-{/* main content */}
-    <div className="flex-1 flex flex-col">
-     <div className="p-[2vw] border-b-2 border-gray-600 flex items-center justify-end">
-        <button className="px-4 py-2 font-md rounded-md bg-blue-500 cursor-pointer text-white hover:bg-blue-600" onClick={() => navigate('/create_employee')} >Add Employee</button>
-      </div>
-      <div className="w-full mt-15   bg-[#1F2937] p-[2vw] rounded-xl overflow-x-auto">
-        <table className="min-w-full   text-[#9CA3AF] ">
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id} className="bg-[#374151] px-4 py-2 text-white">
-                    {flexRender(header.column.columnDef.header, header.getContext())}
-                  </th>
+      {/* main content */}
+      <div className="flex-1 flex flex-col">
+        <div className="p-[2vw] border-b-2 border-gray-600 flex items-center justify-end">
+          <button
+            className="px-4 py-2 font-md rounded-md bg-blue-500 cursor-pointer text-white hover:bg-blue-600"
+            onClick={() => navigate('/create_employee')}
+          >
+            Add Employee
+          </button>
+        </div>
+
+        <div className="w-full mt-15 bg-[#1F2937] p-[2vw] rounded-xl overflow-x-auto">
+          {table.getRowModel().rows.length === 0 ? (
+            <div className=" text-center text-white py-10 text-2xl font-bold">
+              No users found.
+            </div>
+          ) : (
+            <table className="min-w-full text-[#9CA3AF]">
+              <thead>
+                {table.getHeaderGroups().map(headerGroup => (
+                  <tr key={headerGroup.id}>
+                    {headerGroup.headers.map(header => (
+                      <th key={header.id} className="bg-[#374151] px-4 py-2 text-white">
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                      </th>
+                    ))}
+                  </tr>
                 ))}
-              </tr>
-            ))}
-          </thead>
+              </thead>
 
-          {/* table body data */}
-      
-          <tbody>
-  {table.getRowModel().rows.length === 0 ? (
-    <tr>
-      <td colSpan={columns.length} className="text-center text-white py-4 font-bold text-3xl">
-        No users found.
-      </td>
-    </tr>
-  ) : (
-    table.getRowModel().rows.map(row => (
-      <tr key={row.id}>
-        {row.getVisibleCells().map(cell => (
-          <td key={cell.id} className="border-2 px-4 py-2 whitespace-nowrap">
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-          </td>
-        ))}
-      </tr>
-    ))
-  )}
-</tbody>
-
-        </table>
+              <tbody>
+                {table.getRowModel().rows.map(row => (
+                  <tr key={row.id}>
+                    {row.getVisibleCells().map(cell => (
+                      <td key={cell.id} className="border-2 px-4 py-2 whitespace-nowrap">
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       </div>
-
     </div>
+  </>
+);
 
-</div>
-
-
-
-    
-
-
-    </>
-  );
 };
 
 export default Roles_permission;

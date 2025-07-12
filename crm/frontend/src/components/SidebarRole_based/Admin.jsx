@@ -3,7 +3,12 @@ import { Link } from "react-router-dom";
 import { Menu, X,  ChevronDown, ChevronRight} from "lucide-react";
 import { menuItems } from "../../config/menuConfig"
 
+import { useSelector } from 'react-redux';
+
 const Admin = ({isOpen, setIsOpen}) => {
+    const user_info = useSelector((state)=> state.auth.user)
+    console.log(user_info.role)
+    const SidebarItems =menuItems[user_info.role] || []
     const[openMenu, setOpenMenu] = useState({})
       const handleSubmenu = (name)=>{
         setOpenMenu((prev)=>({...prev, [name] : !prev[name]}))
@@ -35,7 +40,7 @@ const Admin = ({isOpen, setIsOpen}) => {
 
         <nav className="mt-4">
           <ul>
-            {menuItems.map((item, index) => {
+            {SidebarItems.map((item, index) => {
               const Icon = item.icon;
 
               if (item.children){
