@@ -12,8 +12,7 @@ import { EyeIcon, PenBox, Beer} from 'lucide-react'
 import { useNavigate } from "react-router-dom";
 import CSV_FILE from "../components/CSV_FILE";
 import View_lead from "../components/View_lead";
-
-
+import { rolePermissions } from "../config/permissions";
 
 
 const columnHelper = createColumnHelper()
@@ -25,6 +24,7 @@ const LeadsTable = () => {
 
       const [showRightSidebar, setShowRightSidebar] = useState(false);
       const [selectedUser, setSelectedUser] = useState(null)
+
   const [pagination, setPagination] = useState({
   pageIndex: 0,
   pageSize: 10,
@@ -34,6 +34,11 @@ const LeadsTable = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch()
   const leads = useSelector(state => state.lead.leads)
+    const user_info = useSelector((state)=> state.auth.user)
+    console.log(user_info)
+    const permissions  = rolePermissions[user_info?.role]
+ console.log(permissions)
+    
   const loading = useSelector(state => state.lead.loading)
   const error = useSelector(state => state.lead.error)
   const[search, setSearch] = useState("")
@@ -174,22 +179,32 @@ columnHelper.accessor("priority", {
   header: "Actions",
   cell: info => {
     const id = info.row.original._id;
-   const userRole = "manager" == "manager";
+   
     return (
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center justify-center space-x-2">
 
-        {userRole && (
+        {permissions.canView && (
              <button onClick={()=>handleViewLead(id)}>
           <EyeIcon className="text-white cursor-pointer hover:bg-blue-600 bg-blue-500 p-[2px] rounded-sm" />
         </button>
         )}
        
-        <button onClick={() => handleEditLead(id) }>
+       {permissions.canEdit &&(
+               <button onClick={() => handleEditLead(id) }>   
           <PenBox className="text-white cursor-pointer hover:bg-green-600 bg-green-500 p-[2px] rounded-sm" />
         </button>
-        <button onClick={()=>handleDeleteUser(id)}>
+       )
+
+       }
+   
+   {permissions.canDelete && (
+       <button onClick={()=>handleDeleteUser(id)}>
           <Beer className="text-white cursor-pointer hover:bg-red-600 bg-red-500 p-[2px] rounded-sm" />
         </button>
+   )
+
+   }
+       
       </div>
     );
   }
@@ -236,12 +251,21 @@ const data = useMemo(()=>{
 <div className="relative  ">
   {showImportBox ? <CSV_FILE setShowImportBox={setShowImportBox}/> : null}
 
-    <button onClick={()=>setShowImportBox(true)}  className="px-4 py-2 font-md rounded-md bg-blue-500 cursor-pointer text-white 
+{
+  permissions.canImport && (
+ <button onClick={()=>setShowImportBox(true)}  className="px-4 py-2 font-md rounded-md bg-blue-500 cursor-pointer text-white 
       hover:bg-blue-600">Import</button>  
+  )
+}
+   
 </div>
- 
-      <button className="px-4 py-2 font-md rounded-md bg-blue-500 cursor-pointer text-white 
+ { permissions.canAddLead && (
+  <button className="px-4 py-2 font-md rounded-md bg-blue-500 cursor-pointer text-white 
       hover:bg-blue-600" onClick={()=>navigate('/createLeads')} >Add Lead</button>
+ )
+
+ }
+    
 </div>
 
         

@@ -4,9 +4,9 @@ const bcrypt = require("bcrypt");
 
 const Register_Employee = async (req, res) => {
   try {
- const adminId = req.user.id
 
-    const { name, email, phone, address, status, gender, password } = req.body;
+
+    const { name, email, phone, address, status, gender, password, role } = req.body
 
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -21,15 +21,16 @@ const Register_Employee = async (req, res) => {
     const Employee_Auth = await User_Auth.create({
       email,
       password: hashedPassword,
-      role: "employee",
-      company: userAdmin.company,
+      role: role.toLowerCase(),
+      company: userAdmin.company,  
     });
 
     // Create employee details
     const Employee_Details = await User_Details.create({
       userId: Employee_Auth._id,
-      createdBy:adminId,
-      role: "employee",
+ 
+      role:  role.toLowerCase(),
+
       name,
       email,
       phone,
@@ -40,12 +41,12 @@ const Register_Employee = async (req, res) => {
 
     // Respond with success
     return res.status(201).json({
-      message: "Employee registered successfully",
+      message: "User registered successfully",
   
     });
 
   } catch (error) {
-    console.error("Register_Employee error:", error);
+    console.error("Register_User error:", error);
     return res.status(500).json({ message: "Internal server error" });
   }
 };

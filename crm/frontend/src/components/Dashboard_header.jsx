@@ -1,6 +1,7 @@
 import React from 'react'
 import { Moon, Sun , Grid2x2Plus,Bell } from 'lucide-react';
 import { useSelector } from 'react-redux';
+import Bell_notification from './Bell_notification';
 const Dashboard_header = () => {
 const user_info = useSelector((state)=> state.auth.user)
     console.log("inside dashboard header", user_info )
@@ -19,9 +20,10 @@ const user_info = useSelector((state)=> state.auth.user)
 <Moon size={28} className='p-1 bg-black text-white rounded-md'/>  <Sun className='text-yellow-500'/>
     </div>
     {/* notification */}
-    <Bell size={40} className='p-2 bg-gray-100 text-gray-600 rounded-md cursor-pointer'/>
-    <Grid2x2Plus size={40} className='p-2 bg-gray-100 text-gray-600 rounded-md cursor-pointer'/>
 
+    <Bell_notification/>
+    <Grid2x2Plus size={40} className='p-2 bg-gray-100 text-gray-600 rounded-md cursor-pointer'/>
+     
     {user_info?.image &&  <div>
         <img className='w-10 h-10 rounded-md' src={user_info?.image}/>
     </div>}

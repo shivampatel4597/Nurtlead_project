@@ -10,7 +10,7 @@ const user_auth_Schema = new mongoose.Schema({
         return this.role !== 'superadmin'
       } },
     role: {
-        type: String, required:true, enum:["superadmin", "admin","manager","hr", "employee"]
+        type: String, required:true, enum:["superadmin", "admin","manager", "employee"]
     },
     email:{type:String, required:true, trim:true},
     googleId:{type:String}

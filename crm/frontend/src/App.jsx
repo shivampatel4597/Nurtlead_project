@@ -5,14 +5,14 @@ import Navbar from './components/navbar'
 import Login from './Pages/Sign'
 import Leads from './Pages/Leads'
 import CreateLead from './Pages/CreateLead'
-import Dashborad from './Pages/Dashborad'
+
 
 import Public_Layout from './components/Public_Layout'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Protected_Layout from './components/Protected_Layout'
 import Manage_user from './Pages/Manage_user'
 import EditLead from './Pages/EditLead'
-import Roles_permission from './Pages/Roles_permission'
+
 import EditUser from './Pages/EditUser'
 import Customer from './Pages/Customer'
 import Sign from './Pages/Sign'
@@ -21,11 +21,13 @@ import Register_companies from './Pages/Register_companies'
 import Submission from './Pages/Submission'
 import EditCustomer from './Pages/Editcustomer'
 import EditSubmission from './Pages/EditSubmission'
-import Admin_dashboard from './Pages/Admin_dashboard'
+import Dashboard from './Pages/Dashboard'
 import Create_Employee from './Pages/Create_Employee'
 import { Role_protectedroute } from './components/Role_protectedroute'
 import Admin_Calender from './Pages/Admin_Calender'
 import NotAuthorized from './Pages/Notauthorized'
+import Alloted_task from './Pages/Alloted_task'
+  
 
 
 function App() {
@@ -38,71 +40,128 @@ function App() {
         <Route path="/" element={<Public_Layout />}>
           <Route index element={<Home />} />
           <Route path="/signin" element={<Sign />} />
-        
+
         </Route>
 
-  <Route path ="/notauthorized" element={<NotAuthorized/>}/>
+        <Route path="/notauthorized" element={<NotAuthorized />} />
 
         {/* Protected route */}
         <Route element={<Protected_Layout />}>
 
           {/* for dashboards */}
+
+
+
           <Route
             path="/dashboard"
             element={
-              <Role_protectedroute allowedRoles={['superadmin']}>
-                <Dashborad />
-              </Role_protectedroute>
-            }
-          />
+     <Role_protectedroute allowedRoles={["admin", "superadmin", "employee", "manager"]}>
+               <Dashboard/>
+     </Role_protectedroute>
+        
 
-
-          <Route
-            path="/admin_dashboard"
-            element={
-              <Role_protectedroute allowedRoles={['admin']}>
-                <Admin_dashboard />
-              </Role_protectedroute>
             }
           />
 
           {/* for leads */}
-          <Route path="/leads" element={<Leads />} />
-          <Route path="/createLeads" element={<CreateLead />} /> 
-          <Route path='/editLeads/:id' element={<EditLead />} />
+          <Route
+            path="/leads"
+            element={
+              <Role_protectedroute allowedRoles={["admin", "manager", "employee"]}>
+                <Leads />
+              </Role_protectedroute>
+            }
+          />
+          <Route path="/createLeads" element={
+            <Role_protectedroute allowedRoles={["admin", "manager"]}>
+              <CreateLead />
+            </Role_protectedroute>
+
+
+          } />
+
+
+
+          <Route path='/editLeads/:id' element={
+            <Role_protectedroute allowedRoles={["admin", "manager"]}>
+              <EditLead />
+            </Role_protectedroute>
+
+
+          } />
 
           {/* for users */}
-          <Route path="/manage_user" element={<Manage_user />} />
-          <Route path="/roles_permission" element={<Roles_permission />} />
-          <Route path='editUsers/:id' element={<EditUser />} />
-          <Route path="/create_employee" element={<Create_Employee/>}/>
+
+          <Route path="/manage_user" element={
+            <Role_protectedroute allowedRoles={["admin"]}>
+              <Manage_user />
+            </Role_protectedroute>
+
+          } />
+
+          <Route path='editUsers/:id' element={
+            <Role_protectedroute allowedRoles={["admin"]}>
+              <EditUser />
+            </Role_protectedroute>
+          } />
+
+          <Route path="/create_employee" element={
+            <Role_protectedroute allowedRoles={["admin"]}>
+                   <Create_Employee />
+            </Role_protectedroute>
+          
+            
+            } />
 
           {/* for customers */}
           <Route path='/customers' element={<Customer />} />
           <Route path='/editCustomers/:id' element={<EditCustomer />} />
 
           {/* for submission */}
-          <Route path='/submission' element={<Submission />} />
-          <Route path='/editSubmissions/:id' element={<EditSubmission />} />
-
-          {/* for task */}
-          <Route path='/task' element={  <Role_protectedroute allowedRoles={["admin"]}>
-               <Task_page/>
-            </Role_protectedroute>} />
-
-          {/* for superadmin  */}
-          {/* registeredCompanies */}
-          <Route path='/registered_companies' element={
-            <Role_protectedroute allowedRoles={["superadmin"]}>
-               <Register_companies />
+          <Route path='/submission' element={
+            <Role_protectedroute allowedRoles={["admin", "manager", "employee"]}>
+                  <Submission />
             </Role_protectedroute>
             
             
             } />
+          <Route path='/editSubmissions/:id' element={
+              <Role_protectedroute allowedRoles={["admin", "manager"]}>
+                         <EditSubmission />
+              </Role_protectedroute>
+    
+            
+            } />
+
+          {/* for task */}
+          <Route path='/create_task' element={<Role_protectedroute allowedRoles={["admin", "superadmin", "employee", "manager"]}>
+            <Task_page />
+          </Role_protectedroute>} />
+
+               <Route path='/alloted_task' element={<Role_protectedroute allowedRoles={["admin", "superadmin", "employee", "manager"]}>
+    <Alloted_task/>
+          </Role_protectedroute>} />
+
+ 
+          {/* registeredCompanies by superadmin */}
+          <Route path='/registered_companies' element={
+            <Role_protectedroute allowedRoles={["superadmin"]}>
+              <Register_companies />
+            </Role_protectedroute>
 
 
-            {/* for calander sechduler */}
-            <Route path = "/calendar"  element={<Admin_Calender/>}/>
+          } />
+
+
+          {/* for calander sechduler */}
+
+          <Route path="/calendar" element={
+            <Role_protectedroute allowedRoles={["superadmin", "admin", "manager", "employee"]}>
+                      <Admin_Calender />
+            </Role_protectedroute>
+      
+            
+            } />
 
         </Route>
       </Routes>

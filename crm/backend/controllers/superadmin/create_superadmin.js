@@ -20,7 +20,7 @@ const createSuperAdmin = async()=>{
 
     // password hash 
     const hashedPassword = await bcrypt.hash(process.env.SUPERADMIN_PASS, 10)
-    console.log("reached here")
+   
     const superadminAuth = new userAuth({
         userName : process.env.SUPERADMIN_USER_NAME,
         email :process.env.SUPERADMIN_EMAIL,
@@ -29,7 +29,7 @@ const createSuperAdmin = async()=>{
     })
 
     const savedAuth = await superadminAuth.save()
-console.log("saved superadmin auth")
+
     // create super admin details
   const superAdminDetails = new user({
   userId: savedAuth._id,

@@ -8,7 +8,7 @@ import { useSelector } from 'react-redux';
 const Admin = ({isOpen, setIsOpen}) => {
     const user_info = useSelector((state)=> state.auth.user)
     console.log(user_info.role)
-    const SidebarItems =menuItems[user_info.role] || []
+    const SidebarItems =menuItems[user_info.role.toLowerCase()] || []
     const[openMenu, setOpenMenu] = useState({})
       const handleSubmenu = (name)=>{
         setOpenMenu((prev)=>({...prev, [name] : !prev[name]}))

@@ -5,7 +5,7 @@ export const createTask = createAsyncThunk("/create_task", async(payload,  { rej
     console.log("in slice", payload)
     try{
         const res = await axiosInstance.post("/task/create_task", payload)
-    return res.data 
+        return res.data 
     }
     catch(err){
         return rejectWithValue(err.response.data)
@@ -26,11 +26,22 @@ export const getTask = createAsyncThunk("/getTask", async(_,{rejectWithValue})=>
 
 })
 
+export const allotedTask = createAsyncThunk("/alloted_task", async(_, {rejectWithValue})=>{
+    try{
+        const res = await axiosInstance.get("/task/alloted_task")
+        console.log(res.data)
+        return res.data
+    }catch(err){
+        return rejectWithValue(err.response.data)
+    }
+})
+
 
 const taskSlice = createSlice({
     name: "task",
     initialState:{
-        task:[],  
+        task:[], 
+        allotedTask:[] ,
        loading:false , error:null
     },
 
@@ -62,6 +73,20 @@ const taskSlice = createSlice({
      })
 
          .addCase(getTask.rejected, (state,action)=>{
+            state.loading = false
+        })
+
+          // for allotedtask handling
+        .addCase(allotedTask.pending, (state,action)=>{
+            state.loading = true
+        })
+
+     .addCase(allotedTask.fulfilled,(state,action)=>{
+        state.allotedTask = action.payload
+        state.loading= false
+     })
+
+         .addCase(allotedTask.rejected, (state,action)=>{
             state.loading = false
         })
     }

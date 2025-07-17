@@ -13,6 +13,7 @@ const EditUser = () => {
     const dispatch = useDispatch()
     const users = useSelector(state => state.user.users)
     const user_edit = users.find((user) => user._id == id)
+    console.log(user_edit)
   
 
     const [loading, setLoading] = React.useState(false)
@@ -25,8 +26,8 @@ const EditUser = () => {
         if (user_edit) {
             reset({
                 name: user_edit.name || "", email: user_edit.email || "", phone: user_edit.phone || "",
-                address: user_edit.address || "", department: user_edit.department || "", gender: user_edit.gender || "",
-                position: user_edit.position || "", status: user_edit.status || ""
+                address: user_edit.address || "", gender: user_edit.gender.toUpperCase() || "",
+                role: user_edit.role.toUpperCase() || "", status: user_edit.status || ""
 
             })
         }
@@ -134,8 +135,8 @@ const EditUser = () => {
                                             <label htmlFor="status" className=" text-white block mb-1 font-medium text-gray-700">Status</label>
                                             <select id="status" {...register("status", { required: "status is required" })} className="w-full px-4 py-2 border rounded-md bg-gray-100">
 
-                                                <option>Active</option>
-                                                <option>Inactive</option>
+                                                <option value="active">Active</option>
+                                                <option value="inactive">Inactive</option>
                                          
                                             </select>
                                             {errors.status && (
@@ -149,32 +150,22 @@ const EditUser = () => {
 
 {/* for department and position */}
                             <div className=' flex items-center justify-between space-x-6 w-full  '>
-                                <div className="flex-1">
-                                    <label htmlFor="department" className="block mb-1 font-medium text-white">Department</label>
-                                    <input
-                                        id="department"
-                                        type="text"
-                                        {...register("department", { required: "department is required" })}
-                                        placeholder="Enter your department"
-                                        className="w-full px-4 py-2 border rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                    />
-                                    {errors.department && <p className="text-red-500 text-sm mt-1">{errors.department.message}</p>}
-                                </div>
+                              
 
-                                {/* Position Input */}
+                                {/* Role Input */}
                                 <div className="flex-1 ">
-                                    <label htmlFor="position" className="block mb-1 font-medium text-white">Position</label>
+                                    <label htmlFor="role" className="block mb-1 font-medium text-white">Role</label>
                                     <input
-                                        id="position"
+                                        id="role"
                                         type="text"
-                                        {...register("position", {
-                                            required: "position is required"
+                                        {...register("role", {
+                                            required: "Role is required"
                                            
                                         })}
-                                        placeholder="Enter position"
+                                        placeholder="Enter role"
                                         className="w-full px-4 py-2 border rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
                                     />
-                                    {errors.position && <p className="text-red-500 text-sm mt-1">{errors.position.message}</p>}
+                                    {errors.role && <p className="text-red-500 text-sm mt-1">{errors.role.message}</p>}
                                 </div>
                             </div>
 

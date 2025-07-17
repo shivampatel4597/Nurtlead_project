@@ -26,7 +26,7 @@ const login = async (req, res) => {
     // 1️⃣ Check if user exists
     const user_auth = await User_Auth.findOne({ email });
     const user_details = await User_Details.findOne({email})
-console.log(user_details)
+
 
 
     if (!user_auth) {
@@ -70,7 +70,7 @@ console.log(user_details)
       sameSite: "Lax",
       secure: false
     });
-   console.log("login is success")
+ 
     // 6️⃣ Success response
     res.status(200).json({ message: "Login successful",user_info:{ id: user_details.userId, role: user_details.role, email:user_details.email, image:user_details.userImage} });
 

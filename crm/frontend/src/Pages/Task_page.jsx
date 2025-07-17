@@ -16,11 +16,11 @@ const Task_page = () => {
    const[debouncedsearch, setDebouncedSearch] = useState(search)
 
 useEffect(()=>{
-  if(ALL_task.length == 0){
+
  dispatch(getTask())
-  }
+
  
-},[dispatch, ALL_task ])
+},[dispatch ])
 
 
 useEffect(()=>{

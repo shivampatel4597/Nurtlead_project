@@ -5,7 +5,7 @@ const View_user = ({showRightSidebar, setShowRightSidebar, selectedUser}) => {
   
   const users = useSelector(state => state.user.users)
   const data = users.filter((user,index)=> user._id == selectedUser)
-
+console.log(data)
 
   return (
   <>
@@ -27,13 +27,10 @@ const View_user = ({showRightSidebar, setShowRightSidebar, selectedUser}) => {
     {/* Row 1 */}
 
     <div className="flex space-x-4">
-      <div className="flex-1 border border-gray-700 rounded-lg p-4 shadow-sm bg-gray-800">
-        <div className="text-sm text-gray-400 mb-1">Username</div>
-        <div className="text-lg font-semibold">{user.userId.userName}</div>
-      </div>
+   
       <div className="flex-1 border border-gray-700 rounded-lg p-4 shadow-sm bg-gray-800">
         <div className="text-sm text-gray-400 mb-1">Role</div>
-        <div className="text-lg font-semibold">{user.userId.role}</div>
+        <div className="text-lg font-semibold">{user.role.toUpperCase()}</div>
       </div>
     </div>
 
@@ -42,12 +39,12 @@ const View_user = ({showRightSidebar, setShowRightSidebar, selectedUser}) => {
      
       <div className="flex-1 border border-gray-700 rounded-lg p-4 shadow-sm bg-gray-800">
         <div className="text-sm text-gray-400 mb-1">Name</div>
-        <div className="text-lg font-semibold">{user.name}</div>
+        <div className="text-lg font-semibold">{user.name.toUpperCase()}</div>
       </div>
 
        <div className="flex-1 border border-gray-700 rounded-lg p-4 shadow-sm bg-gray-800">
         <div className="text-sm text-gray-400 mb-1">Gender</div>
-        <div className="text-lg font-semibold">{user.gender}</div>
+        <div className="text-lg font-semibold">{user.gender.toUpperCase()}</div>
       </div>
     </div>
 
@@ -55,7 +52,7 @@ const View_user = ({showRightSidebar, setShowRightSidebar, selectedUser}) => {
     <div className="flex space-x-4">
       <div className="flex-1 border border-gray-700 rounded-lg p-4 shadow-sm bg-gray-800">
         <div className="text-sm text-gray-400 mb-1">Email</div>
-        <div className="text-lg font-semibold">{user.email}</div>
+        <div className="text-lg font-semibold">{user.email.toUpperCase()}</div>
       </div>
      
     </div>
@@ -68,21 +65,10 @@ const View_user = ({showRightSidebar, setShowRightSidebar, selectedUser}) => {
       </div>
       <div className="flex-1 border border-gray-700 rounded-lg p-4 shadow-sm bg-gray-800">
         <div className="text-sm text-gray-400 mb-1">Status</div>
-        <div className="text-lg font-semibold">{user.status}</div>
+        <div className="text-lg font-semibold">{user.status.toUpperCase()}</div>
       </div>
     </div>
 
-    {/* Row 5 */}
-    <div className="flex space-x-4">
-      <div className="flex-1 border border-gray-700 rounded-lg p-4 shadow-sm bg-gray-800">
-        <div className="text-sm text-gray-400 mb-1">Department</div>
-        <div className="text-lg font-semibold">{user.department}</div>
-      </div>
-      <div className="flex-1 border border-gray-700 rounded-lg p-4 shadow-sm bg-gray-800">
-        <div className="text-sm text-gray-400 mb-1">Position</div>
-        <div className="text-lg font-semibold">{user.position}</div>
-      </div>
-    </div>
 
     {/* Row 6 */}
     <div className="flex">

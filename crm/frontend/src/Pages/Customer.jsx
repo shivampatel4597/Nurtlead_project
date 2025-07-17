@@ -13,17 +13,18 @@ import { EyeIcon, PenBox, Beer } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
 
 import ViewCustomer from "../components/viewCustomer";
-
+import { rolePermissions } from "../config/permissions";
 
 const columnHelper = createColumnHelper();
 
 const Customer = () => {
   const [showRightSidebar, setShowRightSidebar] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
+      const user_info = useSelector((state)=> state.auth.user)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState(search);
-
+    const permissions  = rolePermissions[user_info.role]
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -99,13 +100,22 @@ const Customer = () => {
       cell: info => {
         const id = info.row.original._id;
         return (
-          <div className="flex items-center space-x-2">
-            <button onClick={() => handleViewLead(id)}>
+   
+          <div className="flex items-center justify-center space-x-2">
+            {permissions.canView && (
+             <button onClick={() => handleViewLead(id)}>
               <EyeIcon className="text-white cursor-pointer hover:bg-blue-600 bg-blue-500 p-[2px] rounded-sm" />
             </button>
+            )}
+          
+          {permissions.canEdit && (
             <button onClick={() => handleEditLead(id)}>
               <PenBox className="text-white cursor-pointer hover:bg-green-600 bg-green-500 p-[2px] rounded-sm" />
             </button>
+          )
+
+          }
+            
             
           </div>
         );

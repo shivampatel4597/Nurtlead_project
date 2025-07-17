@@ -48,7 +48,7 @@ console.log("in create_employee")
         {/* Right Form Section */}
         <div className=" w-full p-8">
           <div className='flex  items-center justify-between '>
-  <h1 className="text-2xl font-semibold text-white mb-6  p-2">Create Employee</h1> 
+  <h1 className="text-2xl font-semibold text-white mb-6  p-2">Create User</h1> 
   <button className='bg-white hover:bg-gray-300 cursor-pointer' onClick={()=>navigate(-1)}><X/></button>
   
           </div>
@@ -59,7 +59,7 @@ console.log("in create_employee")
             
             {/* Name Input */}
             <div>
-              <label htmlFor="name" className="block mb-1 font-medium text-gray-700 text-white">Employee Name</label>
+              <label htmlFor="name" className="block mb-1 font-medium text-gray-700 text-white">User Name</label>
               <input id="name"
                 type="text"
                 {...register("name", { required: "Name is required" })}
@@ -71,10 +71,8 @@ console.log("in create_employee")
               )}
             </div>
 
-
-            <div className='w-full flex items-center gap-10 '>
-                   {/* Email Input */}
-            <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 shadow-sm  ">
+    {/* Email Input */}
+   <div className="w-full rounded-lg py-1 px-1 shadow-sm  ">
                  <label htmlFor="email" className=" text-white block mb-1 font-medium text-gray-700">Email</label>
               <input
               id="email"
@@ -93,6 +91,22 @@ console.log("in create_employee")
                 <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
               )}
             </div>
+
+            <div className='w-full flex items-center gap-10 '>
+                 
+                     <div className='w-1/2 '>
+                                    <label htmlFor="role" className=" text-white block mb-1 font-medium text-gray-700">Role</label>
+                                    <select {...register("role", { required: "Role is required" })} className="w-full px-4 py-2 border rounded-md bg-gray-100">
+                                          <option value="">Select...</option>
+                                        <option value="manager">MANAGER</option>
+                                        <option value="employee">EMPLOYEE</option>
+                                       
+                                    </select>
+                                    {errors.priority && (
+                                        <p className="text-red-500 text-sm mt-1">{errors.priority.message}</p>
+                                    )}
+                                </div>
+         
 
 {/* password */}
           <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 shadow-sm  ">

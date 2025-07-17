@@ -16,7 +16,7 @@ import Submission_bar from '../components/Admin_charts/submissions/Submission_ba
 import Submission_pie from '../components/Admin_charts/submissions/Submission_pie';
 import Task_Priority from '../components/Admin_charts/Tasks/Task_Priority';
 import Task_Status from '../components/Admin_charts/Tasks/Task_Status';
-const Admin_dashboard = () => {
+const Dashboard = () => {
   
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -46,15 +46,15 @@ const stats = [
   return (
 <>
  <div>
-      <h1 className='text-white font-bold text-2xl mb-5'>Admin Dashboard</h1>
+      <h1 className='text-white font-bold text-2xl mb-5'> DASHBOARD</h1>
 <div className=' text-xl font-bold   flex items-center justify-around py-4  bg-[#1E1E2D] rounded-md mt-2 border-1 border-white '>
 
 
     <div className='w-full px-6 py-8 text-white rounded-md'>
-      <h1 className='text-4xl  font-bold text-white mb-3'>welcome back {user_info.name} </h1>
+      <h1 className='text-4xl  font-bold text-white mb-3'>Welcome back - {user_info.name} </h1>
     
     </div>
-  <button onClick={()=> navigate('/manage_user')} className='px-4 py-3 bg-red-600  text-white rounded-md mr-20 tracking-wider cursor-pointer hover:border-2 hover:border-white'>Employees</button>
+  <div  className='px-4 py-3 bg-red-600  text-white rounded-md mr-20 tracking-wider cursor-pointer hover:border-2 hover:border-white'>{user_info.role.toUpperCase()}</div>
  
 </div>
 {/* cards stats  */}
@@ -88,7 +88,7 @@ const stats = [
 <div className='mt-5'>
   <h1 className='font-bold text-white text-2xl mb-5'>Leads</h1>
 
-  <div className='w-full flex items-center justify-between gap-16'>
+  <div className='w-full flex flex-col md:flex-row items-center justify-between gap-16'>
 <div className='w-1/2  bg-gray-800 rounded-lg shadow-lg p-4  border-1 border-white '>
   <Leads_bar leads={leads} />
 
@@ -193,4 +193,4 @@ const stats = [
   )
 }
 
-export default Admin_dashboard
+export default Dashboard

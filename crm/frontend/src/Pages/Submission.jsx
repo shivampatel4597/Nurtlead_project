@@ -93,6 +93,7 @@ const Submission = () => {
   const columns = useMemo(
     () => [
       columnHelper.accessor("createdAt", {
+         id: "createdAtDate", // ✅ Custom ID
         header: "Date",
         cell: (info) => {
           const date = new Date(info.getValue());
@@ -101,6 +102,7 @@ const Submission = () => {
       }),
 
       columnHelper.accessor("createdAt",{
+         id: "createdAtTime", // ✅ Custom ID
        header:"Time",
        cell:(info)=>{
         const date = new Date(info.getValue())

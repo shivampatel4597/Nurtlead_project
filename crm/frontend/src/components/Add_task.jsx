@@ -16,15 +16,15 @@ const Add_task = ({ showRightSidebar, setShowRightSidebar }) => {
 
 
   useEffect(() => {
-       if(users.length == 0){
+    
      dispatch(fetchUsers())  
-       }
+       
    }, [dispatch])
 
 
 
 const options = users.map((user)=>({
-     value:user._id,  label: user.name
+     value:user.userId,  label: user.name
 }))
 
 const categoryOptions = [
@@ -205,9 +205,9 @@ if(createTask.fulfilled.match(result)){
                   className="w-full text-lg py-1 text-white bg-[#171724] focus:outline-none cursor-pointer"
                 >
                       <option value="">Select...</option>
-                  <option value="Pending">Pending</option>
-                  <option value="Inprogress">Inprogress</option>
-                  <option value="Completed">Completed</option>
+                  <option value="pending">Pending</option>
+                  <option value="inprogress">Inprogress</option>
+                  <option value="completed">Completed</option>
 
                 </select>
               </div>

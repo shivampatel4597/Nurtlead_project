@@ -7,7 +7,7 @@ const getAllCompanyDetails = async(req, res)=>{
     try{
      
      const companies = await company_Details.find().populate("ownedBy");
-     console.log(companies)
+  console.log("here is", companies)
 
     if (!companies || companies.length == 0) {
       return res.status(404).json({ message: "User not found" });

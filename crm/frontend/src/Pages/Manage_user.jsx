@@ -23,6 +23,7 @@ const Roles_permission = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch()
   const users = useSelector(state => state.user.users)
+
   const loading = useSelector(state => state.user.loading)
   const error = useSelector(state => state.user.error)
     const [showRightSidebar, setShowRightSidebar] = useState(false);
@@ -149,7 +150,7 @@ if (loading) {
             className="px-4 py-2 font-md rounded-md bg-blue-500 cursor-pointer text-white hover:bg-blue-600"
             onClick={() => navigate('/create_employee')}
           >
-            Add Employee
+            Add User
           </button>
         </div>
 

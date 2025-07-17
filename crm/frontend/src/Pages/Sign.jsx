@@ -37,7 +37,7 @@ const Sign = () => {
       console.log(result.payload.message)
       toast.success(result.payload.message);
       const userRole = result.payload.user_info.role;
-      navigate(userRole === 'admin' ? '/admin_dashboard' : '/dashboard', { replace: true });
+      navigate('/dashboard', { replace: true });
     } else {
       toast.error(result.payload?.message || "Login failed");
     }
