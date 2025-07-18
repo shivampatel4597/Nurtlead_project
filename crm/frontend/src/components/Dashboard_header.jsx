@@ -1,10 +1,18 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Moon, Sun , Grid2x2Plus,Bell } from 'lucide-react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch  } from 'react-redux';
 import Bell_notification from './Bell_notification';
+import { fetchAllotedTask } from '../redux/features/taskSlice';
+
 const Dashboard_header = () => {
 const user_info = useSelector((state)=> state.auth.user)
-    console.log("inside dashboard header", user_info )
+const dispatch = useDispatch()
+const allocatedTask = useSelector((state)=>state.task.allotedTask)
+    // console.log("inside dashboard header", user_info )
+    console.log("allocated task is", allocatedTask)
+    useEffect(()=>{
+dispatch(fetchAllotedTask())
+    }, [dispatch])
   return (
    <>
    <div className='w-full flex items-center justify-between mb-2 '>
@@ -21,7 +29,7 @@ const user_info = useSelector((state)=> state.auth.user)
     </div>
     {/* notification */}
 
-    <Bell_notification/>
+    <Bell_notification allocatedTask={allocatedTask}/>
     <Grid2x2Plus size={40} className='p-2 bg-gray-100 text-gray-600 rounded-md cursor-pointer'/>
      
     {user_info?.image &&  <div>

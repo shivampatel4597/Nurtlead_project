@@ -1,13 +1,16 @@
 const Task = require('../../models/taskModel')
-
+const User_Details = require("../../models/user_Model")
 
 
 const createTask = async(req, res)=>{
     try{
-   const userId = req.user.id
-   const {title, description, assignedTo, startDate, dueDate, status,category,priority } = req.body
-   console.log("id is",req.user.id)
-  const task = new Task({userId,title, description, createdBy:req.user.id, assignedTo, startDate, dueDate, status,category,priority })
+        const {title, description, assignedTo, startDate, dueDate, status,category,priority } = req.body
+        const userId = req.user.id
+
+   const  assignedBy_UserDetailsId = await User_Details.findOne({userId})
+ 
+
+  const task = new Task({userId,title, description, assignedBy:assignedBy_UserDetailsId.userId, assignedTo, startDate, dueDate, status,category,priority })
    await task.save()
       res.status(201).json({ message: "Task created successfully", task });
     }

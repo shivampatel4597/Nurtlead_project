@@ -6,9 +6,5 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
   ],
-  server: {
-    proxy: {
-      '/leads': 'http://localhost:5000',
-    },
-  },
+
 })

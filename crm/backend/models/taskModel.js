@@ -7,6 +7,7 @@ const taskSchema = new mongoose.Schema({
     description:{type:String},
 
     assignedTo: [{type:mongoose.Schema.Types.ObjectId, ref:"User", required:true}],
+    assignedBy:{type:mongoose.Schema.Types.ObjectId, ref:"User", required:true},
     status:{
         type:String, enum:["pending", "inprogress", "completed"], default:"pending"
     },

@@ -1,8 +1,6 @@
 import React from 'react'
 import './App.css'
-import Home from './Pages/Home'
-import Navbar from './components/navbar'
-import Login from './Pages/Sign'
+import Home from './Pages/Home' 
 import Leads from './Pages/Leads'
 import CreateLead from './Pages/CreateLead'
 
@@ -12,7 +10,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Protected_Layout from './components/Protected_Layout'
 import Manage_user from './Pages/Manage_user'
 import EditLead from './Pages/EditLead'
-
+import Settings from './Pages/Settings'
 import EditUser from './Pages/EditUser'
 import Customer from './Pages/Customer'
 import Sign from './Pages/Sign'
@@ -27,6 +25,7 @@ import { Role_protectedroute } from './components/Role_protectedroute'
 import Admin_Calender from './Pages/Admin_Calender'
 import NotAuthorized from './Pages/Notauthorized'
 import Alloted_task from './Pages/Alloted_task'
+
   
 
 
@@ -163,7 +162,17 @@ function App() {
             
             } />
 
+
         </Route>
+
+
+        <Route path='/settings' element={
+          <Role_protectedroute  allowedRoles={["superadmin", "admin", "manager", "employee"]}>
+             <Settings/>
+          </Role_protectedroute>
+         
+          
+          }/>
       </Routes>
 
 

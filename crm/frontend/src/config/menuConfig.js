@@ -23,7 +23,7 @@ export const menuItems ={
     { name: "User Management",  icon: UserPlus,  children : [ {name:"Manage User", path:"/manage_user"}]},
     { name: "Task Management", icon: ListChecks, children:[{name:"Create Task", path:"/create_task"}, {name:"Alloted Task", path:"alloted_task"}]},
       {name:"Calendar", path:"/calendar", icon: CalendarCheckIcon},
-    { name: "Settings",path:"/dashboard/settings", icon: Settings },
+    { name: "Settings",path:"/settings", icon: Settings },
     
 
   ],
@@ -38,7 +38,7 @@ export const menuItems ={
   
       { name: "Task Management", icon: ListChecks, children:[{name:"Create Task", path:"/create_task"}, {name:"Alloted Task", path:"alloted_task"}]},
       {name:"Calendar", path:"/calendar", icon: CalendarCheckIcon},
-    { name: "Settings",path:"/dashboard/settings", icon: Settings },
+    { name: "Settings",path:"/settings", icon: Settings },
     
 
   ],
@@ -48,7 +48,7 @@ export const menuItems ={
       { name: "Lead Mangement", icon: Users,  children : [{name:"Leads", path:"/leads"},{name:"Customers", path:"/customers"}, {name:"Submissions", path:"/submission"}]},
    { name: "Task Management", icon: ListChecks, children:[{name:"Create Task", path:"/create_task"}, {name:"Alloted Task", path:"alloted_task"}]},
       {name:"Calendar", path:"/calendar", icon: CalendarCheckIcon},
-    { name: "Settings",path:"/dashboard/settings", icon: Settings },
+    { name: "Settings",path:"/settings", icon: Settings },
   ]
 
 }

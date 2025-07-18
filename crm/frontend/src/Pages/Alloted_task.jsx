@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Search } from 'lucide-react';
-import { allotedTask } from '../redux/features/taskSlice';
+import { fetchAllotedTask } from '../redux/features/taskSlice';
+// import { allotedTask } from '../redux/features/taskSlice';
 import Task_date_categrzn from '../components/Task_date_categrzn';
 
 const Alloted_task = () => {
@@ -15,7 +16,7 @@ const Alloted_task = () => {
 
   // Fetch all tasks
   useEffect(() => {
-    dispatch(allotedTask());
+    dispatch(fetchAllotedTask());
   }, [dispatch]);
 
   // Debounce search input
