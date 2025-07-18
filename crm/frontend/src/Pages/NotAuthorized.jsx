@@ -1,7 +1,7 @@
 import React from 'react';
 import { ShieldOff } from 'lucide-react';
 
-const NotAuthorized = () => {
+const Notauthorized = () => {
   return (
     <div className="min-h-screen bg-gradient-to-r from-red-50 to-red-100 flex flex-col items-center justify-center px-4">
       <div className="bg-white shadow-xl rounded-2xl p-8 max-w-md w-full text-center">
@@ -23,4 +23,4 @@ const NotAuthorized = () => {
   );
 };
 
-export default NotAuthorized;
+export default Notauthorized;
