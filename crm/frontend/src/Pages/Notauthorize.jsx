@@ -1,9 +1,9 @@
-import React from 'react';
-import { ShieldOff } from 'lucide-react';
+import React from 'react'
 
-const Notauthorized = () => {
+const Notauthorize = () => {
   return (
-    <div className="min-h-screen bg-gradient-to-r from-red-50 to-red-100 flex flex-col items-center justify-center px-4">
+<>
+<div className="min-h-screen bg-gradient-to-r from-red-50 to-red-100 flex flex-col items-center justify-center px-4">
       <div className="bg-white shadow-xl rounded-2xl p-8 max-w-md w-full text-center">
         <div className="flex justify-center mb-4">
           <ShieldOff className="text-red-500 w-16 h-16" />
@@ -20,7 +20,10 @@ const Notauthorized = () => {
         </a>
       </div>
     </div>
-  );
-};
 
-export default Notauthorized;
+
+</>
+  )
+}
+
+export default Notauthorize
