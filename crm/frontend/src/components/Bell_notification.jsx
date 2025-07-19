@@ -37,16 +37,19 @@ const Bell_notification = ({allocatedTask}) => {
         onClick={() => setOpen(!open)}
       >
         <Bell size={24} className="text-gray-600" />
-        <span className="absolute top-0 right-0 inline-flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-xs text-white">
-          {allocatedTask.length}
-        </span>
+    {allocatedTask.length > 0 &&(<span className="absolute top-0 right-0 inline-flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-xs text-white">
+          {allocatedTask.length }
+        </span>)}    
       </button>
 
       {/* Dropdown */}
       {open && (
         <div className="absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-lg z-50">
           <div className="p-4 border-b font-semibold text-gray-800">Notifications</div>
+
+          {allocatedTask.length  ?    
           <div className="max-h-80 overflow-y-auto">
+       
             {allocatedTask.map((notif) => (
               <div key={notif.id} className="flex gap-3 p-4 hover:bg-gray-50 border-b">
               
@@ -63,10 +66,16 @@ const Bell_notification = ({allocatedTask}) => {
                 </div>
               </div>
             ))}
-          </div>
-          <div className="text-center py-2 text-sm font-medium text-blue-600 hover:underline cursor-pointer">
+
+
+          </div> : 
+          <div className='text-center text-xl text-gray-400 font-md w-full py-3'>No task found</div> }
+       
+
+       {allocatedTask.length>0 &&  (<div className="text-center py-2 text-sm font-medium text-blue-600 hover:underline cursor-pointer">
             View All Notifications
-          </div>
+          </div>)}   
+         
         </div>
       )}
     </div>

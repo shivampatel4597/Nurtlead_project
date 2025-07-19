@@ -21,7 +21,7 @@ const getAllotedTasks = async (req, res) => {
         };
       })
     );
-console.log(enrichedTasks)
+// console.log(enrichedTasks)
     return res.status(200).json(enrichedTasks);
   } catch (error) {
     console.error("Error fetching allotted tasks:", error);

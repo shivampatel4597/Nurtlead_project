@@ -7,7 +7,7 @@ import { useSelector } from 'react-redux';
 
 const Admin = ({isOpen, setIsOpen}) => {
     const user_info = useSelector((state)=> state.auth.user)
-    console.log(user_info.role)
+    // console.log(user_info.role)
     const SidebarItems =menuItems[user_info.role.toLowerCase()] || []
     const[openMenu, setOpenMenu] = useState({})
       const handleSubmenu = (name)=>{
@@ -16,7 +16,7 @@ const Admin = ({isOpen, setIsOpen}) => {
   return (
     <>
       <aside className="flex flex-col fixed top-0 left-0 h-screen bg-gray-800 text-white overflow-y-auto shadow-lg">
-      <div className={`${isOpen ? "w-55" : "w-20"} transition-all duration-300 overflow-hidden `} >
+      <div className={`${isOpen ? "w-55" : "w-20"} transition-all duration-300 h-full overflow-y-auto overflow-hidden `} >
         <div className="flex items-center justify-between p-4 border-b border-gray-700">
           <h2
             className={`text-xl font-bold transition-opacity duration-200 ${

@@ -6,9 +6,7 @@ const pageRefresh_Auth_Me = async (req, res) => {
    
     const userId = req.user.id; // from JWT set in authMiddleware
  
-    // const userAuth = await User_Auth.findById(userId)
-    //   .select("-password -refreshToken")
-     
+ console.log("userid is ", userId)
 
     
     // Get corresponding userdetails

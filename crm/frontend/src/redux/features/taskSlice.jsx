@@ -17,7 +17,7 @@ export const getTask = createAsyncThunk("/getTask", async(_,{rejectWithValue})=>
     try{
 
         const res = await axiosInstance.get("/task/get_task")
-        console.log(res.data)
+        // console.log(res.data)
         return res.data
     }
     catch(err){
@@ -29,7 +29,7 @@ export const getTask = createAsyncThunk("/getTask", async(_,{rejectWithValue})=>
 export const fetchAllotedTask = createAsyncThunk("/alloted_task", async(_, {rejectWithValue})=>{
     try{
         const res = await axiosInstance.get("/task/alloted_task")
-        console.log(res.data)
+        // console.log(res.data)
         return res.data
     }catch(err){
         return rejectWithValue(err.response.data)

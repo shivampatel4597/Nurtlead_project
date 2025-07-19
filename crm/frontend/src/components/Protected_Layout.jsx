@@ -18,7 +18,7 @@ const Protected_Layout = () => {
     },[dispatch])
 
     if(loading) return null;   
-    console.log(user) 
+    // console.log(user) 
 
     if(!user){
         console.log("reached here")

@@ -1,9 +1,9 @@
 const jwt = require('jsonwebtoken')
 
 
- const authMiddleware = (req, res, next)=>{
-    
- 
+const authMiddleware = (req, res, next) => {
+
+
 
 
 
@@ -11,26 +11,26 @@ const jwt = require('jsonwebtoken')
 
 
 
-if(!token){
+  if (!token) {
 
     res.user = null
-   return res.status(401).json({ message: 'No token provided' });
-}
+    return res.status(401).json({ message: 'No token provided' });
+  }
 
-try{
-   
-const decoded = jwt.verify(token, process.env.JWT_SECRET)
+  try {
 
-  // console.log("verified",decoded)
+    const decoded = jwt.verify(token, process.env.JWT_SECRET)
 
- req.user = decoded
-//  console.log(req.user)
- next()
-}
-catch(err){
- console.log("❌ Invalid token:", err.message);
+
+
+    req.user = decoded
+    //  console.log(req.user)
+    next()
+  }
+  catch (err) {
+    console.log("❌ Invalid token:", err.message);
     return res.status(403).json({ message: "Invalid or expired token" });
-}
+  }
 
 
 }

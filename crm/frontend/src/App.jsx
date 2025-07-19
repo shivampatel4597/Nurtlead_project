@@ -8,6 +8,7 @@ import CreateLead from './Pages/CreateLead'
 import Public_Layout from './components/Public_Layout'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Protected_Layout from './components/Protected_Layout'
+import Support from './Pages/Support'
 import Manage_user from './Pages/Manage_user'
 import EditLead from './Pages/EditLead'
 import Settings from './Pages/Settings'
@@ -26,6 +27,7 @@ import Admin_Calender from './Pages/Admin_Calender'
 
 import Notauthorize from './Pages/Notauthorize'
 import Alloted_task from './Pages/Alloted_task'
+import Tickets from './Pages/Tickets'
 
   
 
@@ -62,6 +64,15 @@ function App() {
 
             }
           />
+{/* tickets */}
+           <Route
+            path="/tickets"
+            element={
+     <Role_protectedroute allowedRoles={["superadmin"]}>
+           <Tickets/>
+     </Role_protectedroute>
+         }
+ />
 
           {/* for leads */}
           <Route
@@ -72,6 +83,8 @@ function App() {
               </Role_protectedroute>
             }
           />
+
+
           <Route path="/createLeads" element={
             <Role_protectedroute allowedRoles={["admin", "manager"]}>
               <CreateLead />
@@ -163,17 +176,19 @@ function App() {
             
             } />
 
-
-        </Route>
-
-
-        <Route path='/settings' element={
-          <Role_protectedroute  allowedRoles={["superadmin", "admin", "manager", "employee"]}>
-             <Settings/>
+             <Route path='/support' element={
+          <Role_protectedroute  allowedRoles={[ "admin"]}>
+             <Support/>
           </Role_protectedroute>
          
           
           }/>
+
+
+        </Route>
+
+
+       
       </Routes>
 
 

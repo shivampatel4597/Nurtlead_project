@@ -9,7 +9,7 @@ const user_info = useSelector((state)=> state.auth.user)
 const dispatch = useDispatch()
 const allocatedTask = useSelector((state)=>state.task.allotedTask)
     // console.log("inside dashboard header", user_info )
-    console.log("allocated task is", allocatedTask)
+    // console.log("allocated task is", allocatedTask)
     useEffect(()=>{
 dispatch(fetchAllotedTask())
     }, [dispatch])
@@ -29,7 +29,8 @@ dispatch(fetchAllotedTask())
     </div>
     {/* notification */}
 
-    <Bell_notification allocatedTask={allocatedTask}/>
+{user_info.role !== "superadmin" && (<Bell_notification allocatedTask={allocatedTask}/>)}
+   
     <Grid2x2Plus size={40} className='p-2 bg-gray-100 text-gray-600 rounded-md cursor-pointer'/>
      
     {user_info?.image &&  <div>

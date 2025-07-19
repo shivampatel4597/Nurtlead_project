@@ -16,7 +16,7 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-
+   console.log(originalRequest)
     console.warn("❌ Axios error intercepted:", error?.response?.status, originalRequest.url);
 
     const isRefreshEndpoint = originalRequest.url.includes("/auth/refresh");

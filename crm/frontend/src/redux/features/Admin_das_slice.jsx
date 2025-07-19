@@ -44,7 +44,7 @@ const admin_dashboard_slice = createSlice({
       })
       .addCase(admin_dashboard.fulfilled, (state, action) => {
         state.loading = false;
-        console.log(action.payload.customers)
+       
         state.customers = action.payload.customers;
         state.submissions = action.payload.submissions;
         state.leads = action.payload.leads;

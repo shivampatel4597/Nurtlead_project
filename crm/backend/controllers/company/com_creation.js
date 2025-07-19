@@ -5,7 +5,7 @@ const bcrypt = require('bcrypt');
 
 const findOrCreateCompany = async (req, res) => {
   try {
-        console.log("reached here")
+        // console.log("reached here")
     const {
       userName,
       password,
