@@ -1,4 +1,8 @@
 const express = require('express');
+const app = express()
+const http = require('http')
+const server = http.createServer(app);
+const socketIO = require('socket.io')
 const cors = require('cors');
 const path = require('path');
 const cookieParser = require('cookie-parser')
@@ -18,8 +22,8 @@ const task = require('./routes/frontend/task');
 const customers = require('./routes/frontend/customer');
  const company = require('./routes/frontend/company')
  const calendar = require('./routes/frontend/calendarRoutes')
- 
-const app = express();
+ const ticket = require('./routes/frontend/ticketRoutes') 
+ const chatSocket = require("./config/Sockethandler")
 const PORT = process.env.PORT || 3000;
 
 // Middleware
@@ -36,7 +40,7 @@ app.use(passport.initialize())
 
 // Connect to MongoDB
 connectDb();
-
+chatSocket(server)
 // API Routes
 
 app.use("/api/auth",authRoutes);  
@@ -55,7 +59,10 @@ app.use("/api/calendar", authMiddleware, calendar)
 
 app.use("/api/company", company)
 
+app.use("/api/ticket",authMiddleware, ticket)
 
-app.listen(PORT, '0.0.0.0', () => {
+
+
+server.listen(PORT, '0.0.0.0', () => {
   console.log(`✅ Server is running on port ${PORT}`);
 });

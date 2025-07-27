@@ -8,7 +8,7 @@ const bulkUploadLead = async(req, res)=>{
     if(!req.file) return res.status(404).json({message:"NO file uploaded"})
 
         const results = [];
-
+const userId = req.user.id
         fs.createReadStream(req.file.path)
         .pipe(csv())
         .on('data', (data)=> results.push(data))

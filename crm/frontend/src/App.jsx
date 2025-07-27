@@ -28,6 +28,7 @@ import Admin_Calender from './Pages/Admin_Calender'
 import Notauthorize from './Pages/Notauthorize'
 import Alloted_task from './Pages/Alloted_task'
 import Tickets from './Pages/Tickets'
+import Ticket_ChatPage from './Pages/Ticket_ChatPage'
 
   
 
@@ -177,9 +178,20 @@ function App() {
             } />
 
              <Route path='/support' element={
-          <Role_protectedroute  allowedRoles={[ "admin"]}>
+          <Role_protectedroute  allowedRoles={[ "admin", "superadmin"]}>
              <Support/>
           </Role_protectedroute>
+         
+         
+          
+          }/>
+
+
+            <Route path='/support/:id' element={
+          <Role_protectedroute  allowedRoles={[ "admin", "superadmin"]}>
+             <Ticket_ChatPage/>    
+          </Role_protectedroute>
+         
          
           
           }/>

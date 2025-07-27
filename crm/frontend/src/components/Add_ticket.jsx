@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { createTicket } from '../redux/features/ticketSlice';
 import { toast } from 'react-toastify';
-
+import { fetchTicket } from '../redux/features/ticketSlice';
 
 
 
@@ -21,10 +21,10 @@ const Add_ticket = ({ showRightSidebar, setShowRightSidebar }) => {
    
    setShowRightSidebar(false)
      const result =    await dispatch(createTicket(payload))  
-  
+   dispatch(fetchTicket())
      console.log(result)
 if(createTicket.fulfilled.match(result)){
-
+   
  toast.success(result.payload.message)
  
 }else{
@@ -74,9 +74,9 @@ if(createTicket.fulfilled.match(result)){
                   className="w-full text-lg py-1 text-white bg-[#171724] focus:outline-none cursor-pointer"
                 >
                   <option value="">Select...</option>
-                  <option value="high">Feature Request</option>
-                  <option value="low">Issue</option>
-                  <option value="medium">Question</option>
+                  <option value="Feature Request">Feature Request</option>
+                  <option value="Issue">Issue</option>
+                  <option value="Question">Question</option>
                 </select>
               </div>
             

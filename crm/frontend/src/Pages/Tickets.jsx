@@ -7,36 +7,7 @@ import {
 } from '@tanstack/react-table';
 
 
-const tickets = [
-  {
-    id: 1,
-    subject: 'Support for theme',
-    assignedTo: 'Richard Bennett',
-    created: '25 Jan 2025, 01:22 PM',
-    assignee: 'Darlee Robertson',
-    priority: 'Low',
-    status: 'Resolved',
-  },
-  {
-    id: 2,
-    subject: 'Verify your email',
-    assignedTo: 'Elizabeth Collins',
-    created: '03 Feb 2025, 09:45 AM',
-    assignee: 'Sharon Roy',
-    priority: 'Medium',
-    status: 'Open',
-  },
-  {
-    id: 3,
-    subject: 'Calling for help',
-    assignedTo: 'Michel Dubois',
-    created: '14 Mar 2025, 06:10 PM',
-    assignee: 'Vaughan Lewis',
-    priority: 'High',
-    status: 'Pending',
-  },
-];
-
+  
 const getStatusColor = (status) => {
   switch (status.toLowerCase()) {
     case 'resolved': return 'bg-green-600';
@@ -128,7 +99,7 @@ export default function Tickets() {
         />
         <button onClick={()=>setShowRightSidebar(!showRightSidebar)} className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-white font-semibold">
           + Add Ticket
-        </button>
+        </button>ss
       </div>
 
       <div className="overflow-x-auto">

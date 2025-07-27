@@ -10,7 +10,7 @@ const SuperadminDash_Compo = ({superAdminStats}) => {
            <h4 className='text-white text-xl font-bold'> {card.title}</h4>
            <p className='text-5xl  font-semibold text-white'>{card.value}</p>
          </div>
-         <div className='text-3xl group-hover:text-4xl text-gray-600'>
+         <div className='text-3xl grosup-hover:text-4xl text-gray-600'>
   {card.icon}
          </div>
          <div>
