@@ -3,15 +3,17 @@ import { Moon, Sun , Grid2x2Plus,Bell } from 'lucide-react';
 import { useSelector, useDispatch  } from 'react-redux';
 import Bell_notification from './Bell_notification';
 import { fetchAllotedTask } from '../redux/features/taskSlice';
+import { getCalendarEvents } from '../redux/features/CalendarSlice';
 
 const Dashboard_header = () => {
 const user_info = useSelector((state)=> state.auth.user)
 const dispatch = useDispatch()
 const allocatedTask = useSelector((state)=>state.task.allotedTask)
-    // console.log("inside dashboard header", user_info )
-    // console.log("allocated task is", allocatedTask)
+const calendarEvents = useSelector(state => state.calendar.calenderEvents)
+
     useEffect(()=>{
 dispatch(fetchAllotedTask())
+dispatch(getCalendarEvents())
     }, [dispatch])
   return (
    <>
@@ -29,7 +31,7 @@ dispatch(fetchAllotedTask())
     </div>
     {/* notification */}
 
-{user_info.role !== "superadmin" && (<Bell_notification allocatedTask={allocatedTask}/>)}
+{user_info.role !== "superadmin" && (<Bell_notification allocatedTask={allocatedTask} calendarEvents={calendarEvents}/>)}
    
     <Grid2x2Plus size={40} className='p-2 bg-gray-100 text-gray-600 rounded-md cursor-pointer'/>
      

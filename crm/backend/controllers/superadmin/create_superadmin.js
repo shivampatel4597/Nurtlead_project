@@ -1,7 +1,7 @@
 const mongoose = require('mongoose')
 const bcrypt = require('bcrypt')
 
-require('dotenv').config()
+require('dotenv').config({path:`.env.${process.env.NODE_ENV}`})
 
 
 const userAuth = require('../../models/user_Auth_Model')

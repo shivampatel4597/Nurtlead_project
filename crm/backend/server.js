@@ -2,15 +2,15 @@ const express = require('express');
 const app = express()
 const http = require('http')
 const server = http.createServer(app);
-const socketIO = require('socket.io')
+
 const cors = require('cors');
 const path = require('path');
 const cookieParser = require('cookie-parser')
 const passport = require('passport')
 
-require('dotenv').config();
+require('dotenv').config({path: `.env.${process.env.NODE_ENV}`});
 require('./config/passport')
-
+require('./jobs/calendarReminder')
 const connectDb = require('./config/db');
 const wordpressSubmission = require('./routes/wordpress/wordpressRoute');
 const leads = require('./routes/frontend/lead');
@@ -23,7 +23,7 @@ const customers = require('./routes/frontend/customer');
  const company = require('./routes/frontend/company')
  const calendar = require('./routes/frontend/calendarRoutes')
  const ticket = require('./routes/frontend/ticketRoutes') 
- const chatSocket = require("./config/Sockethandler")
+ const sockethandler = require("./config/Sockethandler")
 const PORT = process.env.PORT || 3000;
 
 // Middleware
@@ -40,7 +40,7 @@ app.use(passport.initialize())
 
 // Connect to MongoDB
 connectDb();
-chatSocket(server)
+sockethandler(server)
 // API Routes
 
 app.use("/api/auth",authRoutes);  

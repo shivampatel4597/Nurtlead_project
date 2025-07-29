@@ -21,6 +21,9 @@ const getAllotedTasks = async (req, res) => {
         };
       })
     );
+
+
+    // const details = {}
 // console.log(enrichedTasks)
     return res.status(200).json(enrichedTasks);
   } catch (error) {

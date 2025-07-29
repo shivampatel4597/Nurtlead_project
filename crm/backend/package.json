@@ -4,8 +4,10 @@
   "description": "wordpress data to db",
   "main": "index.js",
   "scripts": {
-    "start": "nodemon server.js",
-    "create:superadmin": "node controllers/superadmin/create_superadmin.js"
+    "dev": "cross-env NODE_ENV=development nodemon server.js",
+    "start": "cross-env NODE_ENV=production nodemon server.js",
+    "create:superadmin:dev": "cross-env NODE_ENV=development node controllers/superadmin/create_superadmin.js",
+    "create:superadmin:prod": "cross-env NODE_ENV=production node controllers/superadmin/create_superadmin.js"
   },
   "author": "shivam patel",
   "license": "ISC",
@@ -13,6 +15,7 @@
     "bcrypt": "^5.1.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
+    "cross-env": "^10.0.0",
     "csv-parser": "^3.2.0",
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
@@ -21,6 +24,7 @@
     "mongoose": "^8.14.0",
     "multer": "^2.0.1",
     "nanoid": "^5.1.5",
+    "node-cron": "^4.2.1",
     "nodemailer": "^7.0.3",
     "nodemon": "^3.1.10",
     "passport": "^0.7.0",

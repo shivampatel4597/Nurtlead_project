@@ -6,7 +6,8 @@ const calendarSchema = new mongoose.Schema({
     title:{type:String, required:true, trim:true
     },
     start:{type:Date, required:true},
-    end:{type:Date, required:true}
+    end:{type:Date, required:true},
+    notified:{type:String, required:true}
 },{
     timestamps:true
 })

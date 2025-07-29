@@ -1,0 +1,38 @@
+const create_ticketChat = require("../../backend/models/chatMessage");
+
+
+const Chatsocket = (socket) => {
+
+
+ // Join a chatroom (based on ticketId or room name)
+        socket.on("joinRoom", (ticketId) => {   
+          socket.join(ticketId);
+          console.log(`👤 User ${socket.id} joined room ${ticketId}`);
+        });
+      
+        // Listen for new chat messages
+        socket.on("chatMessage", async({ ticketId,  chatMessage, sender, name, role, sentAt }) => { 
+          console.log(`💬 Message in ${ticketId}:`, chatMessage, sender);
+          try{
+    const newMsg = await create_ticketChat.create({ticketId, chatMessage, sender})
+    
+          
+          // Broadcast to everyone in the room except sender
+          socket.to(ticketId).emit("newMessage", {
+            ticketId,  chatMessage, sender, name, role, sentAt
+          });
+          }catch(err){
+    console.error("Failed to save message:", err);
+          socket.emit('errorMessage', 'Failed to send message');
+          }
+    
+    
+    
+    
+        });
+
+
+    
+
+}
+module.exports = Chatsocket

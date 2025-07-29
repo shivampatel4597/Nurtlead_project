@@ -8,7 +8,7 @@ const createCalendarEvent = async(req, res)=>{
         const userId = req.user.id
         const{title, start, end} = req.body
 
-        const event =new Create_CalenderEvent({userId, title, start,end})
+        const event =new Create_CalenderEvent({userId, title, start,end, notified:false})
         console.log(event)
         const savedEvents =  await event.save()
   return res.status(200).json({ 
