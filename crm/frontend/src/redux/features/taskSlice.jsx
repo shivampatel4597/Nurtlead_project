@@ -26,6 +26,16 @@ export const getTask = createAsyncThunk("/getTask", async(_,{rejectWithValue})=>
 
 })
 
+export const updateTask = createAsyncThunk("/update_task", async({id, update}, {rejectWithValue})=>{
+    try{
+        console.log(id, update)
+  const res = await axiosInstance.put(`/task/${id}`, update)
+  return res.data
+    }catch(err){
+  return rejectWithValue(err.response.data)
+    }
+})
+
 export const fetchAllotedTask = createAsyncThunk("/alloted_task", async(_, {rejectWithValue})=>{
     try{
         const res = await axiosInstance.get("/task/alloted_task")
@@ -89,6 +99,21 @@ const taskSlice = createSlice({
          .addCase(fetchAllotedTask.rejected, (state,action)=>{
             state.loading = false
         })
+
+   //   update task 
+        .addCase(updateTask.fulfilled, (state, action)=>{
+            console.log(action.payload)
+            const updateTask = action.payload.task
+        
+            const index = state.allotedTask.findIndex(task => task._id === updateTask._id);
+
+
+          if(index!=-1){
+            state.allotedTask[index] = updateTask;
+           
+          }
+        })
+
     }
 
 })

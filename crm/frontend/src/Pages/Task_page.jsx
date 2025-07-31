@@ -6,8 +6,10 @@ import { Plus , Search, EllipsisVertical, CalendarDays, Star } from 'lucide-reac
 import { getTask } from '../redux/features/taskSlice'
 import Task_date_categrzn from '../components/Task_date_categrzn'
 import Add_task from '../components/Add_task'
+import Edit_task from '../components/Edit_task'
 const Task_page = () => {
       const [showRightSidebar, setShowRightSidebar] = useState(false);
+      const [showEditSidebar, setShowEditSidebar] = useState(false)
 
     const navigate = useNavigate()
  const dispatch = useDispatch()
@@ -37,6 +39,8 @@ useEffect(()=>{
   
    <div className='flex flex-col min-h-screen  '>
    <Add_task showRightSidebar={showRightSidebar} setShowRightSidebar={setShowRightSidebar}/>
+
+
     <div className='py-4'>
         <h1 className='font-bold text-xl text-white'>Tasks</h1>
     </div>
@@ -52,7 +56,7 @@ useEffect(()=>{
 
 {/* date section start here */}
              
-      <Task_date_categrzn ALL_task ={ALL_task}/>
+      <Task_date_categrzn ALL_task ={ALL_task} showEditSidebar={showEditSidebar} setShowEditSidebar={setShowEditSidebar}/>
         
     
         </div>

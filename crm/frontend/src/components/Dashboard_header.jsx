@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import { Moon, Sun , Grid2x2Plus,Bell } from 'lucide-react';
 import { useSelector, useDispatch  } from 'react-redux';
 import Bell_notification from './Bell_notification';
+import Calendar_notification from './Calendar_notification';
 import { fetchAllotedTask } from '../redux/features/taskSlice';
 import { getCalendarEvents } from '../redux/features/CalendarSlice';
 
@@ -31,8 +32,8 @@ dispatch(getCalendarEvents())
     </div>
     {/* notification */}
 
-{user_info.role !== "superadmin" && (<Bell_notification allocatedTask={allocatedTask} calendarEvents={calendarEvents}/>)}
-   
+{user_info.role !== "superadmin" && (<Bell_notification allocatedTask={allocatedTask} />)}
+   {user_info.role !== "superadmin" && (<Calendar_notification calendarEvents={calendarEvents}/>)}
     <Grid2x2Plus size={40} className='p-2 bg-gray-100 text-gray-600 rounded-md cursor-pointer'/>
      
     {user_info?.image &&  <div>

@@ -1,20 +1,25 @@
 const lead = require('../../models/clinetModel')
 const csv = require('csv-parser')
 const fs = require('fs')
-
+const Company_Model = require("../../models/companyModel")
 
 
 const bulkUploadLead = async(req, res)=>{
     if(!req.file) return res.status(404).json({message:"NO file uploaded"})
 
-        const results = [];
 const userId = req.user.id
-        fs.createReadStream(req.file.path)
+ const results = [];
+ const filePath  = req.file.path
+
+ const company = await Company_Model.findOne({ownedBy:userId})
+ const companyId = company._id
+
+        fs.createReadStream(filePath)
         .pipe(csv())
         .on('data', (data)=> results.push(data))
         .on('end', async()=>{
 
-          const existingClient = await lead.find({
+          const existingClient = await lead.find({ userId,
             $or:[
               {email : {$in: results.map(row => row.email)}},
               {phone : {$in: results.map(row => row.phone)}}
@@ -27,7 +32,7 @@ const userId = req.user.id
 
          const newClient = results.filter(row => 
            row.email && row.phone &&  !existingEmails.has(row.email.toLowerCase()) && !existingPhone.has(row.phone)
-         )
+         ).map((row)=>({...row, userId, companyId}))
 
             try{
           await lead.insertMany(newClient);

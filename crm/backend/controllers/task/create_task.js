@@ -13,13 +13,14 @@ const createTask = async(req, res)=>{
    const  assignedBy_UserDetailsId = await User_Details.findOne({userId})
  
 
-  const task = new Task({userId,title, description, assignedBy:assignedBy_UserDetailsId.userId, assignedTo, startDate, dueDate, status,category,priority })
+  const task = new Task({userId,title, description, assignedBy:assignedBy_UserDetailsId.userId, assignedTo, startDate, dueDate, status,category,priority , isRead:false})
    await task.save()
 
 
 assignedTo.forEach((userId)=>{
     console.log("running fine")
       io.to(userId).emit("receive-notification", {
+        _id:task._id,
      createdByName:    assignedBy_UserDetailsId.name,
      createdByRole:assignedBy_UserDetailsId.role,
     title,

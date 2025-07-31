@@ -24,6 +24,16 @@ export const createCalenderEvents = createAsyncThunk('calendar/createEvents', as
 
 })
 
+export const updateCalendarEvents = createAsyncThunk("/calendar/update_calendar", async({id, update}, {rejectWithValue})=>{
+    try{
+        console.log(id, update)
+  const res = await axiosInstance.put(`/calendar/${id}`, update)
+  return res.data
+    }catch(err){
+  return rejectWithValue(err.response.data)
+    }
+})
+
 export const deleteCalenderEvents = createAsyncThunk('calendar/deleteEvents', async(id)=>{
     console.log("trying to delete", id)
     const res = await axiosInstance.delete(`/calendar/delete_calendarevents/${id}`)
@@ -72,6 +82,14 @@ export const calenderSlice = createSlice({
                    const event_Id = action.payload.id;
                    state.calenderEvents = state.calenderEvents.filter((events,_)=>(events._id !== event_Id))
                 })
+
+                   // for clearing notfication of calender event
+                .addCase(updateCalendarEvents.fulfilled, (state,action)=>{
+                    
+                   const event_Id = action.payload.calendarEve._id;
+                   state.calenderEvents = state.calenderEvents.filter((events,_)=>(events._id !== event_Id))
+                })
+
                }
 
 
