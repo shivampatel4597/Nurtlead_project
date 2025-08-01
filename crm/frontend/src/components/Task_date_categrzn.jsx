@@ -1,26 +1,33 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { format, isToday, isYesterday, isSameMonth } from 'date-fns';
 import { EllipsisVertical, CalendarDays, Star, ChevronDown, ChevronRight, SquarePen, Trash2 } from 'lucide-react';
-import React from 'react';
+import { deleteTask } from '../redux/features/taskSlice';
+import { useDispatch } from 'react-redux';
 import Edit_task from './Edit_task';
+import { toast } from 'react-toastify';
 
 const groupTask = (tasks) => {
   const today = new Date();
+
   const category = {
     today: [],
-    yesterday: [],
+    yesterday: [],  
     other: {}
   };
 
-  tasks.forEach((task) => {
+  const sortedTask = [...tasks].sort((a,b)=> new Date(b.createdAt)- new Date(a.createdAt))
+
+  sortedTask.forEach((task) => {   
     const taskDate = new Date(task.createdAt);
+    if (!taskDate || isNaN(taskDate)) return; // skip invalid dates
 
     if (isToday(taskDate)) {
       category.today.push(task);
     } else if (isYesterday(taskDate)) {
       category.yesterday.push(task);
-    } else if (isSameMonth(taskDate, today)) {
-      const dateLabel = format(taskDate, 'd MMMM yyyy');
+    } else {
+      const dateLabel = format(taskDate, 'dd MMMM yyyy');
+      // ✅ initialize the array if not exists
       if (!category.other[dateLabel]) {
         category.other[dateLabel] = [];
       }
@@ -31,9 +38,9 @@ const groupTask = (tasks) => {
   return category;
 };
 
-const TaskCard = ({ task, setShowEditSidebar , showEditSidebar, setTaskId}) => {
+const TaskCard = ({ task, setShowEditSidebar , showEditSidebar, setTaskId, task_deletion }) => {
   const [showMenu, setShowMenu] = useState(false);
- console.log(task.title)
+ console.log(task)
   return (
     <div className="w-full bg-[#28283E] px-[2vw] py-[1vw] rounded-sm my-2">
       <div className="flex justify-between px-4">
@@ -74,12 +81,12 @@ const TaskCard = ({ task, setShowEditSidebar , showEditSidebar, setTaskId}) => {
                         setTaskId(task._id)
                    setShowMenu(!showMenu)
                   
-                       } }
-                    className="flex items-center gap-3 w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 border-b border-gray-600"
+                       } }  
+                    className="flex items-center gap-3 w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 border-b border-gray-600 cursor-pointer"
                   >
                     <SquarePen size={18} className="text-blue-500" /> Edit
                   </button>
-                  <button className="flex items-center gap-3 w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700">
+                  <button onClick={()=> task_deletion(task._id, showMenu, setShowMenu)} className="flex items-center gap-3 w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 cursor-pointer">
                     <Trash2 size={18} className="text-red-500" /> Delete
                   </button>
                 </div>
@@ -92,10 +99,24 @@ const TaskCard = ({ task, setShowEditSidebar , showEditSidebar, setTaskId}) => {
   );
 };
 
+
+
+
 const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) => {
+  const dispatch = useDispatch()
   const [hide, setHide] = useState({ today: false, yesterday: false, other: {} });
   const [taskId, setTaskId] = useState(null)
   const data = groupTask(ALL_task || []);
+
+  const task_deletion = async (id,  showMenu, setShowMenu)=>{
+ const result = await dispatch(deleteTask({id}))
+  setShowMenu(!showMenu)
+ if (deleteTask.fulfilled.match(result)) {
+       toast.success(result.payload.message);
+     } else {
+       toast.error(result.payload?.message || 'Something went wrong');
+     }
+  }
 
   return (
     <div className="w-full px-4">
@@ -124,7 +145,7 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) =
                 key={`today-${idx}`}
                 setShowEditSidebar={setShowEditSidebar}
                   showEditSidebar={showEditSidebar}
-                setTaskId={setTaskId}
+                setTaskId={setTaskId} task_deletion ={task_deletion }
               />
             ))}
           </div>

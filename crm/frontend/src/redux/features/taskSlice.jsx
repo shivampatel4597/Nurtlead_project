@@ -9,7 +9,7 @@ export const createTask = createAsyncThunk("/create_task", async(payload,  { rej
     }
     catch(err){
         return rejectWithValue(err.response.data)
-    }
+    } 
    
 })
 
@@ -36,10 +36,20 @@ export const updateTask = createAsyncThunk("/update_task", async({id, update}, {
     }
 })
 
+export const deleteTask = createAsyncThunk("/delete_task", async({id}, {rejectWithValue})=>{
+    try{
+        console.log(id)
+const res = await axiosInstance.delete(`task/${id}`)
+return res.data
+    }catch(err){
+        return rejectWithValue(err.response.data)
+    }
+})
+
 export const fetchAllotedTask = createAsyncThunk("/alloted_task", async(_, {rejectWithValue})=>{
     try{
         const res = await axiosInstance.get("/task/alloted_task")
-        // console.log(res.data)
+        // console.log(res.data)  
         return res.data
     }catch(err){
         return rejectWithValue(err.response.data)
@@ -63,7 +73,7 @@ const taskSlice = createSlice({
             state.loading = true
         })
         .addCase(createTask.fulfilled, (state, action)=>{
-            state.task.push(action.payload)
+            state.task.push(action.payload.task)
             state.loading = false
         })
         .addCase(createTask.rejected, (state, action)=>{
@@ -86,6 +96,15 @@ const taskSlice = createSlice({
             state.loading = false
         })
 
+
+         //      task delete
+               .addCase(deleteTask.fulfilled, (state, action)=>{
+                console.log(action.payload)
+                const deleteTask= action.payload.deletedTask 
+                console.log(deleteTask)
+                state.task = state.task.filter((task) => task._id !== deleteTask._id)
+               })
+        
           // for fetchAllotedTask handling
         .addCase(fetchAllotedTask.pending, (state,action)=>{
             state.loading = true

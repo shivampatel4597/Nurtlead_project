@@ -16,7 +16,7 @@ const taskSchema = new mongoose.Schema(
     category:{type:String},
     priority:{type:String, enum:["high", "medium", "low"]},
     startDate:{type:Date},
-    endDate:{type:Date},
+    dueDate:{type:Date},
     isRead:{type:Boolean, default:false}
 },
 

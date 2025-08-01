@@ -55,7 +55,7 @@ const categoryOptions = [
     const payload = {...data,assignedTo: data.assignedTo.map((item)=> item.value), category: data.category.value}
    setShowRightSidebar(false)
      const result =  await dispatch(createTask(payload))
-     dispatch(getTask())
+    //  dispatch(getTask())
      console.log(result)
 if(createTask.fulfilled.match(result)){
   console.log("hello")
