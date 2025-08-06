@@ -29,6 +29,8 @@ import Notauthorize from './Pages/Notauthorize'
 import Alloted_task from './Pages/Alloted_task'
 import Tickets from './Pages/Tickets'
 import Ticket_ChatPage from './Pages/Ticket_ChatPage'
+import FAQs from './Pages/FAQs'
+import Email from './Pages/Email'
 
   
 
@@ -70,7 +72,7 @@ function App() {
             path="/tickets"
             element={
      <Role_protectedroute allowedRoles={["superadmin"]}>
-           <Tickets/>
+    <Support/>
      </Role_protectedroute>
          }
  />
@@ -195,6 +197,27 @@ function App() {
          
           
           }/>
+
+{/* for Emails */}
+
+<Route path='/email' element={
+  <Role_protectedroute allowedRoles={["admin"]}>
+<Email/>
+  </Role_protectedroute>
+}/>
+
+
+
+
+{/* for faqs */}
+
+<Route path='/faq' element={
+  <Role_protectedroute allowedRoles={["admin", "superadmin", "employee", "manager"]}>
+<FAQs/>
+  </Role_protectedroute>
+}/>
+
+
 
 
         </Route>

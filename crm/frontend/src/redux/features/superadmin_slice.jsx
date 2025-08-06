@@ -1,40 +1,57 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import axiosInstance from "../../axios_utilities/axios_instance";
 
+export const superadmin_dashboard = createAsyncThunk(
+  "dashboard/fetchSuperadminDashboard",
+  async (_, thunkAPI) => {
+    try {
+      const [ticketsRes, leadsRes, companiesRes] = await Promise.all([
+        axiosInstance.get("/ticket/superadmin/All_tickets"),
+        axiosInstance.get("/leads/superadmin/All_leads"),
+        axiosInstance.get("/company/getAll_companies"), // 👈 Fetch companies here
+      ]);
 
-export const superadmin_dashboard = createAsyncThunk('superadminDashboard/fetchAll',async () =>{
+      console.log( companiesRes.data)
+      return {
+        tickets: ticketsRes.data,
+        leads: leadsRes.data,
+        companies: companiesRes.data, // 👈 Include in return
+      };
+    } catch (err) {
+      return thunkAPI.rejectWithValue(err.response?.data || err.message);
+    }
+  }
+);
 
-  })
-
-// Slice to manage dashboard state
-const admin_dashboard_slice = createSlice({
-  name: 'adminDashboard',
+const superadmin_dashboard_slice = createSlice({
+  name: "superadminDashboard",
   initialState: {
-    loading: false,
-    customers: [],
-    submissions: [],
-    leads: [],
-    tasks:[],
-    error: null,
+    loadingg: false,
+    totalLeads: [],
+    totalTickets: [],
+    totalCompanies: [], // 👈 Add companies to state
+    errorr: null,
   },
+  reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(admin_dashboard.pending, (state) => {
-        state.loading = true;
+      .addCase(superadmin_dashboard.pending, (state) => {
+        state.loadingg = true;
         state.error = null;
       })
-      .addCase(admin_dashboard.fulfilled, (state, action) => {
-        state.loading = false;
-        console.log(action.payload.customers)
-        state.customers = action.payload.customers;
-        state.submissions = action.payload.submissions;
-        state.leads = action.payload.leads;
-        state.tasks = action.payload.tasks
+      .addCase(superadmin_dashboard.fulfilled, (state, action) => {
+        state.loadingg = false;
+        state.totalLeads = action.payload.leads.allLeads;
+        console.log(state.totalLeads)
+        state.totalTickets = action.payload.tickets.allTickets;
+        console.log(state.totalTickets)
+        state.totalCompanies = action.payload.companies; 
       })
-      .addCase(admin_dashboard.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message || "Something went wrong";
+      .addCase(superadmin_dashboard.rejected, (state, action) => {
+        state.loadingg = false;
+        state.error = action.payload || "Something went wrong";
       });
   },
 });
 
-export default admin_dashboard_slice.reducer;
+export default superadmin_dashboard_slice.reducer;

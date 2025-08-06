@@ -10,6 +10,7 @@ import companyReducer    from './features/companySlice'
 import admindashboardReducer from './features/Admin_das_slice'
 import calendarReducer from './features/CalendarSlice'
 import ticketReducer from './features/ticketSlice'
+import superadmindashboardReducer from './features/superadmin_slice'
 const store = configureStore({
   reducer: {
     lead: leadReducer,
@@ -21,7 +22,8 @@ const store = configureStore({
     company:companyReducer,
     adminDashboard: admindashboardReducer,
     calendar: calendarReducer,
-    ticket:ticketReducer
+    ticket:ticketReducer,
+    superadminDashboard:superadmindashboardReducer
   }
 });
 

@@ -14,23 +14,35 @@ const AdminDash_Compo = ({customers, leads, submissions, tasks, stats }) => {
         {/* cards stats  */}
   <div>
   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 py-6 mt-6">
-  {stats.map((card, index) => (
-    <div
-      key={index}
-      className={`group ${card.bg} shadow-lg rounded-xl p-5 flex items-center justify-between transition-transform duration-300 hover:scale-105`}
-    >
-      <div className="flex flex-col gap-4 w-3/4">
-        <h4 className="text-white text-lg font-semibold tracking-wide">
-          {card.title}
-        </h4>
-        <p className="text-4xl font-bold text-white">{card.value}</p>
+ {stats.map((card, index) => (
+  <div
+    key={index}
+    className={`group ${card.bg}  rounded-2xl p-4 flex items-center  justify-center border border-[#4B5563] 
+      shadow-[0_10px_30px_rgba(255,255,255,0.05)] hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]
+      transition-all duration-300 ease-in-out transform hover:scale-105`}
+  >
+
+    <div className='flex flex-col items-start gap-4  w-full h-full'>
+    {/* Text Section */}
+    <div className="flex items-center justify-between   gap-20 w-full ">
+     {/* Icon Section */}
+    <div className="w-12 h-12 flex items-center justify-center rounded-md p-2 
+      backdrop-blur-md bg-white/30 text-white text-2xl shadow-md
+      group-hover:scale-110 transition-transform duration-300">
+      {card.icon}
+    </div>
+      <p className="text-sm font-bold text-white px-2 py-1 rounded-full bg-white/30">+12%</p>
+    </div>
+  <h4 className="text-white/90 text-md font-semibold tracking-wide">
+        {card.title}
+      </h4>
+       <p className="text-4xl font-bold text-white">{card.value}</p>
       </div>
 
-      <div className="flex items-center justify-center w-12 h-12 p-2 border-1  rounded-full bg-white/20 text-white text-2xl group-hover:scale-110 transition-transform duration-300">
-        {card.icon}
-      </div>
-    </div>
-  ))}
+   
+  </div>
+))}
+
 </div>
 
   </div>

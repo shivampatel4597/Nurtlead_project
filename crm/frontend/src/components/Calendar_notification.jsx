@@ -40,10 +40,11 @@ const [calendarEves, setCalendarEves] = useState([]);
     <div className="relative">
       {/* Bell Icon */}
       <button
-        className="relative p-2 bg-gray-100 rounded-md hover:bg-gray-200 hover:cursor-pointer"
+        className="relative hover:bg-[#161627] p-2 rounded-md cursor-pointer"
         onClick={() => setOpen(!open)}
       >
-        <CalendarDays size={24} className="text-gray-600" />
+        <CalendarDays className = "size={20} className=' text-gray-400"    />
+        
         {calendarEves.length > 0 && (
           <span className="absolute top-0 right-0 inline-flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-xs text-white">
             {calendarEves.length}

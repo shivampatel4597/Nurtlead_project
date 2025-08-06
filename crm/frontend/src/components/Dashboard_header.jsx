@@ -21,20 +21,22 @@ dispatch(getCalendarEvents())
    <div className='w-full flex items-center justify-between mb-2 '>
     {/* left sec */}
 <div className='w-1/2 p-2 '>
-<input type='text' className='w-2/3 bg-gray-200 border-1 border-white py-2 px-3 rounded-md' placeholder='Search'/>
+<input type='text' className='w-2/3 bg-[#161627] text-white focus:border-purple-200 focus:border-2 py-2 px-3 rounded-md outline-none' placeholder='Search...'/>
 </div>
 
 {/* right sec */}
 <div className='flex items-center gap-4'>
     {/* dark-light mode */}
-    <div className='flex  items-center border-1 bordere-gray-300 gap-4 p-2 rounded-md cursor-pointer bg-white'>
-<Moon size={28} className='p-1 bg-black text-white rounded-md'/>  <Sun className='text-yellow-500'/>
-    </div>
+
+<div className='hover:bg-[#161627] p-2 rounded-md cursor-pointer'><Moon size={20} className=' text-gray-400  '/> 
+  </div>
+
     {/* notification */}
 
 {user_info.role !== "superadmin" && (<Bell_notification allocatedTask={allocatedTask} />)}
    {user_info.role !== "superadmin" && (<Calendar_notification calendarEvents={calendarEvents}/>)}
-    <Grid2x2Plus size={40} className='p-2 bg-gray-100 text-gray-600 rounded-md cursor-pointer'/>
+
+    <div className='hover:bg-[#161627] p-2 rounded-md cursor-pointer'><Grid2x2Plus  size={20} className=' text-gray-400  '/> </div>
      
     {user_info?.image &&  <div>
         <img className='w-10 h-10 rounded-md' src={user_info?.image}/>
