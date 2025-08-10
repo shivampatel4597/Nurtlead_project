@@ -28,10 +28,10 @@ const googleCallbackHandler = async(req, res)=>{
     });
 
       
-    res.redirect("http://localhost:5173/dashboard"); 
+    res.redirect(`${process.env.VITE_FRONTEND_URL}/dashboard`); 
     }catch(error){
           console.error("OAuth callback error:", error);
-    res.redirect("http://localhost:5173/notauthorized");
+    res.redirect(`${process.env.VITE_FRONTEND_URL}/notauthorized`);
     }
 }
 

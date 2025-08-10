@@ -7,7 +7,7 @@ const socketInstance = (httpServer)=>{
 if(!ioInstance){
     ioInstance = new Server(httpServer, {
     cors: {
-      origin: "http://localhost:5173", // your frontend origin
+      origin: process.env.VITE_FRONTEND_URL, // your frontend origin
       credentials: true
     }
   });

@@ -64,7 +64,7 @@ const Customer_bar = ({customers}) => {
   };
 
   return (
-     <div className="w-full h-[400px] md:h-[350px] p-4 bg-[#1a1a2e] rounded-lg ">
+     <div className="w-full h-[400px] md:h-[350px] p-4  rounded-lg ">
        <Bar data={data} options={options} />
      </div>
    );

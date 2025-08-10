@@ -28,7 +28,7 @@ const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors({
-  origin: "http://localhost:5173", // ✅ specify the exact origin
+  origin: process.env.VITE_FRONTEND_URL, // ✅ specify the exact origin
   credentials: true                // ✅ allow cookies to be sent
 }));
 app.use(express.json());

@@ -55,7 +55,7 @@ const Leads_pie = ({ leads }) => {
 
   return(
 
-<div className='w-full h-[400px] md:h-[350px] flex items-center justify-center p-4 bg-[#1a1a2e] rounded-lg overflow-hidden'>
+<div className='w-full h-[400px] md:h-[350px] flex items-center justify-center p-4 rounded-lg overflow-hidden'>
 <Doughnut data={data} options={options} />
 </div>
 

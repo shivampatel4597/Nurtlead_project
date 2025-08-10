@@ -44,8 +44,8 @@ const Sign = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-4">
-      <div className="w-full max-w-md bg-[#1F2937] rounded-xl shadow-2xl overflow-hidden">
+    <div className="flex items-center justify-center min-h-screen bg-[#13111C] p-4">
+      <div className="w-full max-w-md bg-[#161627]  shadow-2xl overflow-hidden">
         <div className="w-full p-8">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-3xl font-bold text-white">Login</h1>

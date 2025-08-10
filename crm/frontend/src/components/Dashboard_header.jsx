@@ -21,7 +21,7 @@ dispatch(getCalendarEvents())
    <div className='w-full flex items-center justify-between mb-2 '>
     {/* left sec */}
 <div className='w-1/2 p-2 '>
-<input type='text' className='w-2/3 bg-[#161627] text-white focus:border-purple-200 focus:border-2 py-2 px-3 rounded-md outline-none' placeholder='Search...'/>
+<input type='text' className='w-2/3 bg-[#161627] border-1  text-white focus:border-purple-200 focus:border-2 py-2 px-3 rounded-md outline-none' placeholder='Search...'/>
 </div>
 
 {/* right sec */}

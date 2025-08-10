@@ -14,6 +14,7 @@ import { Bar } from 'react-chartjs-2';
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Leads_bar = ({ leads }) => {
+  console.log(leads)
   const result = leads.reduce((acc, item) => {
     acc[item.priority] = (acc[item.priority] || 0) + 1;
     return acc;
@@ -62,7 +63,7 @@ const Leads_bar = ({ leads }) => {
   };
 
   return (
-    <div className="w-full h-[400px] md:h-[350px] p-4 bg-[#1a1a2e] rounded-lg ">
+    <div className="w-full h-[400px] md:h-[350px] p-4  rounded-lg ">
       <Bar data={data} options={options} />
     </div>
   );

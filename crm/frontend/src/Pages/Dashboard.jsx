@@ -66,7 +66,7 @@ const superAdminStats = [
       <h1 className='text-4xl  font-bold text-white mb-3'>Welcome back - {user_info.name} </h1>
     
     </div>
-  <div  className='px-6 py-2 bg-red-600 text-md  text-white rounded-full  tracking-wider cursor-pointer hover:border-2 hover:border-white'>{user_info.role.toUpperCase()}</div>
+  <div  className='px-6 py-2 bg-red-600 text-[0.8rem]  text-white rounded-full  tracking-wider cursor-pointer hover:border-2 hover:border-white'>{user_info.role.toUpperCase()}</div>
  
 </div>
 

@@ -64,7 +64,7 @@ const Submission_bar = ({submissions}) => {
   };
 
   return (
-     <div className="w-full h-[400px] md:h-[350px] p-4 bg-[#1a1a2e] rounded-lg ">
+     <div className="w-full h-[400px] md:h-[350px] p-4  rounded-lg flex items-center justify-center">
        <Bar data={data} options={options} />
      </div>
    );
