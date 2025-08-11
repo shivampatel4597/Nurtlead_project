@@ -8,8 +8,7 @@ module.exports = {
         NODE_ENV: "development", // default env
       },
       env_production: {
-        NODE_ENV: "production",
-        NODE_OPTIONS: "--dns-result-order=ipv4first"
+        NODE_ENV: "production"
       },
     },
   ],
