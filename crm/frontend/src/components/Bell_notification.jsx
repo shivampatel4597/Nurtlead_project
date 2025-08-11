@@ -9,7 +9,7 @@ import { updateTask } from '../redux/features/taskSlice';
 dayjs.extend(relativeTime);
 
 // Socket initialization (you can move this to a separate file for better control)
-const socket = io('http://localhost:5000', {
+const socket = io('https://crm.websociate.in', {
   withCredentials: true,
 });
 
