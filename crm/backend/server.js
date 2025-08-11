@@ -61,7 +61,9 @@ app.use("/api/company", company)
 
 app.use("/api/ticket",authMiddleware, ticket)
 
-
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "../frontend/build/index.html"));
+});
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`✅ Server is running on port ${PORT}`);
