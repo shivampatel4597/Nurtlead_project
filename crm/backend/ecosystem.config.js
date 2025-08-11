@@ -9,6 +9,7 @@ module.exports = {
       },
       env_production: {
         NODE_ENV: "production",
+        NODE_OPTIONS: "--dns-result-order=ipv4first"
       },
     },
   ],
