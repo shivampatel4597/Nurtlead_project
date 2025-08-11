@@ -4,6 +4,7 @@ let ioInstance;
 
 
 const socketInstance = (httpServer)=>{
+  console.log("testing",process.env.VITE_FRONTEND_URL)
 if(!ioInstance){
     ioInstance = new Server(httpServer, {
     cors: {

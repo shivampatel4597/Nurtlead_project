@@ -62,11 +62,11 @@ app.use("/api/company", company)
 app.use("/api/ticket",authMiddleware, ticket)
 
 // Serve static frontend files (React build)
-app.use(express.static(path.join(__dirname, "../frontend/build")));
+// app.use(express.static(path.join(__dirname, "../frontend/build")));
 
-app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "../frontend/build/index.html"));
-});
+// app.get("*", (req, res) => {
+//   res.sendFile(path.join(__dirname, "../frontend/build/index.html"));
+// });
 
 
 server.listen(PORT, '0.0.0.0', () => {
