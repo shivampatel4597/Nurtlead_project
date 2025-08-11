@@ -3,7 +3,7 @@ const User_Auth = require('../../models/user_Auth_Model')
 
 const getClients = async(req, res)=>{
     try{
-        // console.log("hitting leads")
+        console.log("hitting leads")
           const userId = req.user.id
      const user = await User_Auth.findById(userId)
 
