@@ -12,7 +12,7 @@ require('dotenv').config({path: `.env.${process.env.NODE_ENV}`});
 require('./config/passport')
 require('./jobs/calendarReminder')
 
-const __dirname = path.resolve()
+
 const connectDb = require('./config/db');
 const wordpressSubmission = require('./routes/wordpress/wordpressRoute');
 const leads = require('./routes/frontend/lead');
