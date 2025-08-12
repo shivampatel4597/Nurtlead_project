@@ -11,6 +11,8 @@ const passport = require('passport')
 require('dotenv').config({path: `.env.${process.env.NODE_ENV}`});
 require('./config/passport')
 require('./jobs/calendarReminder')
+
+const __dirname = path.resolve()
 const connectDb = require('./config/db');
 const wordpressSubmission = require('./routes/wordpress/wordpressRoute');
 const leads = require('./routes/frontend/lead');
@@ -61,12 +63,12 @@ app.use("/api/company", company)
 
 app.use("/api/ticket",authMiddleware, ticket)
 
-// // Serve static frontend files (React build)
-// app.use(express.static(path.join(__dirname, "../frontend/build")));
+// Serve static frontend files (React/Vite build)
+app.use(express.static(path.resolve(__dirname, "../frontend/dist")));
 
-// app.get("*", (req, res) => {
-//   res.sendFile(path.join(__dirname, "../frontend/build/index.html"));
-// });
+app.get("*", (req, res) => {
+  res.sendFile(path.resolve(__dirname, "../frontend/dist", "index.html"));
+});
 
 
 server.listen(PORT, '0.0.0.0', () => {
