@@ -62,13 +62,14 @@ app.use("/api/calendar", authMiddleware, calendar)
 app.use("/api/company", company)
 
 app.use("/api/ticket",authMiddleware, ticket)
-
-// Serve static frontend files (React/Vite build)
+// Serve frontend build files
 app.use(express.static(path.resolve(__dirname, "../frontend/dist")));
 
-app.get("*", (req, res) => {
-  res.sendFile(path.resolve(__dirname, "../frontend/dist", "index.html"));
+// All other GET requests except those to `/api/*` should return index.html (for React/Vite routing)
+app.get(/^\/(?!api).*/, (req, res) => {
+  res.sendFile(path.resolve(__dirname, "../frontend/dist/index.html"));
 });
+
 
 
 server.listen(PORT, '0.0.0.0', () => {
