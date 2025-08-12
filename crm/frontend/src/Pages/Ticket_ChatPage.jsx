@@ -7,7 +7,7 @@ import { fetchTicket } from '../redux/features/ticketSlice';
 import { updateTicket } from '../redux/features/ticketSlice';
 import { Navigate } from 'react-router-dom';
 import {toast} from 'react-toastify'
-const socket = io('http://localhost:5000', {
+const socket = io(`${import.meta.env.VITE_API_BASE_URL}`, {
   withCredentials: true,
 });
 

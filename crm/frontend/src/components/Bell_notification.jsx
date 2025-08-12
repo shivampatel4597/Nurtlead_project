@@ -9,7 +9,7 @@ import { updateTask } from '../redux/features/taskSlice';
 dayjs.extend(relativeTime);
 
 // Socket initialization (you can move this to a separate file for better control)
-const socket = io('https://crm.websociate.in', {
+const socket = io(`${import.meta.env.VITE_API_BASE_URL}`, {
   withCredentials: true,
 });
 
