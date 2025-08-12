@@ -7,12 +7,10 @@ const Chatsocket = (socket) => {
  // Join a chatroom (based on ticketId or room name)
         socket.on("joinRoom", (ticketId) => {   
           socket.join(ticketId);
-          console.log(`👤 User ${socket.id} joined room ${ticketId}`);
         });
       
         // Listen for new chat messages
         socket.on("chatMessage", async({ ticketId,  chatMessage, sender, name, role, sentAt }) => { 
-          console.log(`💬 Message in ${ticketId}:`, chatMessage, sender);
           try{
     const newMsg = await create_ticketChat.create({ticketId, chatMessage, sender})
     

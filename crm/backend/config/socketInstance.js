@@ -12,8 +12,6 @@ if(!ioInstance){
       credentials: true
     }
   });
-
-   console.log("✅ Socket.IO server initialized.");
 }else{
      console.warn("⚠️ Socket.IO already initialized. Returning existing instance.");
 }

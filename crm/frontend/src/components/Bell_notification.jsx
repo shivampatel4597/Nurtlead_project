@@ -37,7 +37,6 @@ const [calendarEves, setCalendarEves] = useState([]);
     socket.emit('notification', userId);
 
     socket.on('receive-notification', (data) => {
-      console.log('🔔 Notification received:', data);
       setTasks((prevTasks) => [...prevTasks, data]);
     });
 

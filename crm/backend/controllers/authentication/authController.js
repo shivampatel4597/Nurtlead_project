@@ -5,8 +5,6 @@ const User_Details = require("../../models/user_Model")
 
 const register = async (req, res) => {
   try {
-    console.log("Reached register route");
-
     const {
        name, email,
    phone

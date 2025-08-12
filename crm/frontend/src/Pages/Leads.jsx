@@ -190,8 +190,6 @@ const LeadsTable = () => {
   });
 
   const selectedRows = table.getSelectedRowModel().rows.map(row => row.original);
-  console.log("Selected Leads:", selectedRows);
-
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">

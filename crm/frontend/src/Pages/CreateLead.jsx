@@ -31,7 +31,6 @@ const CreateLead = () => {
   const onSubmit = async (leads) => {
    
     const finalLeads = {...leads, requirement: leads.requirement.map((item)=> item.value)}
-     console.log("users are", finalLeads);
     setLoading(true)
     await dispatch(createLeads(finalLeads))
     // you can send `data` to backend here

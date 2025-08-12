@@ -28,7 +28,6 @@ const authMiddleware = (req, res, next) => {
     next()
   }
   catch (err) {
-    console.log("❌ Invalid token:", err.message);
     return res.status(403).json({ message: "Invalid or expired token" });
   }
 

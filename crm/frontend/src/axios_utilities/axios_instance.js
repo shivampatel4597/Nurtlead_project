@@ -22,14 +22,10 @@ axiosInstance.interceptors.response.use(
     const isRefreshEndpoint = originalRequest.url.includes("/auth/refresh");
 
     if (error.response?.status === 401 && !originalRequest._retry && !isRefreshEndpoint) {
-      console.log("🔄 Trying to refresh token...");
-
       originalRequest._retry = true;
 
       try {
         const res = await axiosInstance.post("/auth/refresh");
-        console.log("✅ Token refreshed successfully");
-
         return axiosInstance(originalRequest);
       } catch (refreshError) {
         console.error("⛔ Refresh failed, redirecting to login:", refreshError?.response?.data);

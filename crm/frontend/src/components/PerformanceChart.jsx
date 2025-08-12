@@ -20,8 +20,6 @@ ChartJS.register(
 );
 
 const PerformanceChart = ({ leads, customers, submissions }) => {
-  console.log("in perf", leads, customers, submissions);
-
   const data = {
     labels: leads?.labels || [], // Use actual date labels
     datasets: [

@@ -6,8 +6,6 @@ const connectDb = async () => {
       await mongoose.connect(process.env.MONGO_URI, 
         {family:4} //ensures ipv4 resolution
       )
-
-        console.log('MongoDB connected');
     } catch (err) {
      console.log(`Error is : ${err}`)
     }

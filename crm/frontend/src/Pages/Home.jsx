@@ -1,8 +1,6 @@
 import React from 'react'
 
 const Home = () => {
-  console.log("something",import.meta.env.VITE_API_BASE_URL);
-
   return (
     <div className="min-h-screen  ">
     {/* Hero Section */}

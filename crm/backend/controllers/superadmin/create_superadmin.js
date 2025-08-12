@@ -45,7 +45,6 @@ const createSuperAdmin = async()=>{
 });
 console.log("trying to save superadmin details")
 await superAdminDetails.save();
-    console.log("✅ Superadmin created successfully.");
     }
     catch(err){
      console.error("❌ Error creating superadmin:", err);
