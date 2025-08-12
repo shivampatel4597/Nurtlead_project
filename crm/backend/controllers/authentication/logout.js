@@ -16,19 +16,19 @@ const logout = async (req, res) => {
       await user.save();
     }
 
-    // Clear accessToken cookie
-    res.clearCookie("accessToken", {
-      httpOnly: true,
-      sameSite: "Lax", // for local dev
-      secure: false    // for localhost (no HTTPS)
-    });
+ const isProduction = process.env.NODE_ENV === 'production';
 
-    // Clear refreshToken cookie
-    res.clearCookie("refreshToken", {
-      httpOnly: true,
-      sameSite: "Lax",
-      secure: false
-    });
+res.clearCookie("accessToken", {
+  httpOnly: true,
+  sameSite: isProduction ? 'None' : 'Lax',
+  secure: isProduction
+});
+
+res.clearCookie("refreshToken", {
+  httpOnly: true,
+  sameSite: isProduction ? 'None' : 'Lax',
+  secure: isProduction
+});
 
     return res.status(200).json({ message: "Logged out successfully" });
 

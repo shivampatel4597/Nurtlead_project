@@ -12,20 +12,21 @@ const googleCallbackHandler = async(req, res)=>{
     user.refreshToken = refresh_token;
     await user.save(); // await is important!
 
-   //  Set cookies
-    res.cookie('accessToken', access_token, {
-      httpOnly: true,
-      maxAge: 15 * 60 * 1000, // 15 minutes
-      sameSite: "Lax",
-      secure: false // set to true in production with HTTPS
-    });
+  const isProduction = process.env.NODE_ENV === 'production';
 
-    res.cookie('refreshToken', refresh_token, {
-      httpOnly: true,
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-      sameSite: "Lax",
-      secure: false
-    });
+res.cookie('accessToken', access_token, {
+  httpOnly: true,
+  secure: isProduction,               // 🔐 Send only over HTTPS
+  sameSite: isProduction ? 'None' : 'Lax', // 🌐 Allow cross-site in production
+  maxAge: 15 * 60 * 1000              // ⏱️ 15 minutes
+});
+
+res.cookie('refreshToken', refresh_token, {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? 'None' : 'Lax',
+  maxAge: 7 * 24 * 60 * 60 * 1000     // ⏱️ 7 days
+});
 
       
     res.redirect(`${process.env.VITE_FRONTEND_URL}/dashboard`); 
