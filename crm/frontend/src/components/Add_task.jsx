@@ -23,7 +23,7 @@ const Add_task = ({ showRightSidebar, setShowRightSidebar }) => {
 
 
 
-const options = users.map((user)=>({
+const options = users&&users.map((user)=>({
      value:user.userId,  label: user.name
 }))
 
@@ -52,7 +52,7 @@ const categoryOptions = [
   const onSubmit = async(data) => {
     console.log('Form Data:', data)
     
-    const payload = {...data,assignedTo: data.assignedTo.map((item)=> item.value), category: data.category.value}
+    const payload = {...data,assignedTo: data?.assignedTo?.map((item)=> item.value), category: data?.category.value}
    setShowRightSidebar(false)
      const result =  await dispatch(createTask(payload))
     //  dispatch(getTask())
@@ -70,7 +70,7 @@ if(createTask.fulfilled.match(result)){
 
   return (
     <>
-      <div className={`fixed top-0 right-0 h-full w-1/2 bg-[#171724] overflow-y-auto text-white p-6 transform ${showRightSidebar ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 ease-in-out z-50`}>
+      <div className={`fixed top-0 right-0 w-full h-full lg:w-1/2 bg-[#171724] overflow-y-auto text-white p-6 transform ${showRightSidebar ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 ease-in-out z-50`}>
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold">User Details</h2>
           <button className="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm font-medium" onClick={() => setShowRightSidebar(false)}>Close</button>

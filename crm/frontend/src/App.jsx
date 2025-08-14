@@ -77,6 +77,18 @@ function App() {
          }
  />
 
+
+ {/* settings*/}
+           <Route
+            path="/set"
+            element={
+     <Role_protectedroute allowedRoles={["admin"]}>
+  <Settings/>
+     </Role_protectedroute>
+         }
+ />
+
+
           {/* for leads */}
           <Route
             path="/leads"

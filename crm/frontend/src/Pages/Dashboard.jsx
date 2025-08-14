@@ -59,16 +59,15 @@ const superAdminStats = [
 <>
  <div>
 
-<div className=' text-xl font-bold   flex items-center justify-between py-4  bg-[#13111C] rounded-md mt-2  '>
 
 
-    <div className='w-full  py-8 text-white rounded-md'>
-      <h1 className='text-4xl  font-bold text-white mb-3'>Welcome back - {user_info.name} </h1>
-    
-    </div>
-  <div  className='px-6 py-2 bg-red-600 text-[0.8rem]  text-white rounded-full  tracking-wider cursor-pointer hover:border-2 hover:border-white'>{user_info.role.toUpperCase()}</div>
+    <div className='flex items-start justify-between gap-3 py-8 text-white rounded-md'>
+      <h1 className='text-2xl  lg:text-4xl inline font-bold text-white mb-3'>Welcome back - {user_info.name} </h1>
+      <div  className='px-6 py-2 bg-red-600 text-md  text-white rounded-full  tracking-wider cursor-pointer hover:border-2 hover:border-white'>{user_info.role.toUpperCase()}</div>
  
-</div>
+    </div>
+
+
 
 
 <hr class="border-t border-gray-700" />

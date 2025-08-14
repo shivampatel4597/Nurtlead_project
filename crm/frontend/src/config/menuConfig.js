@@ -8,7 +8,7 @@ export const menuItems ={
       //  { name: "Task Management", icon: ListChecks, children:[{name:"Create Task", path:"/create_task"}, {name:"Alloted Task", path:"/alloted_task"}]},
        
        {name:"Tickets", path:"/tickets", icon: Tickets},
-       { name: "Settings",path:"/settings", icon: Settings, children : [{name:"FAQ's", path:"/faq"}] }
+       { name: "Settings",path:"/settings", icon: Settings, children : [{name:"FAQ's", path:"/faq"}, ] }
   
     ],
 
@@ -24,7 +24,7 @@ export const menuItems ={
     { name: "Task Management", icon: ListChecks, children:[{name:"Create Task", path:"/create_task"}, {name:"Alloted Task", path:"alloted_task"}]},
       {name:"Calendar", path:"/calendar", icon: CalendarCheckIcon},
         {name:"Email", path:"/email", icon: MailOpen},
-    { name: "Settings",path:"/settings", icon: Settings, children : [{name:"Support", path:"/support"},{name:"FAQ's", path:"/faq"}] }
+    { name: "Settings",path:"/settings", icon: Settings, children : [{name:"Support", path:"/support"},{name:"FAQ's", path:"/faq"}, {name:"set", path:"/set"}] }
     
 
   ],

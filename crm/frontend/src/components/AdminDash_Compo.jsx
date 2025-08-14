@@ -89,12 +89,12 @@ const filterSubmissions =  chartFiltered_data([...submissions], range.rangeType,
   <div className='text-right mb-2'><DateRangeSelector onRangeChange={onRangeChange}/></div>
 
   <div className='w-full   flex flex-col md:flex-row items-center justify-between gap-16 '>
-<div className='w-1/2   '>
+<div className='w-full lg:w-1/2   '>
   <Leads_bar leads={filterLeads.rawData} />
 
 </div>
 
- <div className='w-1/2'>
+ <div className=' w-full lg:w-1/2'>
 <Leads_pie leads={filterLeads.rawData}/>
   
 </div>
@@ -116,10 +116,10 @@ const filterSubmissions =  chartFiltered_data([...submissions], range.rangeType,
   <div className='text-right mb-2'><DateRangeSelector onRangeChange={onRangeChange} /></div>
 
   <div className='w-full flex flex-col md:flex-row items-center justify-between gap-16'>
-    <div className='w-1/2  '>
+    <div className='w-full lg:w-1/2   '>
       <Customer_bar customers={filterCustomers.rawData} />
     </div>
-    <div className='w-1/2  '>
+    <div className='w-full lg:w-1/2  '>
       <Customers_pie customers={filterCustomers.rawData} />
     </div>
   </div>
@@ -131,10 +131,10 @@ const filterSubmissions =  chartFiltered_data([...submissions], range.rangeType,
   <div className='text-right mb-2'><DateRangeSelector onRangeChange={onRangeChange} /></div>
 
   <div className='w-full flex flex-col md:flex-row items-center justify-between gap-16'>
-    <div className='w-1/2'>
+    <div className='w-full lg:w-1/2  '>
       <Submission_bar submissions={filterSubmissions.rawData} />
     </div>
-    <div className='w-1/2'>
+    <div className='w-full lg:w-1/2  '>
       <Submission_pie submissions={filterSubmissions.rawData} />
     </div>
   </div>
@@ -147,10 +147,10 @@ const filterSubmissions =  chartFiltered_data([...submissions], range.rangeType,
   <div className='text-right mb-2'><DateRangeSelector onRangeChange={onRangeChange} /></div>
 
   <div className='w-full flex flex-col md:flex-row items-center justify-between gap-16'>
-    <div className='w-1/2'>
+    <div className='w-full lg:w-1/2  '>
       <Task_Priority tasks={tasks} />
     </div>
-    <div className='w-1/2 border border-2'>
+    <div className='w-full lg:w-1/2  '>
       <Task_Status tasks={tasks} />
     </div>
   </div>

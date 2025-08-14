@@ -7,7 +7,7 @@ import Dashboard_header from './Dashboard_header';
 import { fetchUser } from '../redux/features/authSlice';
 const Protected_Layout = () => {
 
-    const [isOpen, setIsOpen] = useState(false);
+    const [isOpen, setIsOpen] = useState(true);
     const dispatch = useDispatch()
     const  {user,loading} = useSelector((state)=> state.auth)
     
@@ -30,8 +30,8 @@ const Protected_Layout = () => {
         <>
             <div className='flex min-h-screen '>
                 <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
-                <div className={`${isOpen ? "ml-55" : "ml-20"}  flex-1 bg-[#13111C]  p-[2vw] overflow-auto`}>
-                    <Dashboard_header/>
+                <div className={`  flex-1 bg-[#13111C]  p-[2vw] overflow-auto`}>
+                    <Dashboard_header isOpen={isOpen} setIsOpen={setIsOpen} />
                     <Outlet />
                 </div>
 

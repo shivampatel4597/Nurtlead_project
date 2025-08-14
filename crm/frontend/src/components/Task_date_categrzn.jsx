@@ -42,9 +42,9 @@ const TaskCard = ({ task, setShowEditSidebar , showEditSidebar, setTaskId, task_
   const [showMenu, setShowMenu] = useState(false);
  console.log(task)
   return (
-    <div className="w-full bg-[#28283E] px-[2vw] py-[1vw] rounded-sm my-2">
-      <div className="flex justify-between px-4">
-        <div className="flex items-center gap-6">
+    <div className="w-full bg-[#181827] px-[2vw] py-[1vw] rounded-sm my-2 border-1 border-gray-600">
+      <div className=" flex flex-col gap-3  justify-between px-4 ">
+        <div className=" flex items-center gap-6">
           <button className="cursor-pointer">
             <Star size={20} className="fill-white text-white" />
           </button>
@@ -55,7 +55,7 @@ const TaskCard = ({ task, setShowEditSidebar , showEditSidebar, setTaskId, task_
           </div>
         </div>
 
-        <div className="flex items-center gap-5">
+        <div className=" flex items-center gap-5">
           <p className="text-white flex items-center gap-1 font-bold">
             <CalendarDays size={16} />
             {format(new Date(task.createdAt), 'dd/MM/yyyy')}
@@ -119,7 +119,7 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) =
   }
 
   return (
-    <div className="w-full px-4">
+    <div className="w-full px-4 overflow-y-auto">
       {/* edit side bar */}
      <Edit_task showEditSidebar={showEditSidebar} setShowEditSidebar={setShowEditSidebar} taskId={taskId}/>
       {/* Today */}

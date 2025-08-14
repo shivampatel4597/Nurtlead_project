@@ -44,19 +44,22 @@ useEffect(()=>{
     <div className='py-4'>
         <h1 className='font-bold text-xl text-white'>Tasks</h1>
     </div>
-      <div className="flex-1 flex flex-col  bg-[#1E1E2D] border-1 border-gray-700 rounded-md">
-         <div className="p-[2vw]  flex flex-col md:flex-row items-center justify-between ">
-            <div className='flex items-center  gap-2 px-4 py-2 border-2 border-gray-600 rounded-md  bg-[#33333C]'>
+      <div className="flex-1 flex flex-col  bg-[#151829] border-1 border-gray-700 rounded-md">
+         <div className="p-[2vw]  flex  items-center justify-between ">
+            <div className='flex items-center  gap-2 px-4 py-2 border-2 border-gray-600 rounded-md  bg-[#151829]'>
                 <Search size={17} style={{color:"gray"}}/>
-                <input className='md:w-64  text-white focus: outline-none ' placeholder='Search Task' type='text'/>
+                <input className='w-40 sm:w-64  text-white focus: outline-none ' placeholder='Search Task' type='text'/>
             </div>
-            <button className="flex items-center gap-2  px-4 py-2 font-md rounded-md bg-red-600 cursor-pointer text-white hover:bg-red-700" onClick={()=> setShowRightSidebar(true)} ><Plus size={16}/> <span>Add New Tasks</span></button>
+            <button className="flex items-center gap-2 text-md  sm:px-4  py-2  rounded-md sm:bg-red-600 cursor-pointer text-white hover:bg-red-700" onClick={()=> setShowRightSidebar(true)} ><Plus size={16}/> <span>Add Task</span></button>
           </div>
                <hr className='text-gray-300 mt-4'/>
 
 {/* date section start here */}
              
-      <Task_date_categrzn ALL_task ={ALL_task} showEditSidebar={showEditSidebar} setShowEditSidebar={setShowEditSidebar}/>
+             <div className='overflow-y-auto'>
+<Task_date_categrzn ALL_task ={ALL_task} showEditSidebar={showEditSidebar} setShowEditSidebar={setShowEditSidebar}/>
+             </div>
+      
         
     
         </div>

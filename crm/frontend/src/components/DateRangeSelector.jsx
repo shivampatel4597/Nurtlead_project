@@ -35,7 +35,7 @@ const DateRangeSelector = ({ onRangeChange }) => {
   };
 
   return (
-    <div className="rounded flex items-center justify-between space-x-2 text-sm px-2">   
+    <div className="rounded flex items-start mt-3 justify-between space-x-2 text-sm px-2">   
       {/* Quick Range */}
       <select   
         className="px-2 py-1 text-white bg-[#161627] inset-shadow-sm inset-shadow-indigo-500"     
