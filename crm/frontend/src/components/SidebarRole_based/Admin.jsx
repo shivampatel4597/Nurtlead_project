@@ -59,7 +59,7 @@ const Admin = ({ isOpen, setIsOpen }) => {
                   return (
                     <li key={index} className="group">
                       <div className="flex items-center p-4  hover:bg-[#161627] cursor-pointer transition-colors">
-                        <Icon size={20} className="text-white" />
+                       <span className='p-1 rounded-sm bg-gray-400'><Icon size={20} className="text-white " /></span> 
                         <span
                           className={`mx-4 transition-opacity duration-200 ${
                             isOpen ? "opacity-100" : "opacity-0 hidden"
