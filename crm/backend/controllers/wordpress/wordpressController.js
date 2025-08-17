@@ -10,11 +10,11 @@ const addClient = async (req, res) => {
   const name = req.body.Name
   const email = req.body.Email
   const phone = req.body.Number
-
+   const companyId = req.query.companyId
   const choices = req.body.Choose.split(",")
   const requirement = choices.map((item)=> item.trim())
 
- let submittedClient =  new SubmittedLead({userId, name,email,phone, requirement})
+ let submittedClient =  new SubmittedLead({userId, name,email,phone, requirement, companyId})
  await submittedClient.save()
   
 res.status(200).json({
