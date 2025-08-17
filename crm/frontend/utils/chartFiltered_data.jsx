@@ -24,29 +24,54 @@ export const chartFiltered_data = (
 
   switch (rangeType) {
     case 'today':
-      start = new Date()
-      start.setHours(0,0,0,0)
+      start = new Date();
+      start.setHours(0, 0, 0, 0);
 
-      end = new Date(); // yesterday only
-      end.setHours(23, 59, 59, 999);
-      labels = [start];
-      counts = labels.map((day) =>
-        data.filter((item) => isSameDay(new Date(item.createdAt), day)).length
-      );
-      labels = labels.map((day) => format(day, 'dd MMM'));
+      end = new Date(); // current time
+      const nowHour = end.getHours();
+
+      for (let hour = 0; hour <= nowHour; hour++) {
+        const hourStart = new Date(start);
+        hourStart.setHours(hour, 0, 0, 0);
+
+        const hourEnd = new Date(start);
+        hourEnd.setHours(hour, 59, 59, 999);
+
+        labels.push(format(hourStart, 'hh a')); // e.g., 02 PM
+
+        counts.push(
+          data.filter((item) => {
+            const created = new Date(item.createdAt);
+            return created >= hourStart && created <= hourEnd;
+          }).length
+        );
+      }
       break;
 
+case 'yesterday':
+  start = subDays(new Date(), 1); // yesterday's date
+  start.setHours(0, 0, 0, 0);
 
-    case 'yesterday':
-      start = subDays(end, 1);
-      end = new Date(start); // yesterday only
-      end.setHours(23, 59, 59, 999);
-      labels = [start];
-      counts = labels.map((day) =>
-        data.filter((item) => isSameDay(new Date(item.createdAt), day)).length
-      );
-      labels = labels.map((day) => format(day, 'dd MMM'));
-      break;
+  end = new Date(start);
+  end.setHours(23, 59, 59, 999);
+
+  for (let hour = 0; hour < 24; hour++) {
+    const hourStart = new Date(start);
+    hourStart.setHours(hour, 0, 0, 0);
+
+    const hourEnd = new Date(start);
+    hourEnd.setHours(hour, 59, 59, 999);
+
+    labels.push(format(hourStart, 'hh a')); // e.g., 02 PM
+
+    counts.push(
+      data.filter((item) => {
+        const created = new Date(item.createdAt);
+        return created >= hourStart && created <= hourEnd;
+      }).length
+    );
+  }
+  break;
 
     case '7days':
       start = subDays(end, 6);
@@ -91,8 +116,7 @@ export const chartFiltered_data = (
       start = typeof startDate === 'string' ? parseISO(startDate) : startDate;
       end = typeof endDate === 'string' ? parseISO(endDate) : endDate;
 
-      // ensure last day is fully included
-      end.setHours(23, 59, 59, 999);
+      end.setHours(23, 59, 59, 999); // include full end day
 
       const isLargeRange = differenceInDays(end, start) > 60;
       if (isLargeRange) {
@@ -118,9 +142,8 @@ export const chartFiltered_data = (
       throw new Error("Invalid rangeType provided.");
   }
 
-  // ✅ Always filter rawData according to the start & end range
+  // Always filter raw data for entire range
   rawData = data.filter((item) => {
-    console.log("start",start, 'end', end)
     const createdAt = new Date(item.createdAt);
     return createdAt >= start && createdAt <= end;
   });

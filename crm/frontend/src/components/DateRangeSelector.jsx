@@ -1,4 +1,17 @@
 import React, { useState } from 'react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Calendar } from "@/components/ui/calendar"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 
 const DateRangeSelector = ({ onRangeChange }) => {
   const [selectedRange, setSelectedRange] = useState('');
@@ -34,26 +47,35 @@ const DateRangeSelector = ({ onRangeChange }) => {
     }
   };
 
-  return (
-    <div className="rounded flex items-start mt-3 justify-between space-x-2 text-sm px-2">   
-      {/* Quick Range */}
-      <select   
-        className="px-2 py-1 text-white bg-[#161627] inset-shadow-sm inset-shadow-indigo-500"     
-        value={selectedRange}
-        onChange={(e) => handlePresetChange(e.target.value)}
-      >
-        <option value="">Select Range</option>
-         <option value="yesterday">Yesterday</option>
-        <option value="7">Last 7</option>
-        <option value="15">Last 15</option>
-        <option value="30">Last 30</option>
-      </select>
+  const options = [
+     { label: "Today", value: "today" },
+  { label: "Yesterday", value: "yesterday" },
+  { label: "Last 7", value: "7" },
+  { label: "Last 15", value: "15" },
+  { label: "Last 30", value: "30" },
+];
 
-      <div>
+  return (
+    <div className="rounded flex lg:items-center mt-3 justify-between space-x-2 text-sm px-2 ">   
+      {/* Quick Range */}
+   <Select value={selectedRange} onValueChange={handlePresetChange}>
+  <SelectTrigger className="lg:w-[125px] lg:text-lg text-black bg-white ">
+    <SelectValue placeholder="Range" className="text-black" />
+  </SelectTrigger>
+  <SelectContent>
+    {options.map((option) => (
+      <SelectItem key={option.value} value={option.value}>
+        {option.label}
+      </SelectItem>
+    ))}
+  </SelectContent>
+</Select>
+
+      <div className='flex flex-col lg:flex-row items-start justify-between  gap-2'>
         {/* From Date */}
         <input
           type="date"
-          className="bg-[#161627] text-white px-2 py-1 inset-shadow-sm inset-shadow-indigo-500"
+          className="bg-white text-black lg:text-lg rounded-sm  lg:px-2 py-1 border-1"
           value={customRange.from}
           onChange={(e) => handleCustomChange('from', e.target.value)}
         />
@@ -61,7 +83,7 @@ const DateRangeSelector = ({ onRangeChange }) => {
         {/* To Date */}
         <input
           type="date"
-          className="bg-[#161627] text-white px-2 py-1 inset-shadow-sm inset-shadow-indigo-500"
+          className="bg-white text-black lg:text-lg rounded-md lg:px-2 py-1 border-1"
           value={customRange.to}
           onChange={(e) => handleCustomChange('to', e.target.value)}
         />

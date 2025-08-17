@@ -12,7 +12,7 @@ import PerformanceChart from './PerformanceChart'
 import { chartFiltered_data } from '../../utils/chartFiltered_data'
 import { useState } from 'react'
 import { subDays, format } from 'date-fns'
-
+import { SubmissionsDetails } from './SubmissionsDetails'
 
 
 
@@ -76,15 +76,20 @@ const filterSubmissions =  chartFiltered_data([...submissions], range.rangeType,
 
   </div>
 
-<div className='mt-10 bg-[#05051A]  w-full shadow-md shadow-cyan-400  rounded-sm'>
-        <h2 className="text-xl font-semibold mb-4 text-center text-white">Performance Overview</h2>
-  <div className='text-right mb-2'><DateRangeSelector onRangeChange={onRangeChange} /></div>
+<div className='mt-10 text-white w-full rounded-md bg-white border-1'>
+  <div className='flex flex-col md:flex-row items-center  justify-between py-2 px-6 '>
+ <h2 className=" text-l lg:text-xl font-bold text-gray-800 ">
+          Performance Overview
+        </h2>
+  <div className='w-full md:w-1/2 text-right mb-2'><DateRangeSelector onRangeChange={onRangeChange} /></div>
+  </div>
+     <hr className='border-1'/>
 <PerformanceChart  leads={ filterLeads} customers={filterCustomers} submissions={filterSubmissions}/>
 </div>
 
 
   {/* for leads  */}
-<div className='mt-10 bg-[#05051A] shadow-md shadow-cyan-400  rounded-sm'>
+{/* <div className='mt-10 bg-[#05051A] shadow-md shadow-cyan-400  rounded-sm'>
   <h1 className="text-xl font-semibold  text-center text-white ">Leads</h1>
   <div className='text-right mb-2'><DateRangeSelector onRangeChange={onRangeChange}/></div>
 
@@ -108,10 +113,10 @@ const filterSubmissions =  chartFiltered_data([...submissions], range.rangeType,
   </div>
 
 
-</div>
+</div> */}
 
   {/* for customers  */}
-<div className='mt-10 bg-[#05051A] shadow-md shadow-cyan-400 rounded-sm'>
+{/* <div className='mt-10 bg-[#05051A] shadow-md shadow-cyan-400 rounded-sm'>
   <h1 className="text-xl font-semibold text-center text-white">Customers</h1>
   <div className='text-right mb-2'><DateRangeSelector onRangeChange={onRangeChange} /></div>
 
@@ -123,17 +128,24 @@ const filterSubmissions =  chartFiltered_data([...submissions], range.rangeType,
       <Customers_pie customers={filterCustomers.rawData} />
     </div>
   </div>
-</div>
+</div> */}
 
   {/* for submissions  */}
-<div className='mt-10 bg-[#05051A] shadow-md shadow-cyan-400 rounded-sm'>
+<div className='mt-10 bg-white shadow-md  rounded-sm'>
   <h1 className="text-xl font-semibold text-center text-white">Submissions</h1>
   <div className='text-right mb-2'><DateRangeSelector onRangeChange={onRangeChange} /></div>
 
-  <div className='w-full flex flex-col md:flex-row items-center justify-between gap-16'>
-    <div className='w-full lg:w-1/2  '>
-      <Submission_bar submissions={filterSubmissions.rawData} />
+  <div className='w-full flex flex-col md:flex-row items-center justify-between gap-16 '>
+
+    <div className='w-full lg:w-1/2' >
+<SubmissionsDetails/>
+<div>
+
+</div>
     </div>
+    {/* <div className='w-full lg:w-1/2  '>
+      <Submission_bar submissions={filterSubmissions.rawData} />
+    </div> */}
     <div className='w-full lg:w-1/2  '>
       <Submission_pie submissions={filterSubmissions.rawData} />
     </div>
@@ -142,7 +154,7 @@ const filterSubmissions =  chartFiltered_data([...submissions], range.rangeType,
 
 
 {/* for tasks */}
-<div className='mt-10 bg-[#05051A] shadow-md shadow-cyan-400 rounded-sm'>
+{/* <div className='mt-10 bg-[#05051A] shadow-md shadow-cyan-400 rounded-sm'>
   <h1 className="text-xl font-semibold text-center text-white">Tasks</h1>
   <div className='text-right mb-2'><DateRangeSelector onRangeChange={onRangeChange} /></div>
 
@@ -154,7 +166,7 @@ const filterSubmissions =  chartFiltered_data([...submissions], range.rangeType,
       <Task_Status tasks={tasks} />
     </div>
   </div>
-</div>
+</div> */}
 
     </div>
     
