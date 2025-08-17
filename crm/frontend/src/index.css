@@ -3,6 +3,29 @@
 
 @custom-variant dark (&:is(.dark *));
 
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+}
+
+
+/* FOR SCROLL BAR */
+
+.sidebar::-webkit-scrollbar{
+  width: 4px;
+}
+.sidebar::-webkit-scrollbar-track {
+  background: white;       /* track color */
+
+}
+
+
+
+.sidebar::-webkit-scrollbar-thumb  {
+  background-color: #27232b; /* thumb color */
+  border-radius: 16px;        /* rounded edges */
+}
+
 /* Loader Styles */
 .loader {
   width: 48px;

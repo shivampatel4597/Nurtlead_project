@@ -42,7 +42,7 @@ const Dashboard = () => {
 );
       //  console.log(customers, leads, submissions, tasks)
 const stats = [
-  { title: 'Total Leads', value: leads?.length || 0, bg: 'bg-blue-400', icon: <Send size={68} color="white" /> },
+  { title: 'Total Leads', value: leads?.length || 0, bg: 'bg-[#5492F7]', icon: <Send size={68} color="white" /> },
   { title: 'Total Customers', value: customers?.length || 0, bg: 'bg-green-500', icon: <Users size={68} color="white" /> },
   { title: 'Total Submissions', value: submissions?.length || 0, bg: 'bg-purple-500', icon: <FileText size={68} color="white" /> },
 ];
@@ -62,7 +62,7 @@ const superAdminStats = [
 
 
     <div className='flex items-start justify-between gap-3 py-8 text-white rounded-md'>
-      <h1 className='text-2xl  lg:text-4xl inline font-bold text-white mb-3'>Welcome back - {user_info.name} </h1>
+      <h1 className="text-2xl  lg:text-4xl inline font-['Playfair_Display']   text-black mb-3">{"Welcome back".toUpperCase()} - <span>{user_info.name} </span></h1>
       <div  className='px-6 py-2 bg-red-600 text-md  text-white rounded-full  tracking-wider cursor-pointer hover:border-2 hover:border-white'>{user_info.role.toUpperCase()}</div>
  
     </div>

@@ -64,8 +64,8 @@ export default function Bell_notification({ allocatedTask }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="relative hover:bg-[#161627]  p-2 rounded-md cursor-pointer">
-          <Bell size={20} className="text-gray-400" />
+        <button className="relative bg-blue-500 text-white hover:bg-blue-500/60 hover:text-white  p-2 rounded-md cursor-pointer">
+          <Bell size={20}/>
           {totalNotifications > 0 && (
             <span className="absolute top-0 right-0 inline-flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-xs text-white">
               {totalNotifications}

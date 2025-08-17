@@ -30,8 +30,8 @@ const CalendarNotification = ({ calendarEvents }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="relative hover:bg-[#161627] p-2 rounded-md cursor-pointer">
-          <CalendarDays size={20} className="text-gray-400" />
+        <button className="relative bg-[#161627] hover:bg-[#161627]/70  text-white p-2 rounded-md cursor-pointer">
+          <CalendarDays size={20} />
           {calendarEves.length > 0 && (
             <span className="absolute top-0 right-0 inline-flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-xs text-white">
               {calendarEves.length}

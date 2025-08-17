@@ -46,9 +46,9 @@ const filterSubmissions =  chartFiltered_data([...submissions], range.rangeType,
  {stats.map((card, index) => (
   <div
     key={index}
-    className={`group ${card.bg}  rounded-2xl p-4 flex items-center  justify-center border border-[#4B5563] 
+    className={`group ${card.bg}  bg-gradient-to-br from-${card.bg} to-white/30  rounded-2xl p-4 flex items-center  justify-center 
      
-      transition-all duration-300 ease-in-out transform hover:scale-105 shadow-md shadow-indigo-200`}
+      transition-all duration-300 ease-in-out transform hover:scale-105 `}
   >
 
     <div className='flex flex-col items-start gap-4  w-full h-full'>

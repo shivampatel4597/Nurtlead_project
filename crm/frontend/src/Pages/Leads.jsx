@@ -209,7 +209,7 @@ const LeadsTable = () => {
         selectedUser={selectedUser}
       />
 
-      <div className="px-6 py-4 bg-[#1F2937] border border-gray-700 rounded-t-lg flex items-center justify-between">
+      <div className="px-6 py-4 bg-[#1F2937] border border-gray-700 rounded-t-lg flex md:flex-row flex-col items-center justify-between">
         <input
           type="text"
           value={search}

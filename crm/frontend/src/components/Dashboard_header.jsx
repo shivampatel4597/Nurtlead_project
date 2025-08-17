@@ -20,21 +20,22 @@ dispatch(getCalendarEvents())
     }, [dispatch])
   return (
    <>
-   <div className=' flex items-center justify-between mb-2'>
+   <div className=' flex items-center justify-between py-1 px-2 mb-2 border-b border-1  bg-white sticky top-0  z-10'>
     {/* left sec */}
 <div className=' p-2 flex items-center gap-2'>
   <button onClick={()=>setIsOpen(!isOpen)}>
 
+{/* for mobile  */}
   <AlignRight  size={20} className='lg:hidden text-gray-400  '/> 
   </button>
-<input type='text' className='hidden lg:block w-28 lg:w-64 bg-[#161627] border-1  text-white focus:border-purple-200 focus:border-2 py-1 px-3 rounded-md outline-none' placeholder='Search...'/>
+<input type='text' className='hidden lg:block w-28 lg:w-64 bg-white text-gray-890 border-2   focus:border-purple-200 focus:border-2 py-1 px-3 rounded-md outline-none' placeholder='Search...'/>
 </div>
 
 {/* right sec */}
 <div className='flex items-center gap-2 '>
     {/* dark-light mode */}
 
-<div className='lg:block hidden hover:bg-[#161627] p-2 rounded-md cursor-pointer'><Moon size={20} className=' text-gray-400  '/> 
+<div className='lg:block hidden bg-[#32A396] hover:bg-[#32A396]/70   p-2 rounded-md cursor-pointer  text-white'><Moon size={20}/> 
   </div>
 
 
@@ -43,7 +44,7 @@ dispatch(getCalendarEvents())
 {user_info.role !== "superadmin" && (<Bell_notification allocatedTask={allocatedTask} />)}
    {user_info.role !== "superadmin" && (<Calendar_notification calendarEvents={calendarEvents}/>)}
 
-    <div className='lg:block hidden hover:bg-[#161627] p-2 rounded-md cursor-pointer'><Grid2x2Plus  size={20} className=' text-gray-400  '/> </div>
+    <div className='lg:block hidden bg-yellow-400 text-white hover:bg-yellow-400/80 p-2 rounded-md cursor-pointer'><Grid2x2Plus  size={20} /> </div>
      
    
   <Profile_settings user_info= {user_info}/>

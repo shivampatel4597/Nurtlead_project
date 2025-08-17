@@ -30,9 +30,12 @@ const Protected_Layout = () => {
         <>
             <div className='flex min-h-screen '>
                 <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
-                <div className={`  flex-1 bg-[#13111C]  p-[2vw] overflow-auto`}>
+                <div className={`  flex-1 bg-[#F5F6FA]  h-[100vh] overflow-auto `}>
                     <Dashboard_header isOpen={isOpen} setIsOpen={setIsOpen} />
+                    <main className='px-[2vw] h-full'>
+
                     <Outlet />
+                    </main>
                 </div>
 
             </div>
