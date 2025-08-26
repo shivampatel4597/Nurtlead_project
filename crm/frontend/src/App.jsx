@@ -31,6 +31,9 @@ import Tickets from './Pages/Tickets'
 import Ticket_ChatPage from './Pages/Ticket_ChatPage'
 import FAQs from './Pages/FAQs'
 import Email from './Pages/Email'
+import Email_smtp from './Pages/Email_smtp'
+import Webhook_Connec from './Pages/Webhook_Connec'
+import ProfileEdit from './Pages/ProfileEdit'
 
   
 
@@ -226,6 +229,31 @@ function App() {
 <Route path='/faq' element={
   <Role_protectedroute allowedRoles={["admin", "superadmin", "employee", "manager"]}>
 <FAQs/>
+  </Role_protectedroute>
+}/>
+
+
+{/* for connectivity */}
+
+<Route path="/smtp_setup" element={
+
+  <Role_protectedroute allowedRoles={["admin"]}>
+<Email_smtp/>
+  </Role_protectedroute>
+}/>
+
+<Route path="/webhook_setup" element={
+
+  <Role_protectedroute allowedRoles={["admin"]}>
+<Webhook_Connec/>
+  </Role_protectedroute>
+}/>
+
+
+<Route path="/profile_edit" element={
+
+  <Role_protectedroute allowedRoles={["admin"]}>
+<ProfileEdit/>
   </Role_protectedroute>
 }/>
 

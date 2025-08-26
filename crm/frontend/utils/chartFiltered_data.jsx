@@ -12,10 +12,12 @@ import {
 
 export const chartFiltered_data = (
   data,
-  rangeType = 'today',
+  rangeType,
   startDate,
   endDate
 ) => {
+
+  // console.log(rangeType)
   let start;
   let end = new Date();
   let labels = [];
@@ -24,6 +26,7 @@ export const chartFiltered_data = (
 
   switch (rangeType) {
     case 'today':
+      console.log("today matched")
       start = new Date();
       start.setHours(0, 0, 0, 0);
 
@@ -83,6 +86,7 @@ case 'yesterday':
       break;
 
     case '15days':
+      console.log("this matched")
       start = subDays(end, 14);
       labels = eachDayOfInterval({ start, end });
       counts = labels.map((day) =>

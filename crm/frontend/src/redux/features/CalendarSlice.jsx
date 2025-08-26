@@ -6,7 +6,7 @@ import axiosInstance from "../../axios_utilities/axios_instance";
 
 export const getCalendarEvents = createAsyncThunk("calendar/getEvents", async()=>{
     const res = await axiosInstance.get('/calendar/get_calendarevents')
-    console.log(res.data)
+    // console.log(res.data)
     return res.data
 })
 

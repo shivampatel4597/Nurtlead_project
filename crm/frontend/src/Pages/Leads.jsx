@@ -209,19 +209,19 @@ const LeadsTable = () => {
         selectedUser={selectedUser}
       />
 
-      <div className="px-6 py-4 bg-[#1F2937] border border-gray-700 rounded-t-lg flex md:flex-row flex-col items-center justify-between">
+      <div className="px-3 py-4  border border-gray-700 rounded-t-lg flex md:flex-row  items-center justify-between">
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name, email, phone..."
-          className="w-1/2 px-4 py-2 bg-gray-800 text-white border border-gray-600 rounded-md focus:outline-none"
+          className="w-1/2 px-4 py-1  text-gray-700 border border-gray-600 rounded-md focus:outline-none"
         />
         <div className="flex gap-4">
           {permissions.canImport && (
             <button
               onClick={() => setShowImportBox(true)}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md"
+              className="px-2  py-1  md:px-4 md:py-2 md:text-base  bg-blue-600 hover:bg-blue-700 text-white rounded-md"
             >
               Import
             </button>
@@ -229,7 +229,7 @@ const LeadsTable = () => {
           {permissions.canAddLead && (
             <button
               onClick={() => navigate("/createLeads")}
-              className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md"
+              className="px-2  py-1 md:px-4 md:py-2 md:text-base bg-green-600 hover:bg-green-700  text-white rounded-md"
             >
               Add Lead
             </button>
@@ -237,15 +237,15 @@ const LeadsTable = () => {
         </div>
       </div>
 
-      <div className="bg-[#1F2937] border border-gray-700 rounded-b-lg overflow-x-auto px-4 py-2">
-        <table className="min-w-full text-[#9CA3AF]">
+      <div className="bg-white border-1 border-gray-700 rounded-b-lg overflow-x-auto  py-2 ">
+        <table className="min-w-full text-black px-2">
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="bg-[#374151] px-4 py-3 text-white text-left font-semibold"
+                    className=" px-4 py-3 text-black border-1 bg-gray-200 text-left font-semibold"
                   >
                     {flexRender(header.column.columnDef.header, header.getContext())}
                   </th>
@@ -262,7 +262,7 @@ const LeadsTable = () => {
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="hover:bg-gray-700 transition">
+                <tr key={row.id} className="hover:bg-gray-200 transition">
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="px-4 py-3 border-b border-gray-600 whitespace-nowrap">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -274,9 +274,12 @@ const LeadsTable = () => {
           </tbody>
         </table>
 
-        {/* Pagination */}
-        <div className="flex items-center justify-between px-4 py-4 text-white">
-          <div className="flex gap-2 items-center">
+     
+
+      </div>
+         {/* Pagination */}
+        <div className=" flex-1   flex items-center justify-between  py-4 text-white">
+          <div className=" flex gap-2 items-center ">
             <button
               onClick={() => table.setPageIndex(0)}
               disabled={!table.getCanPreviousPage()}
@@ -287,36 +290,36 @@ const LeadsTable = () => {
             <button
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
-              className="px-3 py-1 bg-gray-700 rounded disabled:opacity-50"
+              className="px-3 py-1 border-1 border-black text-black rounded disabled:opacity-50"
             >
               Prev
             </button>
-            <span>
+            <span className="text-black ">
               Page <strong>{table.getState().pagination.pageIndex + 1}</strong> of{" "}
               {table.getPageCount()}
             </span>
             <button
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
-              className="px-3 py-1 bg-gray-700 rounded disabled:opacity-50"
+              className="px-3 py-1  border-1 border-black text-black rounded disabled:opacity-50"
             >
               Next
             </button>
             <button
               onClick={() => table.setPageIndex(table.getPageCount() - 1)}
               disabled={!table.getCanNextPage()}
-              className="px-3 py-1 bg-gray-700 rounded disabled:opacity-50"
+              className="px-3 py-1  border-1 border-black text-black rounded disabled:opacity-50"
             >
               {">>"}
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className=" flex items-center gap-2 ">
             <span>Show</span>
             <select
               value={table.getState().pagination.pageSize}
               onChange={(e) => table.setPageSize(Number(e.target.value))}
-              className="bg-gray-700 rounded text-white px-2 py-1"
+              className="bg-white text-black border-1 border-black rounded  px-2 py-1"
             >
               {[5, 10, 20, 30, 50].map((size) => (
                 <option key={size} value={size}>
@@ -327,7 +330,6 @@ const LeadsTable = () => {
             <span>rows</span>
           </div>
         </div>
-      </div>
     </>
   );
 };

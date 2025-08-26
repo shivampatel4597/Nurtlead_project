@@ -3,24 +3,27 @@ import { fetchLeads } from "./leadSlice";
 import { fetchSubmission } from "./submissionSlice";
 import { fetchCustomer } from "./customerSlice";
 import { getTask } from "./taskSlice";
+import { fetchAllotedTask } from "./taskSlice";
 // Async Thunk to fetch all dashboard-related data
 export const admin_dashboard = createAsyncThunk(
   'adminDashboard/fetchAll',
   async (_, { dispatch }) => {
-    const [leadsRes, submissionsRes, customersRes, taskRes] = await Promise.all([
+    const [leadsRes, submissionsRes, customersRes, taskRes, allotedTaskRes] = await Promise.all([
       dispatch(fetchLeads()),
       dispatch(fetchSubmission()),
       dispatch(fetchCustomer()),
-      dispatch(getTask())
+      dispatch(getTask()),
+      dispatch(fetchAllotedTask())
     ]);
 
-
+// console.log("in slic alloted", allotedTaskRes.payload)
 
     return {
       leads: leadsRes.payload,
       submissions: submissionsRes.payload,
       customers: customersRes.payload,
-      tasks: taskRes.payload
+      tasks: taskRes.payload,
+      allotedTask : allotedTaskRes.payload
     };
   }
 );
@@ -34,6 +37,7 @@ const admin_dashboard_slice = createSlice({
     submissions: [],
     leads: [],
     tasks:[],
+    allotedTask:[],
     error: null,
   },
   extraReducers: (builder) => {
@@ -49,6 +53,7 @@ const admin_dashboard_slice = createSlice({
         state.submissions = action.payload.submissions;
         state.leads = action.payload.leads;
         state.tasks = action.payload.tasks
+        state.allotedTask = action.payload.allotedTask
       })
       .addCase(admin_dashboard.rejected, (state, action) => {
         state.loading = false;

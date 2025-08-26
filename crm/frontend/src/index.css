@@ -24,6 +24,7 @@ html, body, #root {
 .sidebar::-webkit-scrollbar-thumb  {
   background-color: #27232b; /* thumb color */
   border-radius: 16px;        /* rounded edges */
+  display: none;
 }
 
 /* Loader Styles */

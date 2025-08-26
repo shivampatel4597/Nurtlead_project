@@ -15,7 +15,7 @@ const customerSchema = new mongoose.Schema({
     },
  requirement: [{type:String}],
   
-
+ tag:{type:String},
     priority: {
         type: String,
         enum: ['high', 'medium', 'low'],

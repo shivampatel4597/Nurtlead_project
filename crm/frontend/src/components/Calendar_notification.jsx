@@ -14,6 +14,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 dayjs.extend(relativeTime);
 
 const CalendarNotification = ({ calendarEvents }) => {
+
+  // console.log(calendarEvents)
   const [calendarEves, setCalendarEves] = useState([]);
   const dispatch = useDispatch();
 
@@ -40,7 +42,7 @@ const CalendarNotification = ({ calendarEvents }) => {
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-96 p-0">
+      <DropdownMenuContent align="end" className="max-w-sm p-0">
         <div className="p-4 border-b font-semibold text-gray-800">Calendar Events</div>
 
         {calendarEves.length > 0 ? (
@@ -70,7 +72,7 @@ const CalendarNotification = ({ calendarEvents }) => {
             ))}
           </ScrollArea>
         ) : (
-          <div className="text-center text-xl text-gray-400 font-md w-full py-3">
+          <div className="text-center text-sm text-gray-400 font-md w-full p-4">
             No Calendar Event found
           </div>
         )}

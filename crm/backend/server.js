@@ -22,6 +22,7 @@ const authMiddleware = require('./middlewares/autheMiddlware');
 const user = require('./routes/frontend/user');
 const task = require('./routes/frontend/task');
 const customers = require('./routes/frontend/customer');
+const emails = require('./routes/frontend/emailRoutes')
  const company = require('./routes/frontend/company')
  const calendar = require('./routes/frontend/calendarRoutes')
  const ticket = require('./routes/frontend/ticketRoutes') 
@@ -49,7 +50,7 @@ app.use("/api/auth",authRoutes);
 app.use("/api/auth", googleRoute)
 
 app.use("/api/wordpress_submission" ,wordpressSubmission);
-
+app.use("/api/email",authMiddleware,  emails)
 app.use("/api/leads", authMiddleware, leads);
 
 app.use("/api/customers", authMiddleware,customers);

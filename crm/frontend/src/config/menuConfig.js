@@ -1,4 +1,4 @@
-import { Home, Users,UserPlus,Handshake, Tickets, Settings, ListChecks, CalendarCheckIcon , MailOpen} from "lucide-react";
+import { Home, Users,UserPlus,Handshake, Tickets, Settings, ListChecks, CalendarCheckIcon , MailOpen, Cable} from "lucide-react";
 export const menuItems ={
 
   superadmin: [
@@ -21,9 +21,10 @@ export const menuItems ={
 
    
     { name: "User Manage",  icon: UserPlus,  children : [ {name:"Manage User", path:"/manage_user"}]},
-    { name: "Task Manage", icon: ListChecks, children:[{name:"Create Task", path:"/create_task"}, {name:"Alloted Task", path:"alloted_task"}]},
+    { name: "Task Manage", icon: ListChecks, children:[{name:"Create Task", path:"/create_task"}, ]},
       {name:"Calendar", path:"/calendar", icon: CalendarCheckIcon},
         {name:"Email", path:"/email", icon: MailOpen},
+        { name: "Connectivity",path:"/connectivity", icon: Cable, children : [{name:"Email SMTP", path:"/smtp_setup"},{name:"Webhook", path:"/webhook_setup"}] },
     { name: "Settings",path:"/settings", icon: Settings, children : [{name:"Support", path:"/support"},{name:"FAQ's", path:"/faq"}, {name:"set", path:"/set"}] }
     
 

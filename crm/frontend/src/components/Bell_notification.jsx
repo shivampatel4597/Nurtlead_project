@@ -76,9 +76,9 @@ export default function Bell_notification({ allocatedTask }) {
 
       <DropdownMenuContent
         align="end"
-        className="w-96 p-0 rounded-lg shadow-lg  text-white bg-[#13111C]"
+        className="max-w-lg p-0 rounded-lg shadow-lg  text-black bg-white"
       >
-        <div className="p-4 font-semibold text-gray-800 border-b text-white">
+        <div className="p-4 font-semibold text-gray-800 border-b text-black">
           Notifications
         </div>
 
@@ -148,19 +148,12 @@ export default function Bell_notification({ allocatedTask }) {
             ))}
           </ScrollArea>
         ) : (
-          <div className="text-center text-sm text-gray-500 py-4">
+          <div className="text-center text-sm text-gray-500 py-4 px-4">
             No notifications found
           </div>
         )}
 
-        {totalNotifications > 0 && (
-          <>
-            <Separator />
-            <div className="text-center py-2 text-sm font-medium text-blue-600 hover:underline cursor-pointer">
-              View All Notifications
-            </div>
-          </>
-        )}
+       
       </DropdownMenuContent>
     </DropdownMenu>
   );

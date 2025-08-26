@@ -1,11 +1,28 @@
 import React from "react";
 import { emailMenuItems } from "../../config/emailConfig";
-const EmailSidebar = () => {
+import { SquarePen } from "lucide-react";
+const EmailSidebar = ({isComposeOpen , setIsComposeOpen, bulkIsOpen, setBulkIsOpen}) => {
   return (
-    <div className="p-4 w-full max-w-xs border-1 rounded-md bg-gray-800">
-      <h2 className="text-lg text-white font-semibold mb-4">Emails</h2>
+    <div className="p-4 w-full max-w-xs border-1 rounded-md bg-white ">
+      <div className="flex items-start gap-4 ">
+           <img
+        className="w-11 h-11 rounded-full cursor-pointer"
+        src="https://lh3.googleusercontent.com/a/ACg8ocIY9oEyvbOdtxioPkSNA-km2ilrK_cxko3RZmfQErY0AV2KiQ31=s96-c"
+        alt="User profile"
+      />
+     
+        <div className="text-black ">
+        <p className="font-semibold text-black hover:text-red-500">Shivam</p>
+        <p className="text-gray-500">shivam@gmail.com</p>
+        </div>
 
-      <ul className="space-y-2">
+      
+      </div>
+        <button onClick={()=> setIsComposeOpen(!isComposeOpen)} className="w-full flex items-center justify-center font-semibold gap-2 bg-red-500 text-white px-2 py-1 mt-6 border rounded-sm"><SquarePen size={16} className=""/>Compose</button>
+           <button onClick={()=> setBulkIsOpen(!bulkIsOpen)} className="w-full flex items-center justify-center font-semibold gap-2 bg-red-500 text-white px-2 py-1 mt-6 border rounded-sm"><SquarePen size={16} className=""/>Send Bulk Email</button>
+      <h2 className="text-lg text-black font-semibold my-4">Emails</h2>
+
+      <ul className="border-1 space-y-2">
         {emailMenuItems.map((item, index) => {
           const Icon = item.icon;
           const isInbox = item.label === "Inbox";
@@ -14,17 +31,17 @@ const EmailSidebar = () => {
           return (
             <li
               key={index}
-              className="flex items-center justify-between px-3 py-2 rounded-md hover:bg-gray-700 cursor-pointer
+              className="group  flex items-center justify-between px-3 py-2 rounded-md  cursor-pointer
                
               "
             >
               <div className="flex items-center space-x-3 ">
-                <Icon className="w-4 h-4 text-white" />
-                <span className="text-md text-white ">{label}</span>
+                <Icon className="w-4 h-4 text-black group-hover:text-red-500" />
+                <span className="text-sm font-medium text-black  group-hover:text-red-500 ">{label}</span>
               </div>
 
               <span
-                className="text-sm font-semibold text-white
+                className="text-sm font-bold text-black  group-hover:text-red-500
              
                    "
               >

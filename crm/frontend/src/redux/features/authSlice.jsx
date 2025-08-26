@@ -31,7 +31,7 @@ const res =     await axiosInstance.post("/auth/logout");
 export const fetchUser = createAsyncThunk("auth/fetchUser", async (_, { rejectWithValue }) => {
   try {
     const res = await axiosInstance.get("/auth/me"); // ✅ Relies on HttpOnly cookie
-    console.log("through get me",res.data)
+  
     return res.data;
   } catch (err) {
     return rejectWithValue("Not authenticated");

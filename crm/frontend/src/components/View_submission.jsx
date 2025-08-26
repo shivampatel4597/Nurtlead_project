@@ -55,7 +55,7 @@ const View_submission = ({showRightSidebar, setShowRightSidebar, selectedUser}) 
         <div className="text-sm text-gray-400 mb-1">Submission Requirements </div>
        
         <div className="max-h-32 overflow-y-auto border-1 rounded-md mt-2">
-       {user.requirement.map((item, index) =>{
+       {user.requirement?.map((item, index) =>{
           return (
                      <div key={index} className="h-8 text-lg font-semibold  ">
                       <h1 className='bg-gray-600 p-2 '>{item}</h1>

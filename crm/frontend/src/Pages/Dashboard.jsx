@@ -8,6 +8,7 @@ import AdminDash_Compo from '../components/AdminDash_Compo';
 import SuperadminDash_Compo from '../components/SuperadminDash_Compo';
 import { admin_dashboard } from '../redux/features/Admin_das_slice';
 import { superadmin_dashboard } from '../redux/features/superadmin_slice';
+import { isBefore } from 'date-fns';
 
 
 
@@ -18,9 +19,9 @@ const Dashboard = () => {
   const dispatch = useDispatch()
   const user_info = useSelector((state)=> state.auth.user)
 
-  const {loading, customers, leads, submissions,tasks, error} = useSelector((state)=> state.adminDashboard || {}, shallowEqual)
+  const {loading, customers, leads, submissions,tasks, allotedTask, error} = useSelector((state)=> state.adminDashboard || {}, shallowEqual)
   const {loadingg, totalLeads, totalTickets, totalCompanies, errorr} = useSelector((state)=>state.superadminDashboard || {}, shallowEqual )
-  console.log("leads", leads)
+// console.log(allotedTask)
   // active companies
   const totalActive_companies = totalCompanies.filter((company)=>company.company.status.toLowerCase() === 'active'  )
   const isValidRole = ['admin', 'manager', 'employee'].includes(user_info?.role)
@@ -42,9 +43,50 @@ const Dashboard = () => {
 );
       //  console.log(customers, leads, submissions, tasks)
 const stats = [
-  { title: 'Total Leads', value: leads?.length || 0, bg: 'bg-[#5492F7]', icon: <Send size={68} color="white" /> },
-  { title: 'Total Customers', value: customers?.length || 0, bg: 'bg-green-500', icon: <Users size={68} color="white" /> },
-  { title: 'Total Submissions', value: submissions?.length || 0, bg: 'bg-purple-500', icon: <FileText size={68} color="white" /> },
+  { 
+    title: 'Total Leads', 
+    value: leads?.length || 0, 
+    bg: 'bg-[#5492F7]', 
+    borderColor: 'border-blue-500', 
+    icon: <Send size={68} color="white" />,  
+    roles: ['admin', 'manager', 'employee']    
+  },
+  { 
+    title: 'Total Customers', 
+    value: customers?.length || 0, 
+    bg: 'bg-green-500',
+    borderColor: 'border-green-500', 
+    icon: <Users size={68} color="white" />, 
+    roles: ['admin', 'manager', 'employee']   
+  },
+  { 
+    title: 'Total Submissions', 
+    value: submissions?.length || 0, 
+    bg: 'bg-purple-500',
+    borderColor: 'border-purple-700', 
+    icon: <FileText size={68} color="white" />, 
+    roles: ['admin', 'manager', 'employee']   
+  },
+  { 
+    title: 'Assigned Task', 
+    value: tasks?.length || 0, 
+    bg: 'bg-yellow-500',
+    borderColor: 'border-yellow-500', 
+    icon: <FileText size={68} color="white" />, 
+    roles: ['admin', 'manager']   
+  },
+  { 
+    title: 'Allotted Tasks', 
+    value: allotedTask?.length || 0, 
+    bg: 'bg-red-700',
+    borderColor: 'border-red-700', 
+    icon: <FileText size={68} color="white" />, 
+    roles: ['manager', 'employee'], 
+    details:{
+      highPriority: allotedTask.filter((task)=> task.priority === "high").length,
+      overdue:  allotedTask.filter((task)=> isBefore(new Date(task.dueDate), new Date()) ).length
+    }  
+  },
 ];
 
 const superAdminStats = [
@@ -70,13 +112,13 @@ const superAdminStats = [
 
 
 
-<hr class="border-t border-gray-700" />
+<hr className="border-t border-gray-700" />
 
 
 
 
 {isValidRole && (
-<AdminDash_Compo stats={stats} customers={customers} leads={leads} submissions={submissions} tasks={tasks}/>
+<AdminDash_Compo stats={stats} customers={customers} leads={leads} submissions={submissions} tasks={tasks} role={role}/>
 )}
 
 {!isValidRole && (

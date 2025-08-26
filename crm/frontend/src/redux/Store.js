@@ -11,6 +11,7 @@ import admindashboardReducer from './features/Admin_das_slice'
 import calendarReducer from './features/CalendarSlice'
 import ticketReducer from './features/ticketSlice'
 import superadmindashboardReducer from './features/superadmin_slice'
+import emailReducer from './features/EmailSlice'
 const store = configureStore({
   reducer: {
     lead: leadReducer,
@@ -23,7 +24,8 @@ const store = configureStore({
     adminDashboard: admindashboardReducer,
     calendar: calendarReducer,
     ticket:ticketReducer,
-    superadminDashboard:superadmindashboardReducer
+    superadminDashboard:superadmindashboardReducer,
+    email:emailReducer
   }
 });
 

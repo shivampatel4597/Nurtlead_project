@@ -11,7 +11,7 @@ const Admin = ({ isOpen, setIsOpen }) => {
   const [active, setIsActive] = useState(0);
   const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
 
-  console.log(isOpen)
+
   // Detect screen size for desktop vs mobile behavior
   useEffect(() => {
     const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
