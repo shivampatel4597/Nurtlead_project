@@ -15,7 +15,7 @@ const { Name, Email, Number, Choose, ...rest } = req.body;
   const email = req.body.Email
   const phone = req.body.Number
    const companyId = req.query.companyId?.trim()
-  const choices = req.body.Choose.split(",")
+  const choices = req.body.Choose?.split(",")
   const requirement = choices.map((item)=> item.trim())
 
  let submittedClient =  new SubmittedLead({userId, name,email,phone, requirement, companyId, status:"inprogress", rest })
