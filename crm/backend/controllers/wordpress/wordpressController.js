@@ -27,7 +27,7 @@ const addClient = async (req, res) => {
       "form_id",
       "form_name",
       "createdAt",
-      "time"
+      "Time"
     ]
 
     let filteredRest = {}
