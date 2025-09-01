@@ -6,7 +6,7 @@ import axiosInstance from '../../axios_utilities/axios_instance';
 export const fetchUsers = createAsyncThunk('users/all_users', async () => {
     console.log("workign")
   const res = await axiosInstance.get('/users');
-  console.log(res.data)
+  // console.log(res.data)
   return res.data;
 
 });
@@ -21,11 +21,18 @@ export const createUserEmployee = createAsyncThunk('users/create_employee',    a
   }
 
 });
-
+  
 export const updateUser = createAsyncThunk('users/update', async ({ id, update }) => {
   const res = await axiosInstance.put(`/users/${id}`, update);
   return res.data;
 });
+
+
+export const updateProfile = createAsyncThunk('user/updateProfile', async(profileData)=>{
+  console.log(profileData)
+  const res = await axiosInstance.put('/users/update_profile', profileData)
+  return res.data
+})
 
 export const deleteUser = createAsyncThunk('delete/user',async({id})=>{
   const res = await axiosInstance.delete(`/users/${id}`)

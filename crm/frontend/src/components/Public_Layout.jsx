@@ -9,7 +9,7 @@ const Public_Layout = () => {
   return (
 <>
 <Navbar/>
-<main className="py-6">
+<main className=" min-h-screen">
 <Outlet/>
 </main>
 </>

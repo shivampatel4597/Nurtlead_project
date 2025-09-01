@@ -14,7 +14,7 @@ import { User, CreditCard, Users, Package ,  LogOut } from "lucide-react"  // ex
 const Profile_settings = ({ user_info }) => {
   const navigate = useNavigate()
   if (!user_info?.image) return null
-
+   console.log(user_info.image)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

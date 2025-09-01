@@ -16,10 +16,11 @@ import { subDays, format } from 'date-fns'
 import { SubmissionsDetails } from './SubmissionsDetails'
 import CalendarToday from './CalendarToday'
 import WeeklyTaskSnapshot from './WeeklyTaskSnapshot'
+import AllotedTaskSnapshot from './AllotedTaskSnapshot'
 
 
 
-const AdminDash_Compo = ({customers, leads, submissions, tasks, stats , role}) => {
+const AdminDash_Compo = ({customers, leads, submissions, tasks,allotedTask, stats , role}) => {
 
 const [range, setRange] = useState({performance:{rangeType:'7days'}, submissions:{rangeType:'7days'}})
   const onRangeChange = (name, obj)=>{
@@ -222,10 +223,23 @@ const  filterSubmissionsPie_data = chartFiltered_data([...submissions],  range.s
       <h1 className="text-xl font-semibold text-center text-black">Calander Events</h1>
       <CalendarToday/>
     </div>
-     <div className='w-full lg:w-1/2'>
+
+  {/* for assigned task and alloted task */}
+   
+   {role === "admin" ?  <div className='w-full lg:w-1/2'>
       <h1 className="text-xl font-semibold text-center text-black">Task Snapshot</h1>
  <WeeklyTaskSnapshot tasks={tasks}/>
-    </div>
+
+    </div> : 
+    
+    <div className='w-full lg:w-1/2'>
+      <h1 className="text-xl font-semibold text-center text-black">Task Snapshot</h1>
+    <AllotedTaskSnapshot tasks={allotedTask}/>
+    </div> 
+
+   }
+    
+
     
   </div>
 </div>

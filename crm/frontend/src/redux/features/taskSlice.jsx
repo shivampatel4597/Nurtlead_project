@@ -1,140 +1,198 @@
-import { createSlice, createAsyncThunk, isRejectedWithValue } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "../../axios_utilities/axios_instance";
 
-export const createTask = createAsyncThunk("/create_task", async(payload,  { rejectWithValue })=>{
-    console.log("in slice", payload)
-    try{
-        const res = await axiosInstance.post("/task/create_task", payload)
-        return res.data 
+// CREATE TASK
+export const createTask = createAsyncThunk(
+  "/create_task",
+  async (payload, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.post("/task/create_task", payload);
+      return res.data; // Make sure this returns { task: {...} }
+    } catch (err) {
+      return rejectWithValue(err.response?.data || "Something went wrong");
     }
-    catch(err){
-        return rejectWithValue(err.response.data)
-    } 
-   
-})
+  }
+);
 
-export const getTask = createAsyncThunk("/getTask", async(_,{rejectWithValue})=>{
-    try{
-
-        const res = await axiosInstance.get("/task/get_task")
-        // console.log(res.data)
-        return res.data
+// GET TASK
+export const getTask = createAsyncThunk(
+  "/getTask",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.get("/task/get_task");
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || "Something went wrong");
     }
-    catch(err){
-        return rejectWithValue(err.response.data)
+  }
+);
+
+// UPDATE TASK
+export const updateTask = createAsyncThunk(
+  "/update_task",
+  async ({ id, update }, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.put(`/task/${id}`, update);
+      return res.data; // should return { task: {...} }
+    } catch (err) {
+      return rejectWithValue(err.response?.data || "Something went wrong");
     }
+  }
+);
 
-})
-
-export const updateTask = createAsyncThunk("/update_task", async({id, update}, {rejectWithValue})=>{
-    try{
-        console.log(id, update)
-  const res = await axiosInstance.put(`/task/${id}`, update)
-  return res.data
-    }catch(err){
-  return rejectWithValue(err.response.data)
+// DELETE SINGLE TASK
+export const deleteTask = createAsyncThunk(
+  "/delete_task",
+  async ({ id }, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.delete(`/task/${id}`);
+      return { id, ...res.data }; // make sure ID is returned for filtering
+    } catch (err) {
+      return rejectWithValue(err.response?.data || "Something went wrong");
     }
-})
+  }
+);
 
-export const deleteTask = createAsyncThunk("/delete_task", async({id}, {rejectWithValue})=>{
-    try{
-        console.log(id)
-const res = await axiosInstance.delete(`task/${id}`)
-return res.data
-    }catch(err){
-        return rejectWithValue(err.response.data)
+// DELETE COMPLETED TASKS
+export const deleteCompletedTask = createAsyncThunk(
+  "/deletecompleted_task",
+  async (ids, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.delete("task/deleteCompleted_task", {
+        data: { ids },
+      });
+      return { ids, ...res.data }; // return ids to remove from state
+    } catch (err) {
+      return rejectWithValue(err.response?.data || "Something went wrong");
     }
-})
+  }
+);
 
-export const fetchAllotedTask = createAsyncThunk("/alloted_task", async(_, {rejectWithValue})=>{
-    try{
-        const res = await axiosInstance.get("/task/alloted_task")
-        // console.log(res.data)  
-        return res.data
-    }catch(err){
-        return rejectWithValue(err.response.data)
+// FETCH ALLOTTED TASKS
+export const fetchAllotedTask = createAsyncThunk(
+  "/alloted_task",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.get("/task/alloted_task");
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || "Something went wrong");
     }
-})
+  }
+);
 
+// FETCH ALL CREATED TASKS
+export const getAll_CreatedTask = createAsyncThunk(
+  "/all_task",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.get("/task/all_task_created");
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || "Something went wrong");
+    }
+  }
+);
 
 const taskSlice = createSlice({
-    name: "task",
-    initialState:{
-        task:[], 
-        allotedTask:[] ,
-       loading:false , error:null
-    },
+  name: "task",
+  initialState: {
+    task: [],
+    allotedTask: [],
+    allTask: [],
+    loading: false,
+    error: null,
+  },
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
 
-    reducers:{},
-    extraReducers: (builder)=>{
-        builder
-        // for create task handling
-        .addCase(createTask.pending, (state,action)=>{
-            state.loading = true
-        })
-        .addCase(createTask.fulfilled, (state, action)=>{
-            state.task.push(action.payload.task)
-            state.loading = false
-        })
-        .addCase(createTask.rejected, (state, action)=>{
-            state.loading = false;
-           state.error = action.error.message;
-        })
+      // CREATE TASK
+      .addCase(createTask.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(createTask.fulfilled, (state, action) => {
+        state.loading = false;
+        if (action.payload?.task) {
+          state.task.push(action.payload.task);
+        }
+      })
+      .addCase(createTask.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error.message;
+      })
 
+      // GET TASK
+      .addCase(getTask.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getTask.fulfilled, (state, action) => {
+        state.loading = false;
+        state.task = action.payload || [];
+      })
+      .addCase(getTask.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error.message;
+      })
 
-        // for gettask handling
-        .addCase(getTask.pending, (state,action)=>{
-            state.loading = true
-        })
+      // DELETE SINGLE TASK
+      .addCase(deleteTask.fulfilled, (state, action) => {
+        state.task = state.task.filter((t) => t._id !== action.payload.id);
+        state.allotedTask = state.allotedTask.filter((t) => t._id !== action.payload.id);
+        state.allTask = state.allTask.filter((t) => t._id !== action.payload.id);
+      })
 
-     .addCase(getTask.fulfilled,(state,action)=>{
-        state.task = action.payload
-        state.loading= false
-     })
+      // DELETE COMPLETED TASKS
+      .addCase(deleteCompletedTask.fulfilled, (state, action) => {
+        state.task = state.task.filter((t) => !action.payload.deletedTasks.includes(t._id));
+        state.allotedTask = state.allotedTask.filter((t) => !action.payload.deletedTasks.includes(t._id));
+        state.allTask = state.allTask.filter((t) => !action.payload.deletedTasks.includes(t._id));
+      })
 
-         .addCase(getTask.rejected, (state,action)=>{
-            state.loading = false
-        })
+      // FETCH ALLOTTED TASKS
+      .addCase(fetchAllotedTask.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchAllotedTask.fulfilled, (state, action) => {
+        state.loading = false;
+        state.allotedTask = action.payload || [];
+      })
+      .addCase(fetchAllotedTask.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error.message;
+      })
 
+      // GET ALL CREATED TASKS
+      .addCase(getAll_CreatedTask.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getAll_CreatedTask.fulfilled, (state, action) => {
+        state.loading = false;
+        state.allTask = action.payload || [];
+      })
+      .addCase(getAll_CreatedTask.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error.message;
+      })
 
-         //      task delete
-               .addCase(deleteTask.fulfilled, (state, action)=>{
-                console.log(action.payload)
-                const deleteTask= action.payload.deletedTask 
-                console.log(deleteTask)
-                state.task = state.task.filter((task) => task._id !== deleteTask._id)
-               })
-        
-          // for fetchAllotedTask handling
-        .addCase(fetchAllotedTask.pending, (state,action)=>{
-            state.loading = true
-        })
+      // UPDATE TASK
+      .addCase(updateTask.fulfilled, (state, action) => {
+        if (action.payload?.task) {
+          const updated = action.payload.task;
+          const updateArray = (arr) => {
+            const index = arr.findIndex((t) => t._id === updated._id);
+            if (index !== -1) arr[index] = updated;
+          };
+          updateArray(state.task);
+          updateArray(state.allotedTask);
+          updateArray(state.allTask);
+        }
+      });
+  },
+});
 
-     .addCase(fetchAllotedTask.fulfilled,(state,action)=>{
-        state.allotedTask = action.payload
-        state.loading= false
-     })
-
-         .addCase(fetchAllotedTask.rejected, (state,action)=>{
-            state.loading = false
-        })
-
-   //   update task 
-        .addCase(updateTask.fulfilled, (state, action)=>{
-            console.log(action.payload)
-            const updateTask = action.payload.task
-        
-            const index = state.allotedTask.findIndex(task => task._id === updateTask._id);
-
-
-          if(index!=-1){
-            state.allotedTask[index] = updateTask;
-           
-          }
-        })
-
-    }
-
-})
-
-export default taskSlice.reducer
+export default taskSlice.reducer;

@@ -46,18 +46,18 @@ const Alloted_task = () => {
   return (
     <div className="flex flex-col min-h-screen">
       <div className="py-4">
-        <h1 className="font-bold text-xl text-white">Allotted Tasks</h1>
+        <h1 className="font-bold text-xl text-black">Allotted Tasks</h1>
       </div>
 
-      <div className="flex-1 flex flex-col bg-[#1E1E2D] border-1 border-gray-700 rounded-md">
+      <div className="flex-1 flex flex-col bg-white border-1 border-gray-700 rounded-md">
         {/* Search Bar */}
         <div className="p-[2vw] flex flex-col md:flex-row items-center justify-between">
-          <div className="flex items-center gap-2 px-4 py-2 border-2 border-gray-600 rounded-md bg-[#33333C]">
-            <Search size={17} style={{ color: 'gray' }} />
+          <div className="flex items-center gap-2 px-4 py-2 border-2 border-gray-600 rounded-md ">
+            <Search size={17} style={{ color: 'black' }} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="md:w-64 text-white bg-transparent focus:outline-none"
+              className="md:w-64 text-black  focus:outline-none"
               placeholder="Search Task"
               type="text"
             />

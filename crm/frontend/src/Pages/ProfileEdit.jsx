@@ -35,6 +35,7 @@ export default function ProfileEdit() {
   const [stateList, setStateList] = useState([]);
   const [cityList, setCityList] = useState([]);
 
+
   useEffect(() => {
     setCountryList(Country.getAllCountries());
   }, []);
@@ -52,13 +53,18 @@ export default function ProfileEdit() {
   useEffect(() => {
     if (state && country) {
       const cities = City.getCitiesOfState(country, state);
+      console.log(cities)
       setCityList(cities);
       setValue("city", ""); // clear previous
     }
   }, [state]);
 
   const handleSubmitFn = (data) => {
-    console.log("Form submitted:", data);
+
+    const country = Country.getCountryByCode(data.country)
+    const state = State.getStateByCodeAndCountry(data.state, data.country)
+
+    console.log("Form submitted:", {...data, country:country?.name, state:state?.name});
   };
 
   return (

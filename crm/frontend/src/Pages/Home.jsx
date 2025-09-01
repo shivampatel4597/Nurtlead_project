@@ -2,9 +2,9 @@ import React from 'react'
 
 const Home = () => {
   return (
-    <div className="min-h-screen  ">
+    <div className="">
     {/* Hero Section */}
-    <section className="bg-black text-white py-20 px-6 text-center h-screen flex flex-col items-center justify-center">
+    <section className="bg-black  min-h-screen text-white py-20 px-6 text-center  flex flex-col items-center justify-center">
       <h1 className="text-4xl md:text-6xl font-bold mb-4">Welcome to WebSociate CRM</h1>
       <p className="text-lg md:text-xl max-w-2xl mx-auto mb-6">
         Manage your clients, sales, and reports efficiently in one powerful platform.
@@ -18,7 +18,7 @@ const Home = () => {
     </section>
 
     {/* Features Section */}
-    <section className="py-16 px-6 bg-gray-800 ">
+    <section className="py-16 px-6 bg-gray-800">
       <h2 className="text-3xl font-bold text-center text-white mb-10">Core Features</h2>
       <div className="grid gap-8 md:grid-cols-3 max-w-6xl mx-auto ">
         {[

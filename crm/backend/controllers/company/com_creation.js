@@ -5,7 +5,7 @@ const bcrypt = require('bcrypt');
 
 const findOrCreateCompany = async (req, res) => {
   try {
-        // console.log("reached here")
+      
     const {
       userName,
       password,
@@ -13,6 +13,7 @@ const findOrCreateCompany = async (req, res) => {
       email,
       website,
       companyName,
+      country,state, city,
       phone,
       plan,
       plan_type,
@@ -24,6 +25,7 @@ const findOrCreateCompany = async (req, res) => {
     // 1. Check if company already exists
     const existingCompany = await Company.findOne({ email });
     if (existingCompany) {
+      console.log("company exist")
       return res.status(400).json({ message: "Company already exists" });
     }
 
@@ -46,6 +48,7 @@ const findOrCreateCompany = async (req, res) => {
       plan,
       plan_type,
       status,
+
     }).save();
 
     // 5. Link company ID to user
@@ -59,10 +62,16 @@ const findOrCreateCompany = async (req, res) => {
       email,
       website,
             role: "admin",
+               country,state, city,
       phone,
       status,
       address,
+      userImage :req.file ?  {
+     data:req.file.buffer,
+     contentType: req.file.mimetype} :undefined
     });
+
+
     await newUserDetails.save();
 
     res.status(201).json({ message: `'${companyName}' registered successfully.` });

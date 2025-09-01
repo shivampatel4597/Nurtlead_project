@@ -6,7 +6,7 @@ const getUsers = async (req, res) => {
 
   try {
     const currentUser = await User_Auth.findOne({ _id: loggedInUserId });
-    console.log("current user is", currentUser)
+    // console.log("current user is", currentUser)
 
     if (!currentUser) {
       return res.status(404).json({ message: "User not found" });
@@ -35,7 +35,7 @@ const getUsers = async (req, res) => {
       userId: { $in: authIds }
     });
 
-    console.log("detailed", detailedUsers)
+    // console.log("detailed", detailedUsers)
     res.status(200).json(detailedUsers);
 
   } catch (err) {

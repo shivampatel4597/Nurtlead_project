@@ -1,19 +1,43 @@
 import React, { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
-import Select from 'react-select';
 import { updateTask, getTask } from '../redux/features/taskSlice';
 import { fetchUsers } from '../redux/features/userSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import {
+  Button,
+} from "@/components/ui/button";
+import {
+  Input,
+} from "@/components/ui/input";
+import {
+  Label,
+} from "@/components/ui/label";
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from "@/components/ui/popover";
+import {
+  Select as ShadSelect,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+
+// For multi-select, we still need react-select — Shadcn doesn’t have built-in multiselect yet
+import Select from 'react-select';
 
 const Edit_task = ({ showEditSidebar, setShowEditSidebar, taskId }) => {
   const dispatch = useDispatch();
   const users = useSelector((state) => state.user.users);
   const ALL_task = useSelector((state) => state.task.task);
-
   const editableTask = ALL_task.find((task) => task._id === taskId);
 
-  const { register, handleSubmit, control, reset } = useForm();
+  const { register, handleSubmit, control, reset, setValue, watch } = useForm();
 
   useEffect(() => {
     dispatch(fetchUsers());
@@ -41,12 +65,11 @@ const Edit_task = ({ showEditSidebar, setShowEditSidebar, taskId }) => {
     { value: 'Other', label: 'Other' },
   ];
 
-  // Prefill form when editableTask is available
   useEffect(() => {
     if (editableTask) {
       reset({
         title: editableTask.title,
-        category: categoryOptions.find((opt) => opt.value === editableTask.category),
+        category: editableTask.category,
         assignedTo: editableTask.assignedTo.map((userId) => {
           const user = users.find((u) => u.userId === userId);
           return { value: userId, label: user?.name || 'Unknown' };
@@ -60,15 +83,13 @@ const Edit_task = ({ showEditSidebar, setShowEditSidebar, taskId }) => {
   }, [editableTask, reset, users]);
 
   const onSubmit = async (data) => {
-
-    console.log(data)
     const payload = {
       ...data,
       assignedTo: data.assignedTo.map((item) => item.value),
-      category: data.category.value,
+      category: data.category,
     };
     setShowEditSidebar(false);
-    const result = await dispatch(updateTask({update:payload, id:editableTask._id}));
+    const result = await dispatch(updateTask({ update: payload, id: editableTask._id }));
     dispatch(getTask());
 
     if (updateTask.fulfilled.match(result)) {
@@ -78,59 +99,55 @@ const Edit_task = ({ showEditSidebar, setShowEditSidebar, taskId }) => {
     }
   };
 
-  // Don’t render if no task is selected
   if (!editableTask) return null;
 
   return (
-    <div className={`fixed top-0 right-0 h-full w-1/2 bg-[#171724] overflow-y-auto text-white p-6 transform ${showEditSidebar ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 ease-in-out z-50`}>
+    <div className={`fixed top-0 right-0 h-full w-1/2 bg-background border-1 overflow-y-auto p-6 transform ${showEditSidebar ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 ease-in-out z-50`}>
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold">Edit Task</h2>
-        <button
-          className="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm font-medium"
-          onClick={() => setShowEditSidebar(false)}
-        >
+        <Button variant="destructive" size="sm" onClick={() => setShowEditSidebar(false)}>
           Close
-        </button>
+        </Button>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+
         {/* Title */}
-        <div className="flex flex-col rounded-lg py-2 px-1 bg-[#171724]">
-          <label htmlFor="title" className="text-md text-gray-400 mb-1">Title <span className="text-red-600">*</span></label>
-          <div className="border-1 border-gray-500 rounded-md px-2 py-1">
-            <input {...register('title')} id="title" type="text" className="w-full text-lg text-white bg-transparent focus:outline-none" placeholder="Write your task" />
-          </div>
+        <div className="space-y-2">
+          <Label htmlFor="title">Title</Label>
+          <Input id="title" placeholder="Write your task" {...register('title')} />
         </div>
 
-        {/* Category */}
-        <div className="flex flex-col rounded-lg py-2 px-1 bg-[#171724]">
-          <label htmlFor="category" className="text-md text-gray-400 mb-1">Category <span className="text-red-600">*</span></label>
-          <Controller
-            name="category"
-            control={control}
-            render={({ field }) => (
-              <Select
-                {...field}
-                options={categoryOptions}
-                placeholder="Select..."
-                styles={{
-                  control: (base) => ({ ...base, backgroundColor: "#171724", color: 'white' }),
-                  singleValue: (base) => ({ ...base, color: 'white', fontWeight: "bold" }),
-                  option: (base) => ({
-                    ...base,
-                    backgroundColor: '#1f2937',
-                    color: 'white',
-                    fontWeight: 'bold',
-                  }),
-                }}
-              />
-            )}
-          />
-        </div>
+      {/* Category */}
+<div className="space-y-2 w-full">
+  <Label>Category</Label>
+  <Controller
+    name="category"
+    control={control}
+    render={({ field }) => (
+      <ShadSelect
+        value={field.value}
+        onValueChange={(val) => field.onChange(val)}
+      >
+        <SelectTrigger className="w-full">   {/* <-- force full width */}
+          <SelectValue placeholder="Select..." />
+        </SelectTrigger>
+        <SelectContent className="w-full">    {/* optional, to match width */}
+          {categoryOptions.map((opt) => (
+            <SelectItem key={opt.value} value={opt.value}>
+              {opt.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </ShadSelect>
+    )}
+  />
+</div>
 
-        {/* Assigned Users */}
-        <div className="flex flex-col rounded-lg py-2 px-1 bg-[#171724]">
-          <label htmlFor="assignedTo" className="text-md text-gray-400 mb-1">Responsible Persons <span className="text-red-600">*</span></label>
+
+        {/* Assigned Users (multiselect with react-select) */}
+        <div className="space-y-2">
+          <Label>Responsible Persons</Label>
           <Controller
             name="assignedTo"
             control={control}
@@ -140,14 +157,13 @@ const Edit_task = ({ showEditSidebar, setShowEditSidebar, taskId }) => {
                 isMulti
                 options={options}
                 styles={{
-                  control: (base) => ({ ...base, backgroundColor: "#171724", color: 'white' }),
-                  multiValue: (base) => ({ ...base, backgroundColor: 'blue' }),
-                  multiValueLabel: (base) => ({ ...base, color: 'white', fontWeight: "bold" }),
-                  option: (base) => ({
+                  control: (base) => ({ ...base, backgroundColor: "hsl(var(--background))" }),
+                  multiValue: (base) => ({ ...base, border: '1px', borderRadius:'20px', padding:"1px" }),
+                  multiValueLabel: (base) => ({ ...base, color: 'red', fontWeight: "bold" }),
+                  option: (base, state) => ({
                     ...base,
-                    backgroundColor: '#1f2937',
+                    backgroundColor: state.isFocused ? 'gray' : 'hsl(var(--background))',
                     color: 'white',
-                    fontWeight: 'bold',
                   }),
                 }}
               />
@@ -155,74 +171,114 @@ const Edit_task = ({ showEditSidebar, setShowEditSidebar, taskId }) => {
           />
         </div>
 
-        {/* Dates */}
-        <div className="flex items-center gap-2">
-          <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 bg-[#171724]">
-            <label htmlFor="startDate" className="text-md text-gray-400 mb-1">Start Date <span className="text-red-600">*</span></label>
-            <div className="border-1 border-gray-500 rounded-md px-2 py-1">
-              <input
-                {...register('startDate')}
-                type="date"
-                id="startDate"
-                className="w-full text-lg text-gray-500 bg-transparent focus:outline-none"
-              />
-            </div>
+        {/* Dates using Popover + Calendar */}
+        <div className="flex gap-4">
+          <div className="flex-1 space-y-2">
+            <Label>Start Date</Label>
+            <Controller
+              name="startDate"
+              control={control}
+              render={({ field }) => (
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline" className="w-full justify-start">
+                      {field.value ? format(new Date(field.value), "PPP") : "Pick a date"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent>
+                    <Calendar
+                      mode="single"
+                      selected={field.value ? new Date(field.value) : undefined}
+                      onSelect={(date) => field.onChange(date ? date.toISOString().split('T')[0] : '')}
+                    />
+                  </PopoverContent>
+                </Popover>
+              )}
+            />
           </div>
-          <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 bg-[#171724]">
-            <label htmlFor="dueDate" className="text-md text-gray-400 mb-1">Due Date <span className="text-red-600">*</span></label>
-            <div className="border-1 border-gray-500 rounded-md px-2 py-1">
-              <input
-                {...register('dueDate')}
-                type="date"
-                id="dueDate"
-                className="w-full text-lg text-gray-500 bg-transparent focus:outline-none"
-              />
-            </div>
+
+          <div className="flex-1 space-y-2">
+            <Label>Due Date</Label>
+            <Controller
+              name="dueDate"
+              control={control}
+              render={({ field }) => (
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline" className="w-full justify-start">
+                      {field.value ? format(new Date(field.value), "PPP") : "Pick a date"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent>
+                    <Calendar
+                      mode="single"
+                      selected={field.value ? new Date(field.value) : undefined}
+                      onSelect={(date) => field.onChange(date ? date.toISOString().split('T')[0] : '')}
+                    />
+                  </PopoverContent>
+                </Popover>
+              )}
+            />
           </div>
         </div>
 
-        {/* Priority and Status */}
-        <div className="flex items-center gap-2">
-          <div className="w-1/2 flex flex-col rounded-lg py-2 px-1 bg-[#171724]">
-            <label htmlFor="priority" className="text-md text-gray-400 mb-1">Priority <span className="text-red-600">*</span></label>
-            <div className="border-1 border-gray-500 px-2 py-1 rounded-md">
-              <select {...register('priority')} className="w-full text-lg py-1 text-white bg-[#171724] focus:outline-none">
-                <option value="">Select...</option>
-                <option value="high">High</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-              </select>
-            </div>
-          </div>
+  {/* Priority */}
+<div className="space-y-2 w-full">
+  <Label>Priority</Label>
+  <Controller
+    name="priority"
+    control={control}
+    render={({ field }) => (
+      <ShadSelect
+        value={field.value}
+        onValueChange={(val) => field.onChange(val)}
+      >
+        <SelectTrigger className="w-full">
+          <SelectValue placeholder="Select..." />
+        </SelectTrigger>
+        <SelectContent className="w-full">
+          <SelectItem value="high">High</SelectItem>
+          <SelectItem value="medium">Medium</SelectItem>
+          <SelectItem value="low">Low</SelectItem>
+        </SelectContent>
+      </ShadSelect>
+    )}
+  />
+</div>
 
-          <div className="w-1/2 flex flex-col rounded-lg py-2 px-1 bg-[#171724]">
-            <label htmlFor="status" className="text-md text-gray-400 mb-1">Status <span className="text-red-600">*</span></label>
-            <div className="border-1 border-gray-500 px-2 py-1 rounded-md">
-              <select {...register('status')} className="w-full text-lg py-1 text-white bg-[#171724] focus:outline-none">
-                <option value="">Select...</option>
-                <option value="pending">Pending</option>
-                <option value="inprogress">Inprogress</option>
-                <option value="completed">Completed</option>
-              </select>
-            </div>
-          </div>
-        </div>
+
+  {/* Status */}
+<div className="space-y-2 w-full">
+  <Label>Status</Label>
+  <Controller
+    name="status"
+    control={control}
+    render={({ field }) => (
+      <ShadSelect
+        value={field.value}
+        onValueChange={(val) => field.onChange(val)}
+      >
+        <SelectTrigger className="w-full">
+          <SelectValue placeholder="Select..." />
+        </SelectTrigger>
+        <SelectContent className="w-full">
+     
+          <SelectItem value="inprogress">In Progress</SelectItem>
+          <SelectItem value="completed">Completed</SelectItem>
+        </SelectContent>
+      </ShadSelect>
+    )}
+  />
+</div>
 
         {/* Buttons */}
-        <div className="flex justify-end gap-4 pt-4">
-          <button
-            type="button"
-            onClick={() => reset()}
-            className="bg-red-600 px-4 py-2 rounded text-white hover:bg-red-700"
-          >
+        <div className="flex justify-end gap-4">
+          <Button type="button" variant="destructive" onClick={() => reset()}>
             Cancel
-          </button>
-          <button
-            type="submit"
-            className="bg-blue-600 px-4 py-2 rounded text-white hover:bg-blue-700"
-          >
+          </Button>
+          <Button type="submit">
             Save Task
-          </button>
+          </Button>
         </div>
       </form>
     </div>

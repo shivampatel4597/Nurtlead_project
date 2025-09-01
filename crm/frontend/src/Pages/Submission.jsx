@@ -6,12 +6,10 @@ import {
   createColumnHelper,
   getPaginationRowModel,
 } from "@tanstack/react-table";
-import { fetchSubmission } from "../redux/features/submissionSlice";
-import { deleteSubmissions } from "../redux/features/submissionSlice";
+import { fetchSubmission, deleteSubmissions } from "../redux/features/submissionSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { EyeIcon, PenBox, Beer } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
 import View_submission from "../components/View_submission";
 
 const columnHelper = createColumnHelper();
@@ -28,13 +26,11 @@ const Submission = () => {
   const dispatch = useDispatch();
 
   const submissions = useSelector((state) => state.submission.submissions);
-  console.log("submissiona are", submissions)
   const loading = useSelector((state) => state.submission.loading);
   const error = useSelector((state) => state.submission.error);
 
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState(search);
-  const [showImportBox, setShowImportBox] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -48,9 +44,7 @@ const Submission = () => {
   }, [dispatch]);
 
   const sorLeadByDate = (data) => {
-    return [...data].sort(
-      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-    );
+    return [...data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   };
 
   const searchFilters = (data, search) => {
@@ -66,61 +60,74 @@ const Submission = () => {
     );
   };
 
-   // for delete submissions
-      const handleDelete = async(id)=>{
-       const confirmDelete = window.confirm("Are you sure you want to delete this user?");
-        if (confirmDelete) {
-          try {
-            await dispatch(deleteSubmissions({ id }));
-            dispatch(fetchSubmission()); // Refresh after deletion
-          } catch (err) {
-            console.error("Failed to delete user", err);
-          }
-        }
+  // delete submissions
+  const handleDelete = async (id) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this user?");
+    if (confirmDelete) {
+      try {
+        await dispatch(deleteSubmissions({ id }));
+        dispatch(fetchSubmission()); // Refresh after deletion
+      } catch (err) {
+        console.error("Failed to delete user", err);
       }
+    }
+  };
 
-  // for view submissions
+  // view submissions
   const handleView = useCallback((id) => {
     setShowRightSidebar(true);
     setSelectedUser(id);
   }, []);
 
-  // handle edit submission
-  const handleEdit = useCallback((id)=>{
-   navigate(`/editSubmissions/${id}`)
-  })
+  // edit submission
+  const handleEdit = useCallback((id) => {
+    navigate(`/editSubmissions/${id}`);
+  }, [navigate]);
 
+  // --- STEP 1: Get all unique keys inside "rest"
+  const extraKeys = useMemo(() => {
+    const keys = new Set();
+    submissions.forEach((item) => {
+      if (item.rest) {
+        Object.keys(item.rest).forEach((k) => keys.add(k));
+      }
+    });
+    return Array.from(keys);
+  }, [submissions]);
+
+  // --- STEP 2: Create dynamic columns for each rest key
+  const extraColumns = useMemo(() => {
+    return extraKeys.map((key) =>
+      columnHelper.accessor(row => row.rest?.[key], {
+        id: key,
+        header: key,
+        cell: (info) => info.getValue() ?? "—"
+      })
+    );
+  }, [extraKeys]);
+
+  // --- STEP 3: Merge with existing columns
   const columns = useMemo(
     () => [
       columnHelper.accessor("createdAt", {
-         id: "createdAtDate", // ✅ Custom ID
+        id: "createdAtDate",
         header: "Date",
         cell: (info) => {
           const date = new Date(info.getValue());
           return date.toLocaleDateString("en-GB");
         },
       }),
-
-      columnHelper.accessor("createdAt",{
-         id: "createdAtTime", // ✅ Custom ID
-       header:"Time",
-       cell:(info)=>{
-        const date = new Date(info.getValue())
-        return date.toLocaleTimeString()
-       }
+      columnHelper.accessor("createdAt", {
+        id: "createdAtTime",
+        header: "Time",
+        cell: (info) => {
+          const date = new Date(info.getValue());
+          return date.toLocaleTimeString();
+        },
       }),
-      columnHelper.accessor("name", {
-        header: "Name",
-        cell: (info) => info.getValue(),
-      }),
-      columnHelper.accessor("email", {
-        header: "Email",
-        cell: (info) => info.getValue(),
-      }),
-      columnHelper.accessor("phone", {
-        header: "Phone",
-        cell: (info) => info.getValue(),
-      }),
+      columnHelper.accessor("name", { header: "Name" }),
+      columnHelper.accessor("email", { header: "Email" }),
+      columnHelper.accessor("phone", { header: "Phone" }),
       columnHelper.accessor("priority", {
         header: "Priority",
         cell: (info) => {
@@ -141,10 +148,9 @@ const Submission = () => {
         cell: (info) => {
           const value = info.getValue()?.toUpperCase();
           let color = "bg-gray-500 text-white";
-          if (value === "ACTIVE") color = "bg-green-500 text-white";
-          else if (value === "INACTIVE") color = "bg-red-500 text-white";
-          else if (value === "PENDING") color = "bg-yellow-500 text-white";
+          if (value === "INPROGRESS") color = "bg-yellow-500 text-white";
           else if (value === "CONVERTED") color = "bg-blue-500 text-white";
+          else if (value === "CLOSED") color = "bg-red-500 text-white";
           return (
             <span className={`px-4 py-1 rounded-md text-xs font-semibold ${color}`}>
               {value}
@@ -152,26 +158,12 @@ const Submission = () => {
           );
         },
       }),
-       columnHelper.accessor("stage", {
+      columnHelper.accessor("stage", {
         header: "Stage",
-        cell: (info) => {
-          const value = info.getValue()?.toUpperCase();
-          let color = "bg-gray-500 text-white";
-          if (value === "Meeting Scheduled") color = "bg-green-500 text-white";
-          else if (value === "Follow-up Required") color = "bg-red-500 text-white";
-          else if (value === "Meeting Conducted") color = "bg-yellow-500 text-white";
-        
-          return (
-            <span className={`px-4 py-1 rounded-md text-xs font-semibold ${color}`}>
-              {value}
-            </span>
-          );
-        },
-      }),
-      columnHelper.accessor("note", {
-        header: "Note",
         cell: (info) => info.getValue(),
       }),
+      columnHelper.accessor("note", { header: "Note" }),
+      ...extraColumns, // <-- DYNAMIC COLUMNS HERE
       columnHelper.accessor((row) => row._id, {
         id: "actions",
         header: "Actions",
@@ -193,7 +185,7 @@ const Submission = () => {
         },
       }),
     ],
-    [navigate]
+    [extraColumns, navigate]
   );
 
   const data = useMemo(() => {
@@ -221,8 +213,8 @@ const Submission = () => {
 
   return (
     <>
-      <div className="py-[2vw] px-[1vw]  bg-[#1F2937] border-2 border-gray-600 rounded-md flex items-center justify-between ">
-        <div className="w-1/2 p-2 ">
+      <div className="py-[2vw] px-[1vw] bg-[#1F2937] border-2 border-gray-600 rounded-md flex items-center justify-between">
+        <div className="w-1/2 p-2">
           <input
             type="text"
             value={search}
@@ -231,16 +223,13 @@ const Submission = () => {
             placeholder="Search"
           />
         </div>
-      
       </div>
 
-<View_submission
- showRightSidebar={showRightSidebar}
+      <View_submission
+        showRightSidebar={showRightSidebar}
         setShowRightSidebar={setShowRightSidebar}
         selectedUser={selectedUser}
-
-/>
-     
+      />
 
       <div className="w-full mt-15 bg-[#1F2937] p-[2vw] rounded-xl overflow-x-auto">
         <table className="min-w-full text-[#9CA3AF]">

@@ -1,235 +1,228 @@
-import React from 'react';
-import { useForm } from 'react-hook-form';
-import {toast} from 'react-toastify'
-import { useDispatch , useSelector} from 'react-redux';
-import { LoaderCircle, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { createUserEmployee } from '../redux/features/userSlice';
+import React from "react"
+import { useForm } from "react-hook-form"
+import { toast } from "react-toastify"
+import { useDispatch } from "react-redux"
+import { LoaderCircle, X } from "lucide-react"
+import { useNavigate } from "react-router-dom"
+import { createUserEmployee } from "../redux/features/userSlice"
+
+import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
+import { Card } from "@/components/ui/card"
+
 const Create_Employee = () => {
-  
-      const dispatch = useDispatch()
+  const dispatch = useDispatch()
   const navigate = useNavigate()
-console.log("in create_employee")
-  const[loading, setLoading] = React.useState(false)
- 
-
-
+  const [loading, setLoading] = React.useState(false)
 
   const {
     register,
-    handleSubmit, reset,
-    formState: { errors }
-  } = useForm();
+    handleSubmit,
+    reset,
+    setValue,
+    formState: { errors },
+  } = useForm()
 
   const onSubmit = async (employeeData) => {
- 
-
-
     setLoading(true)
     const result = await dispatch(createUserEmployee(employeeData))
-    if(createUserEmployee.fulfilled.match(result)){
-    toast.success(result.payload?.message)
-    }else{
-          toast.error(result.payload?.message)
+    if (createUserEmployee.fulfilled.match(result)) {
+      toast.success(result.payload?.message)
+    } else {
+      toast.error(result.payload?.message)
     }
-  
     setLoading(false)
-
-    navigate('/create_employee')
-  };
+    navigate("/create_employee")
+  }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-900 p-4 ">
-  <div className="w-full max-w-2xl bg-[#1F2937]  rounded-lg shadow-md md:flex-row overflow-hidden">
-        
-        {/* Left Image Section */}
-       
+    <div className="flex items-center justify-center min-h-screen bg-white p-4">
+      <Card className="w-full max-w-2xl bg-white rounded-lg shadow-md p-6 sm:p-8">
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-xl sm:text-2xl font-semibold text-gray-800">Create User</h1>
+          <Button
+            variant="secondary"
+            size="icon"
+            onClick={() => navigate(-1)}
+            className="bg-gray-100 hover:bg-gray-200"
+          >
+            <X className="h-4 w-4 text-gray-800" />
+          </Button>
+        </div>
 
-        {/* Right Form Section */}
-        <div className=" w-full p-8">
-          <div className='flex  items-center justify-between '>
-  <h1 className="text-2xl font-semibold text-white mb-6  p-2">Create User</h1> 
-  <button className='bg-white hover:bg-gray-300 cursor-pointer' onClick={()=>navigate(-1)}><X/></button>
-  
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          {/* Name */}
+          <div>
+            <Label htmlFor="name" className="text-gray-700">User Name</Label>
+            <Input
+              id="name"
+              placeholder="Enter your name"
+              className="bg-gray-100 mt-1"
+              {...register("name", { required: "Name is required" })}
+            />
+            {errors.name && (
+              <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+            )}
           </div>
-      
-      
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 ">
-            
-            {/* Name Input */}
-            <div>
-              <label htmlFor="name" className="block mb-1 font-medium text-gray-700 text-white">User Name</label>
-              <input id="name"
-                type="text"
-                {...register("name", { required: "Name is required" })}
-                placeholder="Enter your name"
-                className="w-full  px-4 py-2 border rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
-              />
-              {errors.name && (
-                <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
-              )}
-            </div>
-
-    {/* Email Input */}
-   <div className="w-full rounded-lg py-1 px-1 shadow-sm  ">
-                 <label htmlFor="email" className=" text-white block mb-1 font-medium text-gray-700">Email</label>
-              <input
+          {/* Email */}
+          <div>
+            <Label htmlFor="email" className="text-gray-700">Email</Label>
+            <Input
               id="email"
-                type="email"
-                {...register("email", {
-                  required: "Email is required",
-                  pattern: {
-                    value: /^[\w-]+@([\w-]+\.)+[\w-]{2,4}$/,
-                    message: "Enter a valid email"
-                  }
-                })}
-                placeholder="Enter email"
-                className="w-full px-4 py-2 border rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
-              />
-              {errors.email && (
-                <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+              type="email"
+              placeholder="Enter email"
+              className="bg-gray-100 mt-1"
+              {...register("email", {
+                required: "Email is required",
+                pattern: {
+                  value: /^[\w-]+@([\w-]+\.)+[\w-]{2,4}$/,
+                  message: "Enter a valid email",
+                },
+              })}
+            />
+            {errors.email && (
+              <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+            )}
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+            {/* Role */}
+            <div className="w-full sm:w-1/2">
+              <Label htmlFor="role" className="text-gray-700">Role</Label>
+              <Select onValueChange={(val) => setValue("role", val)}>
+                <SelectTrigger className="bg-gray-100 mt-1 w-full">
+                  <SelectValue placeholder="Select..." />
+                </SelectTrigger>
+                <SelectContent >
+                  <SelectItem value="manager">MANAGER</SelectItem>
+                  <SelectItem value="employee">EMPLOYEE</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.role && (
+                <p className="text-red-500 text-sm mt-1">{errors.role.message}</p>
               )}
             </div>
 
-            <div className='w-full flex items-center gap-10 '>
-                 
-                     <div className='w-1/2 '>
-                                    <label htmlFor="role" className=" text-white block mb-1 font-medium text-gray-700">Role</label>
-                                    <select {...register("role", { required: "Role is required" })} className="w-full px-4 py-2 border rounded-md bg-gray-100">
-                                          <option value="">Select...</option>
-                                        <option value="manager">MANAGER</option>
-                                        <option value="employee">EMPLOYEE</option>
-                                       
-                                    </select>
-                                    {errors.priority && (
-                                        <p className="text-red-500 text-sm mt-1">{errors.priority.message}</p>
-                                    )}
-                                </div>
-         
-
-{/* password */}
-          <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 shadow-sm  ">
-                 <label htmlFor="password" className=" text-white block mb-1 font-medium text-gray-700">Password</label>
-              <input
-              id="password"
+            {/* Password */}
+            <div className="w-full sm:w-1/2">
+              <Label htmlFor="password" className="text-gray-700">Password</Label>
+              <Input
+                id="password"
                 type="text"
-                {...register("password", {
-                  required: "password is required",
-                 
-                })}
                 placeholder="Enter password"
-                className="w-full px-4 py-2 border rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="bg-gray-100 mt-1"
+                {...register("password", { required: "Password is required" })}
               />
               {errors.password && (
                 <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
               )}
             </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+            {/* Status */}
+            <div className="w-full sm:w-1/2">
+              <Label htmlFor="status" className="text-gray-700">Status</Label>
+              <Select onValueChange={(val) => setValue("status", val)}>
+                <SelectTrigger className="bg-gray-100 mt-1 w-full">
+                  <SelectValue placeholder="Select..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">ACTIVE</SelectItem>
+                  <SelectItem value="inactive">INACTIVE</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.status && (
+                <p className="text-red-500 text-sm mt-1">{errors.status.message}</p>
+              )}
             </div>
 
-            
-                     
-        
-        
-
-            
-
-
-  <div className='w-full flex items-center gap-10 '>
-                           
-                                {/* status*/}
-                                <div className='w-1/2'>
-                                    <label htmlFor="phone" className=" text-white block mb-1 font-medium text-gray-700">Status</label>
-                                    <select {...register("status", { required: "status is required" })} className="w-full px-4 py-2 border rounded-md bg-gray-100">
-                                     <option value="">Select...</option>
-                                        <option value="active">ACTIVE</option>
-                                        <option value="inactive">INACTIVE</option>
-                                    
-                                    </select>
-                                    {errors.status && (
-                                        <p className="text-red-500 text-sm mt-1">{errors.status.message}</p>
-                                    )}
-                                </div>
-
-                                    {/* Mobile Input */}
-            <div className='w-1/2'>
-                 <label htmlFor="phone" className="block mb-1 font-medium text-white">Phone no</label>
-              <input
-              id="phone"
+            {/* Phone */}
+            <div className="w-full sm:w-1/2">
+              <Label htmlFor="phone" className="text-gray-700">Phone No</Label>
+              <Input
+                id="phone"
                 type="tel"
+                placeholder="Enter phone number"
+                className="bg-gray-100 mt-1"
                 {...register("phone", {
                   required: "Phone number is required",
                   pattern: {
                     value: /^[6-9]\d{9}$/,
-                    message: "Enter a valid 10-digit mobile number"
-                  }
+                    message: "Enter a valid 10-digit mobile number",
+                  },
                 })}
-                placeholder="Enter phone number"
-                className="w-full px-4 py-2 border rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
               />
               {errors.phone && (
                 <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
               )}
             </div>
-                            </div>
+          </div>
 
-{/* for gender and address */}
-                            <div className=' flex items-center  gap-10  w-full  '>
-                                {/* for gender */}
-                                <div className='w-1/2'>
-                                    <label htmlFor='gender' className=' text-white block mb-1 font-medium text-gray-700'>Gender</label>
-                                   <select {...register("gender", { required: "gender is required" })} className="w-full px-4 py-2 border rounded-md bg-gray-100">
-                                     <option value="">Select...</option>
-                                        <option value="male">Male</option>
-                                        <option value="female">Female</option>
-                                          <option value="others">Others</option>
-                                    
-                                    </select>
-                                       
-                                </div>
-                                {errors.gender && (
-                                    <p className="text-red-500 text-sm mt-1">{errors.gender.message}</p>
-                                )}
-
-                                {/* for address */}
-                                <div className='w-1/2'>
-                                    <label htmlFor='address' className='text-white block mb-1 font-medium text-gray-700'>Address    </label>
-                                    <input id="address" type='text' {...register("address", { required: "note is required" })} placeholder="Enter your address"
-                                        className="w-full px-4 py-2 border rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500" />
-                                </div>
-                                {errors.address && (
-                                    <p className="text-red-500 text-sm mt-1">{errors.address.message}</p>
-                                )}
-
-                            </div>
-                    
-            {/* Submit Button */}
-            <div className='flex  items-center  justify-center gap-4 mt-20' >
-               <div className="text-center">
-              <button
-                type="button"
-                className=" hover:bg-red-300 text-red-600 font-semibold px-10 py-4 rounded-md transition border-1  border-red-300"
-                onClick={()=>reset()}
-
-              >
-                Cancel
-              </button>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+            {/* Gender */}
+            <div className="w-full sm:w-1/2">
+              <Label htmlFor="gender" className="text-gray-700">Gender</Label>
+              <Select onValueChange={(val) => setValue("gender", val)}>
+                <SelectTrigger className="bg-gray-100 mt-1 w-full">
+                  <SelectValue placeholder="Select..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="male">Male</SelectItem>
+                  <SelectItem value="female">Female</SelectItem>
+                  <SelectItem value="others">Others</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.gender && (
+                <p className="text-red-500 text-sm mt-1">{errors.gender.message}</p>
+              )}
             </div>
-              <div className="text-center">
-              <button
-                type="submit"
-                className="bg-blue-600 hover:bg-purple-700 text-white font-semibold px-10 py-4 rounded-md transition"
-              >
-                {loading ? <LoaderCircle/>:'Submit'}
-              </button>
+
+            {/* Address */}
+            <div className="w-full sm:w-1/2">
+              <Label htmlFor="address" className="text-gray-700">Address</Label>
+              <Input
+                id="address"
+                placeholder="Enter your address"
+                className="bg-gray-100 mt-1"
+                {...register("address", { required: "Address is required" })}
+              />
+              {errors.address && (
+                <p className="text-red-500 text-sm mt-1">{errors.address.message}</p>
+              )}
             </div>
-            </div>
-          
-          </form>
-        </div>
-      </div>
+          </div>
+
+          {/* Buttons */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full sm:w-auto text-red-600 border-red-300 hover:bg-red-300 px-10 py-4"
+              onClick={() => reset()}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              className="w-full sm:w-auto bg-blue-600 hover:bg-purple-700 text-white font-semibold px-10 py-4"
+            >
+              {loading ? <LoaderCircle className="animate-spin" /> : "Submit"}
+            </Button>
+          </div>
+        </form>
+      </Card>
     </div>
-  );
-};
+  )
+}
 
-export default Create_Employee;
+export default Create_Employee

@@ -44,11 +44,11 @@ const Sign = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-[#13111C] p-4">
-      <div className="w-full max-w-md bg-[#161627]  shadow-2xl overflow-hidden">
+    <div className="flex items-center justify-center min-h-screen bg-[#F5F6FA] p-4">
+      <div className="w-full max-w-md border-1  shadow-xl shadow-gray-400 overflow-hidden">
         <div className="w-full p-8">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-3xl font-bold text-white">Login</h1>
+            <h1 className="text-3xl font-bold text-black">Login</h1>
             <button
               className="p-2 rounded-full hover:bg-red-600 transition"
               onClick={() => navigate(-1)}
@@ -60,7 +60,7 @@ const Sign = () => {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Email */}
             <div>
-              <label htmlFor="email" className="text-sm text-white font-medium mb-1 block">Email</label>
+              <label htmlFor="email" className="text-sm text-gray-500 font-medium mb-1 block">Email</label>
               <input
                 id="email"
                 type="email"
@@ -73,7 +73,7 @@ const Sign = () => {
 
             {/* Password */}
             <div>
-              <label htmlFor="password" className="text-sm text-white font-medium mb-1 block">Password</label>
+              <label htmlFor="password" className="text-sm text-gray-500 font-medium mb-1 block">Password</label>
               <div className="flex items-center bg-gray-100 border border-gray-300 rounded-md">
                 <input
                   id="password"
@@ -83,7 +83,7 @@ const Sign = () => {
                   className="w-full px-4 py-2 bg-transparent outline-none"
                 />
                 <button type="button" onClick={() => setEye(!eye)} className="px-2">
-                  {eye ? <Eye className="text-gray-600" /> : <EyeOff className="text-gray-400" />}
+                  {eye ? <Eye className="text-gray-400" /> : <EyeOff className="text-gray-400" />}
                 </button>
               </div>
               {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>}

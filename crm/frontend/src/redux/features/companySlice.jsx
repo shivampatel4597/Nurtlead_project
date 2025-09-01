@@ -11,11 +11,14 @@ export const fetchCompanies = createAsyncThunk("companies/all_companies", async 
 
 
 
-export const registerCompanies = createAsyncThunk("companies/register_company", async(finalLeads)=>{
+export const registerCompanies = createAsyncThunk("companies/register_company", async(newCompany)=>{
  
-    const res = await axiosInstance.post('/company/register_company', finalLeads)
-
-    return res.data
+  console.log(newCompany instanceof FormData);
+ 
+    const res = await axiosInstance.post('/company/register_company', newCompany, {
+    headers :{'Content-Type': 'multipart/form-data'}
+} )  
+    return res.data   
 })
 
 // export const updateLeads = createAsyncThunk("leads/update", async({id, update}, {rejectWithValue})=>{

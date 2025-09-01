@@ -29,7 +29,9 @@ const submissionSchema = new mongoose.Schema({
     default: 'Not Assigned'
   },
   // tag:{type:String},
-  note: { type: String, default: 'Add note here' }
+  note: { type: String, default: 'Add note here' },
+
+  rest: { type: mongoose.Schema.Types.Mixed } 
 
 }, { timestamps: true });
 

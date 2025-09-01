@@ -12,6 +12,7 @@ import calendarReducer from './features/CalendarSlice'
 import ticketReducer from './features/ticketSlice'
 import superadmindashboardReducer from './features/superadmin_slice'
 import emailReducer from './features/EmailSlice'
+import todoReducer from './features/todoSlice'
 const store = configureStore({
   reducer: {
     lead: leadReducer,
@@ -25,7 +26,8 @@ const store = configureStore({
     calendar: calendarReducer,
     ticket:ticketReducer,
     superadminDashboard:superadmindashboardReducer,
-    email:emailReducer
+    email:emailReducer,
+    todo:todoReducer
   }
 });
 

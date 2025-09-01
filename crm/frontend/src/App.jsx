@@ -34,6 +34,9 @@ import Email from './Pages/Email'
 import Email_smtp from './Pages/Email_smtp'
 import Webhook_Connec from './Pages/Webhook_Connec'
 import ProfileEdit from './Pages/ProfileEdit'
+import Admin_alltask from './Pages/Admin_alltask'
+import Completed_task from './Pages/Completed_task'
+import Todo_List from './Pages/Todo_List'
 
   
 
@@ -173,6 +176,14 @@ function App() {
     <Alloted_task/>
           </Role_protectedroute>} />
 
+               <Route path='/all_task' element={<Role_protectedroute allowedRoles={["admin"]}>
+ <Admin_alltask/>
+          </Role_protectedroute>} />
+
+          
+               <Route path='/completed_task' element={<Role_protectedroute allowedRoles={["admin"]}>
+<Completed_task/>
+          </Role_protectedroute>} />
  
           {/* registeredCompanies by superadmin */}
           <Route path='/registered_companies' element={
@@ -183,6 +194,15 @@ function App() {
 
           } />
 
+
+
+          <Route path="/manage_todo" element={
+            <Role_protectedroute allowedRoles={["superadmin", "admin", "manager", "employee"]}>
+                    <Todo_List/>
+            </Role_protectedroute>
+      
+            
+            } />
 
           {/* for calander sechduler */}
 

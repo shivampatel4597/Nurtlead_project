@@ -21,6 +21,7 @@ const googleRoute =require('./routes/frontend/googelAuthRoute')
 const authMiddleware = require('./middlewares/autheMiddlware');
 const user = require('./routes/frontend/user');
 const task = require('./routes/frontend/task');
+const todo = require('./routes/frontend/todoRoute')
 const customers = require('./routes/frontend/customer');
 const emails = require('./routes/frontend/emailRoutes')
  const company = require('./routes/frontend/company')
@@ -58,6 +59,7 @@ app.use("/api/customers", authMiddleware,customers);
 app.use("/api/users", authMiddleware,user);
 
 app.use("/api/task", authMiddleware, task);
+app.use("/api/todo", authMiddleware, todo)
 app.use("/api/calendar", authMiddleware, calendar)
 
 app.use("/api/company", company)

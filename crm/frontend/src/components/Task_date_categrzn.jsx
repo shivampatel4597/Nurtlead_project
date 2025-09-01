@@ -5,6 +5,7 @@ import { deleteTask } from '../redux/features/taskSlice';
 import { useDispatch } from 'react-redux';
 import Edit_task from './Edit_task';
 import { toast } from 'react-toastify';
+import { isBefore } from 'date-fns';
 
 const groupTask = (tasks) => {
   const today = new Date();
@@ -39,61 +40,95 @@ const groupTask = (tasks) => {
 };
 
 const TaskCard = ({ task, setShowEditSidebar , showEditSidebar, setTaskId, task_deletion }) => {
-  const [showMenu, setShowMenu] = useState(false);
- console.log(task)
+
+  const getDivPriorityClass = (priority) => {
+    console.log(priority)
+  switch (priority) {
+   
+    case 'inprogress':
+      return 'border-l-yellow-600 border-yellow-600';
+    case 'completed':
+      return 'border-l-green-600 border-green-600';
+
+  }
+};
+
+  const getTaskStatusClass = (status) => {
+   
+  switch (status) {
+   
+    case 'inprogress':
+      return 'bg-yellow-400 text-white border-b-2 border-b-yellow-700';
+    case 'completed':
+      return 'bg-green-400 text-white border-b-2 border-b-green-700';
+
+  }
+};
+
+ const getTaskPriorityClass = (priority) => {
+  switch (priority) {
+    case 'high':
+      return 'bg-red-500 text-white border-b-2 border-b-red-700';
+
+    case 'medium':
+      return 'bg-orange-400 text-white border-b-2 border-b-orange-600';
+
+    case 'low':
+      return 'bg-blue-400 text-white border-b-2 border-b-blue-700';
+
+    default:
+      return 'bg-gray-300 text-black border-b-2 border-b-gray-500';
+  }
+};
+
+console.log(task)
   return (
-    <div className="w-full bg-[#181827] px-[2vw] py-[1vw] rounded-sm my-2 border-1 border-gray-600">
-      <div className=" flex flex-col gap-3  justify-between px-4 ">
+    <div className={`w-full ${getDivPriorityClass(task.status)} px-[2vw] py-[1vw] rounded-md  my-2 border-1  border-l-4 `}>
+      <div className=" flex items-center  gap-3  justify-between px-4 ">
         <div className=" flex items-center gap-6">
           <button className="cursor-pointer">
-            <Star size={20} className="fill-white text-white" />
+            {/* <Star size={20} className="fill-white text-black" /> */}
           </button>
-          <p className="font-bold text-white">{task.title}</p>
+          <p className="font-semibold text-base">{task.title}</p>
           <div className="flex items-center gap-2">
-            <p className="px-2 bg-purple-600 rounded-md font-md text-white">{task.category}</p>
-            <p className="px-2 bg-blue-600 rounded-md font-md text-white">{task.status}</p>
+            <p className="px-2 bg-blue-400 text-white border-b-2 border-b-blue-700 rounded-md font-md ">{task.category}</p>  
+            <p className={`px-2 ${getTaskPriorityClass(task.priority)} rounded-md  font-md `}>{task.priority}</p>
+
+            {isBefore(new Date(task.dueDate), new Date()) &&  task.status !== "completed" ?   <p className="bg-red-100 text-red-400 border-b-2 border-b-red-700 rounded-md px-2  font-md ">overdue</p>
+          :
+         <p className={`px-2 ${getTaskStatusClass(task.status)} rounded-md  font-md `}>{task.status}</p>
+          }
+           
           </div>
         </div>
 
         <div className=" flex items-center gap-5">
-          <p className="text-white flex items-center gap-1 font-bold">
+          <p className="text-gray-500 text-sm flex items-center gap-1 font-semibold">
+            <span className='px-2 text-red-500'>Due date</span>
             <CalendarDays size={16} />
-            {format(new Date(task.createdAt), 'dd/MM/yyyy')}
+            {format(new Date(task.dueDate), 'dd/MM/yyyy')}
           </p>
-          <div className="relative inline-block text-left">
-            <button onClick={() =>{
-        
-             setShowMenu(!showMenu); 
-                    
-                
-              
-              
-              }} className="bg-gray-500 rounded-md p-2 cursor-pointer">
-              <EllipsisVertical size={20} className="text-white" />
-            </button>
 
-            {showMenu && (
-              <div className="absolute right-0 mt-2 w-32 bg-[#1E1E2D] rounded-md shadow-lg border border-gray-600 z-10">
-                <div className="flex flex-col items-start">
-                  <button
+        </div>
+
+        {/* for edit and delete task */}
+             <div className='flex items-center'>
+          <button onClick={()=> task_deletion(task._id)} className="flex items-center px-4 py-2  cursor-pointer">
+                    <Trash2 size={18} className="text-red-500" /> 
+                  </button>
+
+                    <button 
                     onClick={() => 
                       {setShowEditSidebar(!showEditSidebar)
                         setTaskId(task._id)
-                   setShowMenu(!showMenu)
+               
                   
                        } }  
-                    className="flex items-center gap-3 w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 border-b border-gray-600 cursor-pointer"
+                    className="flex items-center px-4 py-2  cursor-pointer"
                   >
-                    <SquarePen size={18} className="text-blue-500" /> Edit
+                    <SquarePen size={18} className="text-blue-500" /> 
                   </button>
-                  <button onClick={()=> task_deletion(task._id, showMenu, setShowMenu)} className="flex items-center gap-3 w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 cursor-pointer">
-                    <Trash2 size={18} className="text-red-500" /> Delete
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+</div>
       </div>
     </div>
   );
@@ -126,15 +161,15 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) =
       {data.today.length > 0 && (
         <div>
           <div className="flex items-center justify-between">
-            <h1 className="text-xl text-white font-bold mt-6 mb-2">Today</h1>
+            <h1 className="text-xl font-semibold text-black mt-6 mb-2">Today</h1>
             <button
               className="cursor-pointer"
               onClick={() => setHide((prev) => ({ ...prev, today: !prev.today }))}
             >
               {hide.today ? (
-                <ChevronRight className="text-white font-bold" />
+                <ChevronRight className="text-black font-bold" />
               ) : (
-                <ChevronDown className="text-white font-bold" />
+                <ChevronDown className="text-black font-bold" />
               )}
             </button>
           </div>
@@ -156,15 +191,15 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) =
       {data.yesterday.length > 0 && (
         <div>
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-bold text-white mt-6 mb-2">Yesterday</h1>
+            <h1 className="text-xl font-semibold text-black mt-6 mb-2">Yesterday</h1>
             <button
               className="cursor-pointer"
               onClick={() => setHide((prev) => ({ ...prev, yesterday: !prev.yesterday }))}
             >
               {hide.yesterday ? (
-                <ChevronRight className="text-white font-bold" />
+                <ChevronRight className="text-black font-bold" />
               ) : (
-                <ChevronDown className="text-white font-bold" />
+                <ChevronDown className="text-black font-bold" />
               )}
             </button>
           </div>
@@ -176,6 +211,7 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) =
                 setShowEditSidebar={setShowEditSidebar}
                   showEditSidebar={showEditSidebar}
                  setTaskId={setTaskId}
+                        task_deletion ={task_deletion }
               />
             ))}
           </div>
@@ -186,7 +222,7 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) =
       {Object.keys(data.other).map((date, index) => (
         <div key={`other-${index}`}>
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-extrabold text-white mt-6 mb-2">{date}</h1>
+            <h1 className="text-xl font-semibold text-black mt-6 mb-2">{date}</h1>
             <button
               className="cursor-pointer"
               onClick={() =>
@@ -197,9 +233,9 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) =
               }
             >
               {hide.other[date] ? (
-                <ChevronRight className="text-white font-bold" />
+                <ChevronRight className="text-black  font-bold" />
               ) : (
-                <ChevronDown className="text-white font-bold" />
+                <ChevronDown className="text-black  font-bold" />
               )}
             </button>
           </div>
@@ -211,6 +247,7 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) =
                 setShowEditSidebar={setShowEditSidebar}
                   showEditSidebar={showEditSidebar}
                  setTaskId={setTaskId}
+                      task_deletion ={task_deletion }
               />
             ))}
           </div>

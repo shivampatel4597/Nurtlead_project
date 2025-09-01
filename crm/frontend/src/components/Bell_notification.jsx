@@ -27,6 +27,7 @@ export default function Bell_notification({ allocatedTask }) {
   const userId = User_Auth.id;
 
   const [tasks, setTasks] = useState([]);
+  console.log(tasks)
   const [calendarEves, setCalendarEves] = useState([]);
   const dispatch = useDispatch();
 
@@ -107,10 +108,10 @@ export default function Bell_notification({ allocatedTask }) {
                     <p className="text-sm">{notif.title}</p>
                     <div className="flex items-center text-xs text-gray-500 mt-1">
                       <Clock size={12} className="mr-1" />
-                      {notif.start && notif.end
-                        ? `${dayjs(notif.start).format(
+                      {notif.createdAt
+                        ? `${dayjs(notif.createdAt).format(
                             "MMM D, YYYY h:mm A"
-                          )} → ${dayjs(notif.end).format("h:mm A")}`
+                          )}`
                         : "No time info"}
                     </div>
                   </div>

@@ -13,10 +13,13 @@ const user_Schema = new mongoose.Schema({
       role: {
         type: String, required:true, enum:["superadmin", "admin","manager","employee"]
     },
-    userImage:{type:String},
+    // userImage:{data:Buffer, contentType:String},
     phone:{type:String, required:true,unique:true},
 
-    address:{type:String, required:true},
+    // address:{type:String, required:true},
+    // country:{type:String, required:true},
+    //     state:{type:String, required:true},
+    //         city:{type:String, required:true},
     status:{type:String, required:true},
     website:{type:String}
 }, {timestamps:true})

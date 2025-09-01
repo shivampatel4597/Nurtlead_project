@@ -118,7 +118,7 @@ const superAdminStats = [
 
 
 {isValidRole && (
-<AdminDash_Compo stats={stats} customers={customers} leads={leads} submissions={submissions} tasks={tasks} role={role}/>
+<AdminDash_Compo stats={stats} customers={customers} leads={leads} submissions={submissions} tasks={tasks} allotedTask={allotedTask}  role={role}/>
 )}
 
 {!isValidRole && (

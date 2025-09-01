@@ -42,17 +42,17 @@ useEffect(()=>{
 
 
     <div className='py-4'>
-        <h1 className='font-bold text-xl text-white'>Tasks</h1>
+        <h1 className='font-bold text-xl text-black'>Tasks</h1>
     </div>
-      <div className="flex-1 flex flex-col  bg-[#151829] border-1 border-gray-700 rounded-md">
+      <div className="flex-1 flex flex-col  bg-white  border-1 border-gray-700 rounded-md">
          <div className="p-[2vw]  flex  items-center justify-between ">
-            <div className='flex items-center  gap-2 px-4 py-2 border-2 border-gray-600 rounded-md  bg-[#151829]'>
-                <Search size={17} style={{color:"gray"}}/>
-                <input className='w-40 sm:w-64  text-white focus: outline-none ' placeholder='Search Task' type='text'/>
+            <div className='flex items-center  gap-2 px-4 py-2 border-2 border-gray-600 rounded-md  bg-white '>
+                <Search size={17} style={{color:"black"}}/>
+                <input className='w-40 sm:w-64  text-black focus: outline-none ' placeholder='Search Task' type='text'/>
             </div>
             <button className="flex items-center gap-2 text-md  sm:px-4  py-2  rounded-md sm:bg-red-600 cursor-pointer text-white hover:bg-red-700" onClick={()=> setShowRightSidebar(true)} ><Plus size={16}/> <span>Add Task</span></button>
           </div>
-               <hr className='text-gray-300 mt-4'/>
+               <hr className='text-black mt-4'/>
 
 {/* date section start here */}
              

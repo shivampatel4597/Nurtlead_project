@@ -27,6 +27,9 @@ const login = async (req, res) => {
 
 
 
+
+
+
     if (!user_auth) {
       return res.status(401).json({ message: "Email not found" });
     }
@@ -71,7 +74,7 @@ res.cookie('refreshToken', refresh_token, {
 });
 
     // 6️⃣ Success response
-    res.status(200).json({ message: "Login successful",user_info:{ id: user_details.userId, role: user_details.role, email:user_details.email, image:user_details.userImage} });
+    res.status(200).json({ message: "Login successful",user_info:{ id: user_details.userId, role: user_details.role, email:user_details.email} });
 
   } catch (err) {
     console.error("Login error:", err);

@@ -1,244 +1,336 @@
-import React from 'react'
-import { registerCompanies } from '../redux/features/companySlice';
-import { fetchCompanies } from '../redux/features/companySlice';
-import { useForm, Controller } from 'react-hook-form';
-import { toast } from 'react-toastify';
-import { useDispatch, useSelector } from "react-redux";
-const Add_company = ({ showRightSide, setShowRightSide}) => {
+import React, { useState, useEffect } from "react";
+import { useRef } from "react";
+import { useForm, Controller, set } from "react-hook-form";
+import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
+import { registerCompanies, fetchCompanies } from "../redux/features/companySlice";
+import { Country, State, City } from "country-state-city";
+import Imageupload from "./Imageupload";
+
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/ui/card";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import {Textarea} from "@/components/ui/textarea"
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+
+const AddCompany = ({ showRightSide, setShowRightSide }) => {
+  const dispatch = useDispatch();
+  const { register, handleSubmit, setValue,control,  reset, watch } = useForm();
+const profileImage = useRef(null)
+ const country = watch('country')
+ const state = watch("state")
+ const city = watch("city")
+
+   console.log(country, state)
+
+  const [countryList, setCountryList] = useState([]);
+  const [stateList, setStateList] = useState([]);
+  const [cityList, setCityList] = useState([]);
+console.log(countryList)
+console.log(stateList)
+  useEffect(()=>{
+    setCountryList(Country.getAllCountries())
+  },[])
+
+  useEffect(()=>{
+
+    if(country){
+      console.log(State.getStatesOfCountry(country))
+  setStateList(State.getStatesOfCountry(country))
+    }
   
- const dispatch = useDispatch()
+  },[country])
 
-    const { register, handleSubmit, control, reset } = useForm()
-   const onSubmit = async (data) => {
-  const result = await dispatch(registerCompanies(data));
+  useEffect(()=>{
+    if(state && country){
+      const cities = City.getCitiesOfState(country, state)
+      setCityList(cities)
+    }
 
-  if (registerCompanies.fulfilled.match(result)) {
-    toast.success(result.payload.message);
-    dispatch(fetchCompanies());
-    setShowRightSide(false); // ✅ Close only on success
-    reset(); // ✅ Optional: Reset the form
-  } else {
-    toast.error(result.payload?.message || "Something went wrong.");
+  }, [state])
+
+  const handleProfileImage = (file)=>{
+    console.log(file)
+profileImage.current = file
   }
+
+  // fom submit
+
+  const onSubmit = async (data) => {
+  if (!profileImage.current) {
+    toast.error("Please select a profile image first");
+    return;
+  }
+
+  const countryObj = Country.getCountryByCode(data.country);
+  const stateObj = State.getStateByCodeAndCountry(data.state, data.country);
+
+  const formData = new FormData();
+  formData.append("profileImage", profileImage.current);
+
+  // Append all other fields
+  Object.entries({
+    ...data,
+    country: countryObj?.name || data.country,
+    state: stateObj?.name || data.state
+  }).forEach(([key, value]) => {
+    formData.append(key, value);
+  });
+
+  // dispatch action
+    const result = await dispatch(registerCompanies(formData));
+
+    if (registerCompanies.fulfilled.match(result)) {
+      toast.success(result.payload.message);
+      dispatch(fetchCompanies());
+      setShowRightSide(false);
+      reset();
+    } else {
+      toast.error(result.payload?.message || "Something went wrong.");
+    }
 };
 
-    return (
-        <>
-            <div className={`fixed top-0 right-0 h-full w-1/2 bg-[#171724] overflow-y-auto text-white p-6 transform ${showRightSide ? 'translate-x-0' : 'translate-x-full'} transition-transform duration-300 ease-in-out z-50`}>
-                <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold">Add New Company</h2>
-                    <button className="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm font-medium cursor-pointer" onClick={() => setShowRightSide(false)}>Close</button>
-                </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-
-                    <div className='flex items-center gap-2'>
-                        {/* Title */}
-                    <div className="w-1/2 flex flex-col rounded-lg py-2 px-1 shadow-sm bg-[#171724]">
-                        <label htmlFor="name" className="text-md text-gray-400 mb-1">Name <span className='text-red-600'>*</span></label>
-                        <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
-                            <input
-                                {...register('name')}
-                                id="name"
-                                type="text"
-                                className="w-full text-lg text-gray-500 focus:outline-none"
-                                placeholder="Enter name"
-                            />
-                        </div>
-                    </div>
-     <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 shadow-sm bg-[#171724]">
-                            <label htmlFor='companyName' className="text-md text-gray-400 mb-1">Company  <span className='text-red-600'>*</span></label>
-                            <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
-                                <input
-                                    {...register('companyName')}
-                                    type='text'
-                                    id='companyName'
-                                    placeholder="Enter company name"
-                                    className="w-full text-lg text-gray-500 focus:outline-none"
-                                />
-                            </div>
-                        </div>
-                     
-                    </div>
-                    
-
-{/* username password */}
- <div className='flex items-center gap-2'>
-                        {/* username */}
-                    <div className="w-1/2 flex flex-col rounded-lg py-2 px-1 shadow-sm bg-[#171724]">
-                        <label htmlFor="username" className="text-md text-gray-400 mb-1">UserName <span className='text-red-600'>*</span></label>
-                        <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
-                            <input
-                                {...register('userName')}
-                                id="username"
-                                type="text"
-                                className="w-full text-lg text-gray-500 focus:outline-none"
-                                placeholder="Enter Username"
-                            />
-                        </div>
-                    </div>
-     <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 shadow-sm bg-[#171724]">
-                            <label htmlFor='password' className="text-md text-gray-400 mb-1">Password  <span className='text-red-600'>*</span></label>
-                            <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
-                                <input
-                                    {...register('password')}
-                                    type='text'
-                                    id='password'
-                                    placeholder="Enter password"
-                                    className="w-full text-lg text-gray-500 focus:outline-none"
-                                />
-                            </div>
-                        </div>
-                     
-                    </div>
-                
-
-
-                  
-
-
-                    
-                    {/* email */}
-                    <div className='flex items-center gap-2'>
-                        <div className="w-full flex flex-col rounded-lg py-1 px-1 shadow-sm bg-[#171724]">
-                            <label htmlFor='email' className="text-md text-gray-400 mb-1">Email <span className='text-red-600'>*</span></label>
-                            <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
-                                <input
-                                    {...register('email')}
-                                    type='email'
-                                    id='email'
-                                   placeholder="Enter email address"
-                                    className="w-full text-lg text-gray-500 focus:outline-none "
-                                />
-                            </div>
-                        </div>
-                              
-
-                    </div>
-
-{/* accaount url and phone no */}
-                    <div className='flex items-center gap-2'>
-                      <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 shadow-sm bg-[#171724]">
-                            <label htmlFor='website' className="text-md text-gray-400 mb-1">Website name <span className='text-red-600'>*</span></label>
-                            <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
-                                <input
-                                    {...register('website')}
-                                    type='text'
-                                    id='website'
-                                   placeholder="Enter website url"
-                                    className="w-full text-lg text-gray-500 focus:outline-none "
-                                />
-                            </div>
-                        </div>
-                           <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 shadow-sm bg-[#171724]">
-                            <label htmlFor='phone' className="text-md text-gray-400 mb-1">Phone <span className='text-red-600'>*</span></label>
-                            <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
-                                <input
-                               {...register('phone', {
-    required: 'Phone number is required',
-    pattern: {
-      value: /^[0-9]+$/,
-      message: 'Only numbers are allowed',
-    },
-  })}
-                                    type='tel'
-                                    id='phone'
-                                    
-                                   placeholder="Enter phone no"
-                                    className="w-full text-lg text-gray-500 focus:outline-none "
-                                />
-                            </div>
-                        </div>     
-
-
-                    </div>
-                  
-                  {/* Address */}
-<div className="w-full flex flex-col rounded-lg py-1 px-1 shadow-sm bg-[#171724]">
-                            <label htmlFor='address' className="text-md text-gray-400 mb-1">Enter address <span className='text-red-600'>*</span></label>
-                            <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
-                                <input
-                                    {...register('address')}
-                                    type='text'
-                                    id='address'
-                                   placeholder="Enter address"
-                                    className="w-full text-lg text-gray-500 focus:outline-none"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="w-full flex flex-col rounded-lg py-1 px-1 shadow-sm bg-[#171724]">
-  <label htmlFor='status' className="text-md text-gray-400 mb-1">
-    Status <span className='text-red-600'>*</span>
-  </label>
-  <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
-    <select
-      {...register('status')}
-      id='status'
-      className="w-full bg-transparent text-white text-lg cursor-pointer focus:outline-none"
+  return (
+    <div
+      className={`fixed top-0 right-0 h-full w-full lg:w-1/2 bg-white border-1 overflow-y-auto p-6 transform ${
+        showRightSide ? "translate-x-0" : "translate-x-full"
+      } transition-transform duration-300 ease-in-out z-50`}
     >
-      <option value="" className="text-black">Select</option>
-      <option value="active" className="text-black">Active</option>
-      <option value="inactive" className="text-black">Inactive</option>
-      <option value="suspended" className="text-black">Suspended</option>
-    </select>
-  </div>
-</div>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-2xl font-bold">Add New Company</h2>
+        <Button variant="destructive" onClick={() => setShowRightSide(false)}>
+          Close
+        </Button>
+      </div>
 
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <div>
+    <Imageupload handleProfileImage={handleProfileImage}/>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="name" className="mb-2">Name</Label>
+            <Input {...register("name")} id="name" placeholder="Enter name" />
+          </div>
 
-{/* plan type and plan duration */}
-<div className='flex items-center gap-2'>
-                        <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 shadow-sm bg-[#171724]">
-                            <label htmlFor='plan_type' className="text-md text-gray-400 mb-1">Plan type<span className='text-red-600'>*</span></label>
-                            <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
-                               <select   {...register('plan_type')} id='plan_type'  className="w-full bg-transparent text-white text-lg cursor-pointer focus:outline-none">
-                            <option value="" className="text-black">Select</option>
-                               <option value="monthly" className="text-black">Monthly</option>
-  <option value="yearly" className="text-black">Yearly</option>
-    <option value="quaterly" className="text-black">Quaterly</option>
-                               </select>
-                            </div>
-                        </div>
-                               <div className="w-1/2 flex flex-col rounded-lg py-1 px-1 shadow-sm bg-[#171724]">
-                            <label htmlFor='plan' className="text-md text-gray-400 mb-1">Plan<span className='text-red-600'>*</span></label>
-                            <div className='border-1 border-gray-500 rounded-md px-2 py-1'>
-                               <select   {...register('plan')} id='plan'  className="w-full bg-transparent text-white text-lg cursor-pointer focus:outline-none">
-                            <option value="" className="text-black">Select</option>
-                               <option value="free" className="text-black">Free</option>
-  <option value="pro" className="text-black">Pro</option>
-  <option value="enterprise" className="text-black">Enterprise</option>
-                               </select>
-                            </div>
-                        </div>
+          <div>
+            <Label htmlFor="companyName" className="mb-2">Company Name</Label>
+            <Input
+              {...register("companyName")}
+              id="companyName"
+              placeholder="Enter company name"
+            />
+          </div>
+        </div>
 
-                    </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="userName" className="mb-2">Username</Label>
+            <Input
+              {...register("userName")}
+              id="userName"
+              placeholder="Enter username"
+            />
+          </div>
 
-{/* submit button */}
-                    <div className='flex items-center justify-end gap-8'>
-                        <div className="text-right pt-4 ">
-                            <button onClick={() => reset()}
-                                type="button"
-                                className="bg-red-600 px-4 py-2 rounded text-white hover:bg-red-700 transition cursor-pointer"
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                        {/* Submit Button */}
-                        <div className="text-right pt-4 ">
-                            <button
-                                type="submit"
-                                className="bg-blue-600 px-4 py-2 rounded text-white hover:bg-blue-700 transition cursor-pointer"
-                            >
-                                Save Task
-                            </button>
-                        </div>
-                    </div>
+          <div>
+            <Label htmlFor="password" className="mb-2">Password</Label>
+            <Input
+              {...register("password")}
+              type="password"
+              id="password"
+              placeholder="Enter password"
+            />
+          </div>
+        </div>
 
-                </form>
-            </div>
+        <div>
+          <Label htmlFor="email" className="mb-2">Email</Label>
+          <Input
+            {...register("email")}
+            type="email"
+            id="email"
+            placeholder="Enter email"
+          />
+        </div>
 
-        </>
-    )
-}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="website" className="mb-2">Website</Label>
+            <Input
+              {...register("website")}
+              id="website"
+              placeholder="Enter website url"
+            />
+          </div>
 
-export default Add_company
+          <div>
+            <Label htmlFor="phone" className="mb-2">Phone</Label>
+            <Input
+              {...register("phone", {
+                required: "Phone number is required",
+                pattern: { value: /^[0-9]+$/, message: "Only numbers allowed" },
+              })}
+              id="phone"
+              placeholder="Enter phone number"
+            />
+          </div>
+        </div>
+
+        <div>
+          <Label htmlFor="address" className="mb-2">Address</Label>
+          <Textarea
+            {...register("address")}
+            id="address"
+            placeholder="Enter address"
+          />
+        </div>
+
+{/* for country state city */}
+   <div className="grid grid-cols-3 gap-4">
+              <div className="">
+          <Label className="mb-2">Country</Label>
+         
+              <Select onValueChange={(val)=>setValue("country", val)} value={country || ''}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select country" />
+                </SelectTrigger>
+                <SelectContent>
+                  {countryList&& countryList.map((c)=>(
+                <SelectItem key={c.isoCode} value={c.isoCode}>{c.name}</SelectItem>
+                  ))}
+                
+                 
+                </SelectContent>
+              </Select>
+       
+  
+        </div>
+
+          <div>
+            <Label className="mb-2">State</Label>
+       
+                <Select onValueChange={(val)=>setValue("state", val)} value={state || ""} >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select state" />
+                  </SelectTrigger>
+                  <SelectContent>
+
+             {stateList&& stateList.map((s)=>(
+                <SelectItem key={s.isoCode} value={s.isoCode}>{s.name}</SelectItem>
+                  ))}
+                    
+                  </SelectContent>
+                </Select>
+    
+          </div>
+
+          <div>
+            <Label className="mb-2">City</Label>
+     
+                <Select onValueChange={(val)=> setValue("city", val)} value={city || ""}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select city" />
+                  </SelectTrigger>
+                  <SelectContent>
+              
+             {cityList&& cityList.map((c)=>(
+                <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
+                  ))}
+                   
+                  </SelectContent>
+                </Select>
+     
+          </div>
+        </div>
+
+      
+      {/* for plan type */}
+        <div className="grid grid-cols-3 gap-4">
+              <div>
+          <Label className="mb-2">Status</Label>
+          <Controller
+            name="status"
+            control={control}
+            render={({ field }) => (
+              <Select onValueChange={field.onChange} value={field.value}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="inactive">Inactive</SelectItem>
+                  <SelectItem value="suspended">Suspended</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          />
+        </div>
+
+          <div>
+            <Label className="mb-2">Plan Type</Label>
+            <Controller
+              name="plan_type"
+              control={control}
+              render={({ field }) => (
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select plan type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="monthly">Monthly</SelectItem>
+                    <SelectItem value="yearly">Yearly</SelectItem>
+                    <SelectItem value="quarterly">Quarterly</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </div>
+
+          <div>
+            <Label className="mb-2">Plan</Label>
+            <Controller
+              name="plan"
+              control={control}
+              render={({ field }) => (
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select plan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="free">Free</SelectItem>
+                    <SelectItem value="pro">Pro</SelectItem>
+                    <SelectItem value="enterprise">Enterprise</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-4 pt-4">
+          <Button variant="destructive" type="button" onClick={() => reset()}>
+            Cancel
+          </Button>
+          <Button type="submit">Save Company</Button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default AddCompany;
