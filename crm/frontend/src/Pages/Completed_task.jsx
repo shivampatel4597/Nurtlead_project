@@ -7,7 +7,7 @@ import Task_date_categrzn from '../components/Task_date_categrzn'
 import Add_task from '../components/Add_task'
 import Edit_task from '../components/Edit_task'
 import { format, isBefore } from 'date-fns'
-import { Card } from "@/components/ui/card"
+import {Card}  from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { User, Calendar } from "lucide-react"

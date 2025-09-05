@@ -133,73 +133,33 @@ const  filterSubmissionsPie_data = chartFiltered_data([...submissions],  range.s
   </div>
 
 <div className='mt-10 text-white w-full rounded-md bg-white border-1'>
-  <div className='flex flex-col md:flex-row items-center  justify-between py-2 px-6 '>
- <h2 className=" text-l lg:text-xl font-bold text-gray-800 ">
+  <h2 className=" text-center lg:text-xl font-bold text-gray-800 mt-5 ">
           Performance Overview
         </h2>
-  <div className='w-full md:w-1/2 text-right mb-2'><PerformanRangeSelector name="performance" onRangeChange={onRangeChange} /></div>
+  <div className='flex flex-col md:flex-row items-center  justify-between py-2 px-6 '>
+ 
+  <div className='w-full   mb-2'>
+    <PerformanRangeSelector name="performance" onRangeChange={onRangeChange} /></div>
   </div>
      <hr className='border-1'/>
 <PerformanceChart  leads={ filterLeads} customers={filterCustomers} submissions={filterSubmissions}/>
 </div>
 
 
-  {/* for leads  */}
-{/* <div className='mt-10 bg-[#05051A] shadow-md shadow-cyan-400  rounded-sm'>
-  <h1 className="text-xl font-semibold  text-center text-white ">Leads</h1>
-  <div className='text-right mb-2'><DateRangeSelector onRangeChange={onRangeChange}/></div>
-
-  <div className='w-full   flex flex-col md:flex-row items-center justify-between gap-16 '>
-<div className='w-full lg:w-1/2   '>
-  <Leads_bar leads={filterLeads.rawData} />
-
-</div>
-
- <div className=' w-full lg:w-1/2'>
-<Leads_pie leads={filterLeads.rawData}/>
-  
-</div>
-
-  </div>
- 
-
-
-  <div>
-
-  </div>
-
-
-</div> */}
-
-  {/* for customers  */}
-{/* <div className='mt-10 bg-[#05051A] shadow-md shadow-cyan-400 rounded-sm'>
-  <h1 className="text-xl font-semibold text-center text-white">Customers</h1>
-  <div className='text-right mb-2'><DateRangeSelector onRangeChange={onRangeChange} /></div>
-
-  <div className='w-full flex flex-col md:flex-row items-center justify-between gap-16'>
-    <div className='w-full lg:w-1/2   '>
-      <Customer_bar customers={filterCustomers.rawData} />
-    </div>
-    <div className='w-full lg:w-1/2  '>
-      <Customers_pie customers={filterCustomers.rawData} />
-    </div>
-  </div>
-</div> */}
 
   {/* for submissions  */}
-<div className='mt-10 bg-white shadow-md  rounded-sm'>
-  {/* <h1 className="text-xl font-semibold text-center text-black">Submissions</h1>
-  <div className='text-right mb-2 p-6'><PerformanRangeSelector name="submissions" onRangeChange={onRangeChange} /></div> */}
-  <div className='flex flex-col md:flex-row items-center  justify-between py-2 px-6 '>
- <h2 className=" text-l lg:text-xl font-bold text-gray-800 ">
+<div className='mt-10 bg-white shadow-md  rounded-sm border-1 '>
+ <h2 className="text-center lg:text-xl font-bold text-gray-800 mt-8 ">
       Submissions
         </h2>
-  <div className='w-full md:w-1/2 text-right mb-2'><PerformanRangeSelector name="submissions" onRangeChange={onRangeChange} /></div>
-  </div>
+
+
+  <div className='w-full p-6 mb-2'><PerformanRangeSelector name="submissions" onRangeChange={onRangeChange} /></div>
+
 
   <div className='w-full flex flex-col md:flex-row items-center justify-between gap-16 p-6'>
 
-    <div className='w-full lg:w-1/2 ' >
+    <div className='w-full lg:w-1/2 border-1' >
        <h2 className="text-xl  text-center font-bold text-gray-800 mb-6">Submission Funnel</h2>
 <SubmissionsDetails submissions={submissions} />
 <div>

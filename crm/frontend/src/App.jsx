@@ -37,6 +37,7 @@ import ProfileEdit from './Pages/ProfileEdit'
 import Admin_alltask from './Pages/Admin_alltask'
 import Completed_task from './Pages/Completed_task'
 import Todo_List from './Pages/Todo_List'
+import Services from './Pages/Services'
 
   
 
@@ -50,6 +51,7 @@ function App() {
         {/* public route */}
         <Route path="/" element={<Public_Layout />}>
           <Route index element={<Home />} />
+          {/* <Route path='/services' element={<Services/>}/> */}
           <Route path="/signin" element={<Sign />} />
 
         </Route>

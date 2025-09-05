@@ -7,11 +7,14 @@ const calendarSchema = new mongoose.Schema({
     },
     start:{type:Date, required:true},
     end:{type:Date, required:true},
-    notified:{type:String, required:true},
+    notified:{type:Boolean, default:false},
      isRead:{type:Boolean, default:false}
 },{
     timestamps:true
 })
+
+// ✅ Index for faster cron queries
+calendarSchema.index({ start: 1, notified: 1 });
 
 const CalendarEvent = mongoose.model("Calender", calendarSchema)
 

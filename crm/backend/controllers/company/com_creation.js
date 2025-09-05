@@ -2,6 +2,8 @@ const Company = require('../../models/companyModel');
 const User_Auth = require("../../models/user_Auth_Model");
 const User = require("../../models/user_Model"); // Assuming this is where user details are stored
 const bcrypt = require('bcrypt');
+const ImageKit = require("imagekit");
+
 
 const findOrCreateCompany = async (req, res) => {
   try {
@@ -21,6 +23,16 @@ const findOrCreateCompany = async (req, res) => {
       address,
     } = req.body;
 
+    // ImageKit config
+const imagekit = new ImageKit({
+  publicKey: process.env.IMAGEKIT_PUBLIC_KEY,
+  privateKey: process.env.IMAGEKIT_PRIVATE_KEY,
+  urlEndpoint: process.env.IMAGEKIT_URL_ENDPOINT,
+});
+
+
+
+
 
     // 1. Check if company already exists
     const existingCompany = await Company.findOne({ email });
@@ -39,6 +51,13 @@ const findOrCreateCompany = async (req, res) => {
       password: hashedPassword,
       role: "admin",
     })
+
+       // Upload buffer to ImageKit
+    const uploadResponse = await imagekit.upload({
+      file: req.file.buffer,
+      fileName: req.file.originalname,
+      folder: "/uploads", // optional folder
+    }); 
 
     // 4. Create company linked to user
     const companyCreated = await new Company({
@@ -66,6 +85,8 @@ const findOrCreateCompany = async (req, res) => {
       phone,
       status,
       address,
+      imageKitImage: uploadResponse.url,
+        fileId: uploadResponse.fileId,
       userImage :req.file ?  {
      data:req.file.buffer,
      contentType: req.file.mimetype} :undefined

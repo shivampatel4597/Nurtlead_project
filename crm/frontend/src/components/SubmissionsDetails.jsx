@@ -1,6 +1,32 @@
 import React, { useEffect, useState } from "react";
 import { SubmissionFunnel } from "../../utils/SubmissionFunnel";
 
+
+const defaultFunnelData = [
+
+  {
+    title: "INPROGRESS",
+    count: 0,
+    percent: "0%",
+    textColor: "text-yellow-500",
+    border: "border-yellow-500",
+  },
+  {
+    title: "CONVERTED",
+    count: 0,
+    percent: "0%",
+    textColor: "text-orange-500",
+    border: "border-orange-500",
+  },
+  {
+    title: "CLOSED",
+    count: 0,
+    percent: "0%",
+    textColor: "text-green-500",
+    border: "border-green-500",
+  },
+];
+
 const FunnelCard = ({ title, count, percent, dropOff, textColor, border }) => (
   <div
     className={`border-l-4 ${border} rounded-lg p-3 bg-white shadow-sm relative text-sm shadow-gray-400`}
@@ -24,7 +50,7 @@ export const SubmissionsDetails = ({ submissions }) => {
       const data = SubmissionFunnel(submissions);  // ← capture return value
       setFunnelData(data);                         // ← update state
     } else {
-      setFunnelData([]); // Optional: Clear data if submissions becomes empty
+      setFunnelData(defaultFunnelData); // Optional: Clear data if submissions becomes empty
     }
   }, [submissions]);
 

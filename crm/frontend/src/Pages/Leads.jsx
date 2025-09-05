@@ -13,7 +13,7 @@ import { useNavigate } from "react-router-dom";
 import CSV_FILE from "../components/CSV_FILE";
 import View_lead from "../components/View_lead";
 import { rolePermissions } from "../config/permissions";
-
+import { format } from "date-fns";
 const columnHelper = createColumnHelper();
 
 const LeadsTable = () => {
@@ -106,9 +106,17 @@ const LeadsTable = () => {
       header: "Date",
       cell: info => {
         const date = new Date(info.getValue());
-        return date.toLocaleDateString('en-GB');
+        return format(date, "dd-MM-yyyy")
       }
     }),
+       columnHelper.accessor("createdAt", {
+            id: "createdAtTime",
+            header: "Time",
+            cell: (info) => {
+              const date = new Date(info.getValue());
+              return format(date, "hh:mm a")
+            },
+          }),
     columnHelper.accessor("name", { header: "Name" }),
     columnHelper.accessor("email", { header: "Email" }),
     columnHelper.accessor("phone", { header: "Phone" }),
@@ -209,33 +217,35 @@ const LeadsTable = () => {
         selectedUser={selectedUser}
       />
 
-      <div className="px-3 py-4  border border-gray-700 rounded-t-lg flex md:flex-row  items-center justify-between">
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by name, email, phone..."
-          className="w-1/2 px-4 py-1  text-gray-700 border border-gray-600 rounded-md focus:outline-none"
-        />
-        <div className="flex gap-4">
-          {permissions.canImport && (
-            <button
-              onClick={() => setShowImportBox(true)}
-              className="px-2  py-1  md:px-4 md:py-2 md:text-base  bg-blue-600 hover:bg-blue-700 text-white rounded-md"
-            >
-              Import
-            </button>
-          )}
-          {permissions.canAddLead && (
-            <button
-              onClick={() => navigate("/createLeads")}
-              className="px-2  py-1 md:px-4 md:py-2 md:text-base bg-green-600 hover:bg-green-700  text-white rounded-md"
-            >
-              Add Lead
-            </button>
-          )}
-        </div>
-      </div>
+     <div className="px-3 py-4 border border-gray-700 rounded-t-lg flex flex-col md:flex-row gap-3 md:gap-0 items-center justify-between">
+  <input
+    type="text"
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+    placeholder="Search by name, email, phone..."
+    className="w-full md:w-1/2 px-4 py-2 text-gray-700 border border-gray-600 rounded-md focus:outline-none"
+  />
+  
+  <div className="flex gap-3 w-full md:w-auto justify-center md:justify-end">
+    {permissions.canImport && (
+      <button
+        onClick={() => setShowImportBox(true)}
+        className="flex-1 md:flex-none px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md"
+      >
+        Import
+      </button>
+    )}
+    {permissions.canAddLead && (
+      <button
+        onClick={() => navigate('/createLeads')}
+        className="flex-1 md:flex-none px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md"
+      >
+        Add Lead
+      </button>
+    )}
+  </div>
+</div>
+
 
       <div className="bg-white border-1 border-gray-700 rounded-b-lg overflow-x-auto  py-2 ">
         <table className="min-w-full text-black px-2">
@@ -262,7 +272,7 @@ const LeadsTable = () => {
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="hover:bg-gray-200 transition">
+                <tr key={row.id} className="hover:bg-blue-50 transition">
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="px-4 py-3 border-b border-gray-600 whitespace-nowrap">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -278,58 +288,60 @@ const LeadsTable = () => {
 
       </div>
          {/* Pagination */}
-        <div className=" flex-1   flex items-center justify-between  py-4 text-white">
-          <div className=" flex gap-2 items-center ">
-            <button
-              onClick={() => table.setPageIndex(0)}
-              disabled={!table.getCanPreviousPage()}
-              className="px-3 py-1 bg-gray-700 rounded disabled:opacity-50"
-            >
-              {"<<"}
-            </button>
-            <button
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-              className="px-3 py-1 border-1 border-black text-black rounded disabled:opacity-50"
-            >
-              Prev
-            </button>
-            <span className="text-black ">
-              Page <strong>{table.getState().pagination.pageIndex + 1}</strong> of{" "}
-              {table.getPageCount()}
-            </span>
-            <button
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-              className="px-3 py-1  border-1 border-black text-black rounded disabled:opacity-50"
-            >
-              Next
-            </button>
-            <button
-              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-              disabled={!table.getCanNextPage()}
-              className="px-3 py-1  border-1 border-black text-black rounded disabled:opacity-50"
-            >
-              {">>"}
-            </button>
-          </div>
+       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between items-center gap-3 py-4 text-white">
+  {/* Page Controls */}
+  <div className="flex flex-wrap gap-1 items-center justify-center">
+    <button
+      onClick={() => table.setPageIndex(0)}
+      disabled={!table.getCanPreviousPage()}
+      className="w-10 px-2 py-1 bg-gray-700 rounded disabled:opacity-50 text-sm"
+    >
+      {"<<"}
+    </button>
+    <button
+      onClick={() => table.previousPage()}
+      disabled={!table.getCanPreviousPage()}
+      className="w-14 px-2 py-1 border border-black text-black rounded disabled:opacity-50 text-sm"
+    >
+      Prev
+    </button>
+    <span className="text-black text-sm whitespace-nowrap">
+      Page <strong>{table.getState().pagination.pageIndex + 1}</strong> of{" "}
+      {table.getPageCount()}
+    </span>
+    <button
+      onClick={() => table.nextPage()}
+      disabled={!table.getCanNextPage()}
+      className="w-14 px-2 py-1 border border-black text-black rounded disabled:opacity-50 text-sm"
+    >
+      Next
+    </button>
+    <button
+      onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+      disabled={!table.getCanNextPage()}
+      className="w-10 px-2 py-1 border border-black text-black rounded disabled:opacity-50 text-sm"
+    >
+      {">>"}
+    </button>
+  </div>
 
-          <div className=" flex items-center gap-2 ">
-            <span>Show</span>
-            <select
-              value={table.getState().pagination.pageSize}
-              onChange={(e) => table.setPageSize(Number(e.target.value))}
-              className="bg-white text-black border-1 border-black rounded  px-2 py-1"
-            >
-              {[5, 10, 20, 30, 50].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-            <span>rows</span>
-          </div>
-        </div>
+  {/* Page Size Selector */}
+  <div className="flex items-center gap-2">
+    <span className="text-black text-sm">Show</span>
+    <select
+      value={table.getState().pagination.pageSize}
+      onChange={(e) => table.setPageSize(Number(e.target.value))}
+      className="bg-white text-black border border-black rounded px-2 py-1 text-sm"
+    >
+      {[5, 10, 20, 30, 50].map((size) => (
+        <option key={size} value={size}>
+          {size}
+        </option>
+      ))}
+    </select>
+    <span className="text-black text-sm">rows</span>
+  </div>
+</div>
     </>
   );
 };

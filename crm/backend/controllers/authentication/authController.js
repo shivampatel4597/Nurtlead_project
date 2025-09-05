@@ -74,7 +74,10 @@ res.cookie('refreshToken', refresh_token, {
 });
 
     // 6️⃣ Success response
-    res.status(200).json({ message: "Login successful",user_info:{ id: user_details.userId, role: user_details.role, email:user_details.email} });
+    res.status(200).json({ message: "Login successful",user_info:{ id: user_details.userId, role: user_details.role, email:user_details.email, imageKit:user_details.imageKitImage,
+
+      address:user_details.role, city:user_details.city, state:user_details.state, country:user_details.country
+    } });
 
   } catch (err) {
     console.error("Login error:", err);

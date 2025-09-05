@@ -12,7 +12,7 @@ import View_ticket from '../components/View_ticket';
 import { Search, Plus } from 'lucide-react';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-
+import { format } from 'date-fns';
 
 const columnHelper = createColumnHelper();
 
@@ -71,8 +71,8 @@ export default function Support() {
       header: 'Created On',
       cell: (info) => {
         const dateObj = new Date(info.getValue());
-        const date = dateObj.toLocaleDateString();
-        const time = dateObj.toLocaleTimeString();
+        const date = format(dateObj, "dd-MM-yyyy")
+        const time = format(dateObj, "hh:mm a")
         return `${date}  |  ${time}`;
       },
     }),
@@ -91,9 +91,9 @@ export default function Support() {
   const id = info.row.original._id;
   return (
     <div className="flex items-center justify-center gap-4">
-      <button onClick={() => viewTicket_info(id)} className="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-sm cursor-pointer">View</button>
+      <button onClick={() => viewTicket_info(id)} className="bg-blue-600 text-white hover:bg-blue-700 px-3 py-1 rounded text-sm cursor-pointer">View</button>
    
-          <button   onClick={()=>  handleTicketChat(id)} className="bg-purple-600 hover:bg-purple-700 px-3 py-1 rounded text-sm cursor-pointer">Chat</button>
+          <button   onClick={()=>  handleTicketChat(id)} className="bg-purple-600 text-white  hover:bg-purple-700 px-3 py-1 rounded text-sm cursor-pointer">Chat</button>
   
     </div>
   );
@@ -111,27 +111,26 @@ export default function Support() {
   });
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div>
       {showRightSidebar && (
         <Add_ticket showRightSidebar={showRightSidebar} setShowRightSidebar={setShowRightSidebar}  />
       )}
 
 {showTicket &&( <View_ticket showTicket={showTicket} setShowTicket={setShowTicket}  selectedTicket={selectedTicket}/>)}
       <div className="py-4">
-        <h1 className="font-bold text-2xl text-white">Support Tickets</h1>
+        <h1 className="font-bold text-2xl text-black">Support Tickets</h1>
       </div>
 
-      <div className="flex-1 flex flex-col bg-[#1E1E2D] border border-gray-700 rounded-md">
-        <div className="p-[2vw] flex flex-col md:flex-row items-center justify-between">
-          <div className="flex items-center gap-2 px-4 py-2 border-2 border-gray-600 rounded-md bg-[#33333C]">
-            <Search size={17} style={{ color: 'gray' }} />
+      <div className="flex-1 flex flex-col bg-white border border-gray-600 rounded-t-lg">
+        <div className=" flex flex-col md:flex-row items-center justify-between p-4 ">
+ 
             <input
-              className="md:w-64 text-white bg-transparent focus:outline-none"
+              className="w-full md:w-1/2 px-4 py-2 text-gray-700 border border-gray-600 rounded-md focus:outline-none"
               placeholder="Search Tickets"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-          </div>
+       
 
           <button
             className="flex items-center gap-2 px-4 py-2 font-md rounded-md bg-red-600 text-white hover:bg-red-700"
@@ -143,13 +142,16 @@ export default function Support() {
 
         <hr className="text-gray-300 mt-4" />
 
-        <div className="overflow-x-auto p-4">
-          <table className="min-w-full border border-gray-700 text-sm">
+       
+      </div>
+
+       <div className="bg-white border-1 border-gray-700 rounded-b-lg overflow-x-auto  py-2  ">
+          <table className="min-w-full text-black px-2">
             <thead className="bg-[#1e2235] text-white">
               {table.getHeaderGroups().map(headerGroup => (
                 <tr key={headerGroup.id}>
                   {headerGroup.headers.map(header => (
-                    <th key={header.id} className="p-3 border border-gray-700 text-left font-semibold">
+                    <th key={header.id} className="px-4 py-3 text-black border-1 bg-gray-200 text-left font-semibold">
                       {flexRender(header.column.columnDef.header, header.getContext())}
                     </th>
                   ))}
@@ -159,9 +161,9 @@ export default function Support() {
 
             <tbody>
               {table.getRowModel().rows.map(row => (
-                <tr key={row.id} className="hover:bg-[#25293f]  transition">
+                <tr key={row.id} className="hover:bg-blue-50  transition">
                   {row.getVisibleCells().map(cell => (
-                    <td key={cell.id} className="p-3 border text-white border-gray-700">
+                    <td key={cell.id} className="p-3 border text-black border-gray-700">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
@@ -177,7 +179,6 @@ export default function Support() {
             </tbody>
           </table>
         </div>
-      </div>
     </div>
   );
 }

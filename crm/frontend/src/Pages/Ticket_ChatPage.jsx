@@ -7,12 +7,14 @@ import { fetchTicket } from '../redux/features/ticketSlice';
 import { updateTicket } from '../redux/features/ticketSlice';
 import { Navigate } from 'react-router-dom';
 import {toast} from 'react-toastify'
-const socket = io(`${import.meta.env.VITE_API_BASE_URL}`, {
-  withCredentials: true,
-});
+import socket from '../../config/socket';
+// const socket = io(`${import.meta.env.VITE_API_BASE_URL}`, {
+//   withCredentials: true,
+// });
 
 const Ticket_ChatPage = () => {
   const { id } = useParams();
+  console.log(id)
   const dispatch = useDispatch();
   const tickets = useSelector((state) => state.ticket.tickets);
   console.log(tickets)
@@ -47,10 +49,9 @@ const Ticket_ChatPage = () => {
   }, [ticketId]);
 
 useEffect(() => {
-  if (chatMessages.length > 0) {
-    setMessages((prev) => [...prev, ...chatMessages]);
-  }
-}, []);
+  setMessages(chatMessages || []);
+}, [chatMessages]);
+
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -86,14 +87,14 @@ if(updateTicket.fulfilled.match(result)){
 
   return (
     <>
-    <div className='flex items-start  mt-10'>
+    <div className='flex flex-col md:flex-row items-start  mt-5'>
 
         {/* left side */}
-          <div className=" w-3xl  p-4 bg-[#1E1E2D]  rounded-lg shadow-lg text-white">
+          <div className="w-full md:w-3xl  p-4 bg-gray-50  rounded-lg shadow-lg text-black">
       <button onClick={()=> navigate('/support')} className="text-blue-400 text-sm mb-2 hover:underline cursor-pointer">&larr; Back to Tickets</button>
       <h2 className="text-2xl font-bold mb-4">{openTicket?.title}</h2>
 
-      <div className="bg-[#1E1E2D] h-[400px] overflow-y-auto p-4 rounded-md space-y-4 shadow-inner">
+      <div className="bg-gray-50  h-[400px] overflow-y-auto p-4 rounded-md space-y-4 shadow-inner">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-gray-500 h-full">
             <img
@@ -145,11 +146,11 @@ if(updateTicket.fulfilled.match(result)){
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-          className="flex-1 px-4 py-2 rounded-md bg-[#2A2A3B] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
+          className="flex-1 px-4 py-2 rounded-md bg-gray-50 border-1 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
         />
         <button
           onClick={handleSend}
-          className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-md text-white font-medium"
+          className="bg-blue-500 border-1  hover:bg-blue-700 px-4 py-2 rounded-md text-white font-medium"
         >
           Send
         </button>
@@ -159,7 +160,7 @@ if(updateTicket.fulfilled.match(result)){
         {/* right side */}
 
 
-         <div className="max-w-sm mx-auto p-4 bg-[#1E1E2D] rounded-lg shadow border space-y-4 font-sans">
+         <div className="max-w-sm mx-auto p-4 bg-gray-50 border-1 rounded-lg shadow border space-y-4 font-sans">
       {/* Action Buttons */}
       <div className="space-y-2">
         <button onClick={()=>changeTicket_Status("Resolved", ticketId)} className="w-full border border-green-500 text-green-600 font-semibold py-2 rounded-lg hover:bg-green-50 cursor-pointer">

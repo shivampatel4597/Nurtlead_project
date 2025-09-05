@@ -1,6 +1,7 @@
 import React from "react";
 import Navbar from "./navbar";
 import { Outlet } from "react-router-dom";
+import Footer from "./Footer";
 
 
 
@@ -12,6 +13,7 @@ const Public_Layout = () => {
 <main className=" min-h-screen">
 <Outlet/>
 </main>
+<Footer/>
 </>
   )
 }

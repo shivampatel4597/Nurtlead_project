@@ -90,10 +90,10 @@ const stats = [
 ];
 
 const superAdminStats = [
-  { title: 'Registered Companies', value: totalCompanies?.length || 0, bg: 'bg-blue-400', icon: <Building2 size={68} color="white" /> },
-  { title: 'Active Companies', value: totalActive_companies?.length || 0, bg: 'bg-green-500', icon: <Users size={68} color="white"  /> },
-  { title: 'Total Leads', value: totalLeads?.length || 0, bg: 'bg-purple-500', icon: <UserCheck size={68} color="white"  /> },
-    { title: 'Support Tickets', value: totalTickets?.length || 0, bg: 'bg-yellow-500', icon: <Tickets size={68} color="white"  /> },
+  { title: 'Registered Companies', value: totalCompanies?.length || 0, bg: 'bg-blue-400',    borderColor: 'border-blue-500', icon: <Building2 size={68} color="white" /> },
+  { title: 'Active Companies', value: totalActive_companies?.length || 0, bg: 'bg-green-500',    borderColor: 'border-green-500',  icon: <Users size={68} color="white"  /> },
+  { title: 'Total Leads', value: totalLeads?.length || 0, bg: 'bg-purple-500',    borderColor: 'border-purple-700',  icon: <UserCheck size={68} color="white"  /> },
+    { title: 'Support Tickets', value: totalTickets?.length || 0, bg: 'bg-yellow-500',    borderColor: 'border-yellow-500',  icon: <Tickets size={68} color="white"  /> },
 ];
 
 

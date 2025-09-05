@@ -1,23 +1,18 @@
-import React, { useState, useEffect } from "react";
-import { useRef } from "react";
-import { useForm, Controller, set } from "react-hook-form";
+import React, { useRef } from "react";
+import { useForm, Controller } from "react-hook-form";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
-import { registerCompanies, fetchCompanies } from "../redux/features/companySlice";
+import {
+  registerCompanies,
+  fetchCompanies,
+} from "../redux/features/companySlice";
 import { Country, State, City } from "country-state-city";
 import Imageupload from "./Imageupload";
-
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-} from "@/components/ui/card";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import {Textarea} from "@/components/ui/textarea"
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectTrigger,
@@ -28,69 +23,34 @@ import {
 
 const AddCompany = ({ showRightSide, setShowRightSide }) => {
   const dispatch = useDispatch();
-  const { register, handleSubmit, setValue,control,  reset, watch } = useForm();
-const profileImage = useRef(null)
- const country = watch('country')
- const state = watch("state")
- const city = watch("city")
+  const { register, handleSubmit, setValue, control, reset, watch } = useForm();
 
-   console.log(country, state)
+  const profileImage = useRef(null);
 
-  const [countryList, setCountryList] = useState([]);
-  const [stateList, setStateList] = useState([]);
-  const [cityList, setCityList] = useState([]);
-console.log(countryList)
-console.log(stateList)
-  useEffect(()=>{
-    setCountryList(Country.getAllCountries())
-  },[])
+  const country = watch("country");
+  const state = watch("state");
 
-  useEffect(()=>{
-
-    if(country){
-      console.log(State.getStatesOfCountry(country))
-  setStateList(State.getStatesOfCountry(country))
-    }
-  
-  },[country])
-
-  useEffect(()=>{
-    if(state && country){
-      const cities = City.getCitiesOfState(country, state)
-      setCityList(cities)
-    }
-
-  }, [state])
-
-  const handleProfileImage = (file)=>{
-    console.log(file)
-profileImage.current = file
-  }
-
-  // fom submit
+  const handleProfileImage = (file) => {
+    profileImage.current = file;
+  };
 
   const onSubmit = async (data) => {
-  if (!profileImage.current) {
-    toast.error("Please select a profile image first");
-    return;
-  }
+    if (!profileImage.current) {
+      toast.error("Please select a profile image first");
+      return;
+    }
 
-  const countryObj = Country.getCountryByCode(data.country);
-  const stateObj = State.getStateByCodeAndCountry(data.state, data.country);
+    const formData = new FormData();
+    formData.append("profileImage", profileImage.current);
 
-  const formData = new FormData();
-  formData.append("profileImage", profileImage.current);
+    Object.entries({
+      ...data,
+      country: data.country,
+      state: data.state,
+    }).forEach(([key, value]) => {
+      formData.append(key, value);
+    });
 
-  // Append all other fields
-  Object.entries({
-    ...data,
-    country: countryObj?.name || data.country,
-    state: stateObj?.name || data.state
-  }).forEach(([key, value]) => {
-    formData.append(key, value);
-  });
-
-  // dispatch action
     const result = await dispatch(registerCompanies(formData));
 
     if (registerCompanies.fulfilled.match(result)) {
@@ -101,8 +61,7 @@ profileImage.current = file
     } else {
       toast.error(result.payload?.message || "Something went wrong.");
     }
-};
-
+  };
 
   return (
     <div
@@ -118,17 +77,22 @@ profileImage.current = file
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div>
-    <Imageupload handleProfileImage={handleProfileImage}/>
-        </div>
+        {/* Profile Image Upload */}
+        <Imageupload handleProfileImage={handleProfileImage} />
+
+        {/* Name + Company Name */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="name" className="mb-2">Name</Label>
+            <Label htmlFor="name" className="mb-2">
+              Name
+            </Label>
             <Input {...register("name")} id="name" placeholder="Enter name" />
           </div>
 
           <div>
-            <Label htmlFor="companyName" className="mb-2">Company Name</Label>
+            <Label htmlFor="companyName" className="mb-2">
+              Company Name
+            </Label>
             <Input
               {...register("companyName")}
               id="companyName"
@@ -137,9 +101,12 @@ profileImage.current = file
           </div>
         </div>
 
+        {/* Username + Password */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="userName" className="mb-2">Username</Label>
+            <Label htmlFor="userName" className="mb-2">
+              Username
+            </Label>
             <Input
               {...register("userName")}
               id="userName"
@@ -148,7 +115,9 @@ profileImage.current = file
           </div>
 
           <div>
-            <Label htmlFor="password" className="mb-2">Password</Label>
+            <Label htmlFor="password" className="mb-2">
+              Password
+            </Label>
             <Input
               {...register("password")}
               type="password"
@@ -158,8 +127,11 @@ profileImage.current = file
           </div>
         </div>
 
+        {/* Email */}
         <div>
-          <Label htmlFor="email" className="mb-2">Email</Label>
+          <Label htmlFor="email" className="mb-2">
+            Email
+          </Label>
           <Input
             {...register("email")}
             type="email"
@@ -168,9 +140,12 @@ profileImage.current = file
           />
         </div>
 
+        {/* Website + Phone */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="website" className="mb-2">Website</Label>
+            <Label htmlFor="website" className="mb-2">
+              Website
+            </Label>
             <Input
               {...register("website")}
               id="website"
@@ -179,7 +154,9 @@ profileImage.current = file
           </div>
 
           <div>
-            <Label htmlFor="phone" className="mb-2">Phone</Label>
+            <Label htmlFor="phone" className="mb-2">
+              Phone
+            </Label>
             <Input
               {...register("phone", {
                 required: "Phone number is required",
@@ -191,8 +168,11 @@ profileImage.current = file
           </div>
         </div>
 
+        {/* Address */}
         <div>
-          <Label htmlFor="address" className="mb-2">Address</Label>
+          <Label htmlFor="address" className="mb-2">
+            Address
+          </Label>
           <Textarea
             {...register("address")}
             id="address"
@@ -200,86 +180,115 @@ profileImage.current = file
           />
         </div>
 
-{/* for country state city */}
-   <div className="grid grid-cols-3 gap-4">
-              <div className="">
-          <Label className="mb-2">Country</Label>
-         
-              <Select onValueChange={(val)=>setValue("country", val)} value={country || ''}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select country" />
-                </SelectTrigger>
-                <SelectContent>
-                  {countryList&& countryList.map((c)=>(
-                <SelectItem key={c.isoCode} value={c.isoCode}>{c.name}</SelectItem>
-                  ))}
-                
-                 
-                </SelectContent>
-              </Select>
-       
-  
-        </div>
+        {/* Country, State, City */}
+        <div className="grid grid-cols-3 gap-4">
+          {/* Country */}
+          <div>
+            <Label className="mb-2">Country</Label>
+            <Controller
+              name="country"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  onValueChange={(val) => {
+                    field.onChange(val);
+                    setValue("state", "");
+                    setValue("city", "");
+                  }}
+                  value={field.value || ""}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select country" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Country.getAllCountries().map((c) => (
+                      <SelectItem key={c.isoCode} value={c.isoCode}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </div>
 
+          {/* State */}
           <div>
             <Label className="mb-2">State</Label>
-       
-                <Select onValueChange={(val)=>setValue("state", val)} value={state || ""} >
+            <Controller
+              name="state"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  onValueChange={(val) => {
+                    field.onChange(val);
+                    setValue("city", "");
+                  }}
+                  value={field.value || ""}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Select state" />
                   </SelectTrigger>
                   <SelectContent>
-
-             {stateList&& stateList.map((s)=>(
-                <SelectItem key={s.isoCode} value={s.isoCode}>{s.name}</SelectItem>
-                  ))}
-                    
+                    {country &&
+                      State.getStatesOfCountry(country).map((s) => (
+                        <SelectItem key={s.isoCode} value={s.isoCode}>
+                          {s.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
-    
+              )}
+            />
           </div>
 
+          {/* City */}
           <div>
             <Label className="mb-2">City</Label>
-     
-                <Select onValueChange={(val)=> setValue("city", val)} value={city || ""}>
+            <Controller
+              name="city"
+              control={control}
+              render={({ field }) => (
+                <Select onValueChange={field.onChange} value={field.value || ""}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select city" />
                   </SelectTrigger>
                   <SelectContent>
-              
-             {cityList&& cityList.map((c)=>(
-                <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
-                  ))}
-                   
+                    {country &&
+                      state &&
+                      City.getCitiesOfState(country, state).map((c) => (
+                        <SelectItem key={c.name} value={c.name}>
+                          {c.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
-     
+              )}
+            />
           </div>
         </div>
 
-      
-      {/* for plan type */}
+        {/* Status, Plan Type, Plan */}
         <div className="grid grid-cols-3 gap-4">
-              <div>
-          <Label className="mb-2">Status</Label>
-          <Controller
-            name="status"
-            control={control}
-            render={({ field }) => (
-              <Select onValueChange={field.onChange} value={field.value}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="inactive">Inactive</SelectItem>
-                  <SelectItem value="suspended">Suspended</SelectItem>
-                </SelectContent>
-              </Select>
-            )}
-          />
-        </div>
+          <div>
+            <Label className="mb-2">Status</Label>
+            <Controller
+              name="status"
+              control={control}
+              render={({ field }) => (
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
+                    <SelectItem value="suspended">Suspended</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </div>
 
           <div>
             <Label className="mb-2">Plan Type</Label>
@@ -322,6 +331,7 @@ profileImage.current = file
           </div>
         </div>
 
+        {/* Buttons */}
         <div className="flex justify-end gap-4 pt-4">
           <Button variant="destructive" type="button" onClick={() => reset()}>
             Cancel

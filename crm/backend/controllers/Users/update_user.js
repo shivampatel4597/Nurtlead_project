@@ -1,4 +1,4 @@
-const { findByIdAndUpdate } = require("../../models/user_Auth_Model")
+// const { findByIdAndUpdate } = require("../../models/user_Auth_Model")
 const user = require("../../models/user_Model")
 
 const updateUser = async(req, res)=>{

@@ -15,46 +15,54 @@ const Navbar = () => {
   };
 
   return (
-    <nav className=" bg-white  text-black border-b border-gray-800 px-6 py-3 shadow-lg">
+    <nav className=" fixed top-0 w-full bg-gray-50  text-black border-b border-gray-200 px-13 py-3 shadow-lg">
       <div className="max-w-7xl mx-auto flex justify-between items-center">
         {/* Logo */}
         <div className="text-2xl font-extrabold tracking-wide cursor-pointer">
-          CRM <span className="italic text-gray-500 font-medium">Dashboard</span>
+       <span className=" text-black font-medium">Scalo</span>
         </div>
 
         {/* Desktop Menu */}
-        <ul className="hidden md:flex gap-8 text-lg font-medium">
+        <ul className="hidden md:flex gap-8 text-sm text-gray-600 font-medium">
           <li>
             <Link to="/dashboard" className="hover:text-blue-400 transition">
               Dashboard
             </Link>
           </li>
           <li>
-            <Link to="/clients" className="hover:text-blue-400 transition">
-              Clients
+            <Link to="/services" className="hover:text-blue-400 transition">
+            Services
             </Link>
           </li>
           <li>
-            <Link to="/reports" className="hover:text-blue-400 transition">
-              Reports
+            <Link to="/dashboard" className="hover:text-blue-400 transition">
+             Get Started
             </Link>
           </li>
-          <li>
-            <Link to="/settings" className="hover:text-blue-400 transition">
-              Settings
-            </Link>
-          </li>
+       
+         
         </ul>
 
-        {/* Action Buttons */}
+<div className="flex">
+ {/* Action Buttons */}
         <div className="hidden md:flex items-center gap-4">
           <button
             onClick={() => navigate("/signin")}
-            className="px-5 py-2 bg-blue-500 hover:bg-blue-600 rounded-full font-semibold transition"
+            className="px-5 py-2 text-black text-sm  rounded-full font-semibold transition"
           >
-            Log In
+           Sign In
           </button>
         </div>
+   <div className="hidden md:flex items-center gap-4">
+          <button
+          
+            className="px-5 py-2 bg-black text-white text-sm rounded-md font-semibold transition"
+          >
+            Start Free Trial
+          </button>
+        </div>
+</div>
+       
 
         {/* Mobile Menu Button */}
         <button
@@ -80,11 +88,11 @@ const Navbar = () => {
             </li>
             <li>
               <Link
-                to="/clients"
+                to="/services"
                 className="hover:text-blue-400 transition"
                 onClick={() => setIsOpen(false)}
               >
-                Clients
+                Services
               </Link>
             </li>
             <li>
@@ -124,3 +132,5 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
+

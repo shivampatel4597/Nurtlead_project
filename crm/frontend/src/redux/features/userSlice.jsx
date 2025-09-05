@@ -23,6 +23,7 @@ export const createUserEmployee = createAsyncThunk('users/create_employee',    a
 });
   
 export const updateUser = createAsyncThunk('users/update', async ({ id, update }) => {
+
   const res = await axiosInstance.put(`/users/${id}`, update);
   return res.data;
 });
@@ -30,7 +31,9 @@ export const updateUser = createAsyncThunk('users/update', async ({ id, update }
 
 export const updateProfile = createAsyncThunk('user/updateProfile', async(profileData)=>{
   console.log(profileData)
-  const res = await axiosInstance.put('/users/update_profile', profileData)
+  const res = await axiosInstance.put('/users/update_profile', profileData,  {
+    headers :{'Content-Type': 'multipart/form-data'}
+})
   return res.data
 })
 

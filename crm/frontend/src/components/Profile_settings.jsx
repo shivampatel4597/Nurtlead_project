@@ -9,18 +9,34 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useNavigate } from 'react-router-dom'
 import { User, CreditCard, Users, Package ,  LogOut } from "lucide-react"  // example icons
-
-
+import { useDispatch } from 'react-redux'
+import { logout } from '../redux/features/authSlice'
+import { toast } from 'react-toastify'
 const Profile_settings = ({ user_info }) => {
   const navigate = useNavigate()
-  if (!user_info?.image) return null
-   console.log(user_info.image)
+  const dispatch = useDispatch()
+  console.log(user_info)
+  if (!user_info?.imageKit) return null
+
+  const handleLogout = async()=>{
+   const result = await dispatch(logout())
+       navigate('/')
+
+   if(logout.fulfilled.match(result)){
+      
+    toast.success(result.payload.message)
+    
+   }else{
+     toast.error(result.payload?.message)
+   }
+     
+  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <img
           className="w-10 h-10 rounded-full cursor-pointer"
-          src={user_info.image}
+          src={user_info.imageKit}
           alt="User profile"
         />
       </DropdownMenuTrigger>
@@ -34,7 +50,7 @@ const Profile_settings = ({ user_info }) => {
         <div className="flex items-center gap-3 border p-2 rounded-md bg-gray-100">
           <img
             className="w-10 h-10 rounded-full"
-            src={user_info.image}
+            src={user_info.imageKit}
             alt="User profile"
           />
           <div>
@@ -66,7 +82,7 @@ const Profile_settings = ({ user_info }) => {
         </DropdownMenuItem>
     
         <DropdownMenuSeparator className="mt-5 mb-3" />
-   <DropdownMenuItem  className="flex items-center gap-2 text-semibold text-base text-red-500">
+   <DropdownMenuItem onClick={handleLogout}  className="flex items-center gap-2 text-semibold text-base text-red-500">
           <LogOut  size={17} color="red" />
           <span className='hover:text-red-500'>Sign Out</span>
         </DropdownMenuItem>

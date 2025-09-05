@@ -65,7 +65,7 @@ export default function PerformanRangeSelector({name,  onRangeChange }) {
   }
 
   return (
-    <div className="rounded flex lg:items-center gap-9 mt-3 justify-between space-x-2 text-sm px-2 ">
+    <div className="rounded flex lg:items-center gap-9 mt-3 justify-between space-x-2 text-sm px-2  ">
       {/* Quick Range Dropdown */}
       <Select value={selectedRange} onValueChange={handlePresetChange}>
         <SelectTrigger className="lg:w-[125px] lg:text-lg text-black bg-white shadow-md shadow-gray-400">
@@ -81,7 +81,7 @@ export default function PerformanRangeSelector({name,  onRangeChange }) {
       </Select>
 
       {/* Custom Date Pickers */}
-      <div className="flex gap-2 ">
+      <div className="flex flex-col lg:flex-row gap-2 ">
         {/* From Date */}
         <div className="flex flex-col gap-1">
 
@@ -92,7 +92,7 @@ export default function PerformanRangeSelector({name,  onRangeChange }) {
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
-                className="w-40 justify-between font-normal bg-white text-black shadow-md shadow-gray-400"
+                className="w-30 justify-between font-normal bg-white text-black shadow-md shadow-gray-400"
               >
                 {customRange.from
                   ? customRange.from.toLocaleDateString()
@@ -124,7 +124,7 @@ export default function PerformanRangeSelector({name,  onRangeChange }) {
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
-                className="w-40 justify-between font-normal bg-white text-black shadow-md shadow-gray-400"
+                className="w-30 justify-between font-normal bg-white text-black shadow-md shadow-gray-400"
               >
                 {customRange.to
                   ? customRange.to.toLocaleDateString()

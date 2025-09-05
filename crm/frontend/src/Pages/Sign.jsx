@@ -14,7 +14,9 @@ const Sign = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [eye, setEye] = useState(false);
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm();
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({defaultValues:{
+    email:"", password:""
+  }});
   const token = useSelector(state => state.auth.access_token);
   const role = useSelector(state => state.auth.role);
 
@@ -32,7 +34,10 @@ const Sign = () => {
 
     if (login.fulfilled.match(result)) {
       toast.success(result.payload.message);
-      navigate('/dashboard', { replace: true });
+      reset({email:"", password:""})
+   setTimeout(() => {
+    navigate('/dashboard', { replace: true });
+  }, 150); 
     } else {
       toast.error(result.payload?.message || "Login failed");
     }

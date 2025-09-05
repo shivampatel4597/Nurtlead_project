@@ -41,10 +41,12 @@ dispatch(getCalendarEvents())
 
     {/* notification */}
 
-{user_info.role !== "superadmin" && (<Bell_notification allocatedTask={allocatedTask} />)}
-   {user_info.role !== "superadmin" && (<Calendar_notification calendarEvents={calendarEvents}/>)}
+{/* {user_info.role !== "superadmin" && (<Bell_notification allocatedTask={allocatedTask} />)}
+   {user_info.role !== "superadmin" && (<Calendar_notification calendarEvents={calendarEvents}/>)} */}
+   <Bell_notification allocatedTask={allocatedTask} />
+   <Calendar_notification calendarEvents={calendarEvents}/>
 
-    <div className='lg:block hidden bg-yellow-400 text-white hover:bg-yellow-400/80 p-2 rounded-md cursor-pointer'><Grid2x2Plus  size={20} /> </div>
+    {/* <div className='lg:block hidden bg-yellow-400 text-white hover:bg-yellow-400/80 p-2 rounded-md cursor-pointer'><Grid2x2Plus  size={20} /> </div> */}
      
    
   <Profile_settings user_info= {user_info}/>

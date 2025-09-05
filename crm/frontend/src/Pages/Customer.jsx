@@ -14,7 +14,7 @@ import { useNavigate } from "react-router-dom";
 
 import ViewCustomer from "../components/viewCustomer";
 import { rolePermissions } from "../config/permissions";
-
+import { format } from "date-fns";
 const columnHelper = createColumnHelper();
 
 const Customer = () => {
@@ -53,10 +53,21 @@ const Customer = () => {
 
   // Columns
   const columns = useMemo(() => [
-    columnHelper.accessor("createdAt", {
-      header: "Date",
-      cell: info => new Date(info.getValue()).toLocaleDateString('en-GB')
-    }),
+  columnHelper.accessor("createdAt", {
+       header: "Date",
+       cell: info => {
+         const date = new Date(info.getValue());
+         return format(date, "dd-MM-yyyy")
+       }
+     }),
+        columnHelper.accessor("createdAt", {
+             id: "createdAtTime",
+             header: "Time",
+             cell: (info) => {
+               const date = new Date(info.getValue());
+               return format(date, "hh:mm a")
+             },
+           }),
     columnHelper.accessor("name", { header: "Name", cell: info => info.getValue() }),
     columnHelper.accessor("email", { header: "Email", cell: info => info.getValue() }),
     columnHelper.accessor("phone", { header: "Phone", cell: info => info.getValue() }),
@@ -166,85 +177,112 @@ const Customer = () => {
 
   return (
     <>
-      {/* Search Input */}
-      <div className="py-[2vw] px-[1vw] bg-[#1F2937] border-2 border-gray-600 rounded-md flex items-center justify-between">
-        <div className='w-1/2 p-2'>
-          <input
-            type='text'
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className='w-2/3 bg-gray-900 py-2 px-3 rounded-md text-white focus:outline-none'
-            placeholder='Search'
-          />
-        </div>
-      </div>
+    {/* Search Input */}
+
+  <div className='px-3 py-4  border border-gray-700 rounded-t-lg flex md:flex-row  items-center justify-between'>
+    <input
+      type='text'
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+      className='w-1/2 px-4 py-1  text-gray-700 border border-gray-600 rounded-md focus:outline-none'
+      placeholder='Search'
+    />
+  </div>
 
       {/* Right Sidebar Viewer */}
 
 <ViewCustomer showRightSidebar={showRightSidebar} setShowRightSidebar={setShowRightSidebar} selectedUser={selectedUser}/>
-      {/* Table */}
-      <div className="w-full mt-15 bg-[#1F2937] p-[2vw] rounded-xl overflow-x-auto">
-        <table className="min-w-full text-[#9CA3AF]">
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id} className="bg-[#374151] px-4 py-2 text-white">
-                    {flexRender(header.column.columnDef.header, header.getContext())}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-         <tbody>
-  {table.getRowModel().rows.length === 0 ? (
-    <tr>
-      <td colSpan={columns.length} className="text-center py-4 text-white font-bold text-3xl">
-        No customers found.
-      </td>
-    </tr>
-  ) : (
-    table.getRowModel().rows.map(row => (
-      <tr key={row.id}>
-        {row.getVisibleCells().map(cell => (
-          <td key={cell.id} className="border-1 px-4 py-2 whitespace-nowrap">
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+<div className="bg-white border-1 border-gray-700 rounded-b-lg overflow-x-auto  py-2 ">
+  <table className="min-w-full text-gray-700">
+    <thead>
+      {table.getHeaderGroups().map(headerGroup => (
+        <tr key={headerGroup.id}>
+          {headerGroup.headers.map(header => (
+            <th key={header.id} className="bg-gray-200  px-4 py-2 text-black font-semibold border border-gray-300">
+              {flexRender(header.column.columnDef.header, header.getContext())}
+            </th>
+          ))}
+        </tr>
+      ))}
+    </thead>
+    <tbody>
+      {table.getRowModel().rows.length === 0 ? (
+        <tr>
+          <td colSpan={columns.length} className="text-center py-4 text-gray-500 font-bold text-xl">
+            No customers found.
           </td>
-        ))}
-      </tr>
-    ))
-  )}
-</tbody>
+        </tr>
+      ) : (
+        table.getRowModel().rows.map(row => (
+          <tr key={row.id} className="hover:bg-blue-50">
+            {row.getVisibleCells().map(cell => (
+              <td key={cell.id} className="border px-4 py-2 whitespace-nowrap">
+                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+              </td>
+            ))}
+          </tr>
+        ))
+      )}
+    </tbody>
+  </table>
 
-        </table>
+ 
+</div>
+    {/* Pagination */}
+  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between items-center gap-3 py-4 text-white">
+  {/* Page Controls */}
+  <div className="flex flex-wrap gap-1 items-center justify-center">
+    <button
+      onClick={() => table.setPageIndex(0)}
+      disabled={!table.getCanPreviousPage()}
+      className="w-10 px-2 py-1 bg-gray-700 rounded disabled:opacity-50 text-sm"
+    >
+      {"<<"}
+    </button>
+    <button
+      onClick={() => table.previousPage()}
+      disabled={!table.getCanPreviousPage()}
+      className="w-14 px-2 py-1 border border-black text-black rounded disabled:opacity-50 text-sm"
+    >
+      Prev
+    </button>
+    <span className="text-black text-sm whitespace-nowrap">
+      Page <strong>{table.getState().pagination.pageIndex + 1}</strong> of{" "}
+      {table.getPageCount()}
+    </span>
+    <button
+      onClick={() => table.nextPage()}
+      disabled={!table.getCanNextPage()}
+      className="w-14 px-2 py-1 border border-black text-black rounded disabled:opacity-50 text-sm"
+    >
+      Next
+    </button>
+    <button
+      onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+      disabled={!table.getCanNextPage()}
+      className="w-10 px-2 py-1 border border-black text-black rounded disabled:opacity-50 text-sm"
+    >
+      {">>"}
+    </button>
+  </div>
 
-        {/* Pagination Controls */}
-        <div className="flex items-center justify-between mt-4 text-white px-4">
-          <div className="flex items-center gap-2">
-            <button onClick={() => table.setPageIndex(0)} disabled={!table.getCanPreviousPage()} className="px-3 py-1 bg-gray-700 rounded disabled:opacity-50">{"<<"}</button>
-            <button onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} className="px-3 py-1 bg-gray-700 rounded disabled:opacity-50">Previous</button>
-            <span>
-              Page <strong>{table.getState().pagination.pageIndex + 1} of {table.getPageCount()}</strong>
-            </span>
-            <button onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} className="px-3 py-1 bg-gray-700 rounded disabled:opacity-50">Next</button>
-            <button onClick={() => table.setPageIndex(table.getPageCount() - 1)} disabled={!table.getCanNextPage()} className="px-3 py-1 bg-gray-700 rounded disabled:opacity-50">{">>"}</button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span>Show</span>
-            <select
-              value={table.getState().pagination.pageSize}
-              onChange={(e) => table.setPageSize(Number(e.target.value))}
-              className="bg-gray-700 rounded text-white px-2 py-1"
-            >
-              {[5, 10, 20, 30, 50].map((size) => (
-                <option key={size} value={size}>{size}</option>
-              ))}
-            </select>
-            <span>rows</span>
-          </div>
-        </div>
-      </div>
+  {/* Page Size Selector */}
+  <div className="flex items-center gap-2">
+    <span className="text-black text-sm">Show</span>
+    <select
+      value={table.getState().pagination.pageSize}
+      onChange={(e) => table.setPageSize(Number(e.target.value))}
+      className="bg-white text-black border border-black rounded px-2 py-1 text-sm"
+    >
+      {[5, 10, 20, 30, 50].map((size) => (
+        <option key={size} value={size}>
+          {size}
+        </option>
+      ))}
+    </select>
+    <span className="text-black text-sm">rows</span>
+  </div>
+</div>
     </>
   );
 };
