@@ -274,7 +274,7 @@ function App() {
 
 <Route path="/profile_edit" element={
 
-  <Role_protectedroute allowedRoles={["admin"]}>
+  <Role_protectedroute allowedRoles={["superadmin","admin"]}>
 <ProfileEdit/>
   </Role_protectedroute>
 }/>
