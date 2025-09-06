@@ -52,12 +52,24 @@ const imagekit = new ImageKit({
       role: "admin",
     })
 
-       // Upload buffer to ImageKit
-    const uploadResponse = await imagekit.upload({
+    let uploadResponse
+
+    if(req.file){
+     // Upload buffer to ImageKit
+     uploadResponse = await imagekit.upload({
       file: req.file.buffer,
       fileName: req.file.originalname,
       folder: "/uploads", // optional folder
     }); 
+
+    }else{
+      uploadResponse = {
+        url:"https://ik.imagekit.io/scalowebsociatein/user_default.jpg?updatedAt=1757148965006",
+          fileId: null,
+      }
+    }
+
+  
 
     // 4. Create company linked to user
     const companyCreated = await new Company({

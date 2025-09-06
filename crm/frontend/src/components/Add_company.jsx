@@ -8,11 +8,12 @@ import {
 } from "../redux/features/companySlice";
 import { Country, State, City } from "country-state-city";
 import Imageupload from "./Imageupload";
-
+import { Eye, EyeOff } from "lucide-react"
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import user_default from "../assets/user_default.jpg"
 import {
   Select,
   SelectTrigger,
@@ -23,6 +24,7 @@ import {
 
 const AddCompany = ({ showRightSide, setShowRightSide }) => {
   const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = React.useState(false)
 
   const dispatch = useDispatch();
   const { register, handleSubmit, setValue, control, reset, watch, formState:{errors} } = useForm();
@@ -33,21 +35,22 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
   const state = watch("state");
 
   const handleProfileImage = (file) => {
-    profileImage.current = file;
+    profileImage.current = file;  
   };
 
   const onSubmit = async (data) => {
 
      console.log(data)
-    if (!profileImage.current) {
-      toast.error("Please select a profile image first");
-      return;
-    }
+
   setLoading(true); // ⏳ start loader here
  try{
-
-    const formData = new FormData();
-    formData.append("profileImage", profileImage.current);
+ const formData = new FormData();
+   
+ 
+    if(profileImage.current){
+        formData.append("profileImage", profileImage.current);
+    }
+  
 
     Object.entries({
       ...data,
@@ -143,21 +146,40 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
               )}
             
           </div>
+    <div className="space-y-2">
+      <Label htmlFor="password">Password</Label>
+      <div className="relative">
+        {/* Password Input */}
+        <Input
+          {...register("password", { required: "Password is required" })}
+          type={showPassword ? "text" : "password"}
+          id="password"
+          placeholder="Enter your password"
+          className="pr-10" // extra padding so text doesn't overlap with icon
+        />
 
-          <div>
-            <Label htmlFor="password" className="mb-2">
-              Password
-            </Label>
-            <Input
-              {...register("password", {required:"Password is required"})}
-              type="password"
-              id="password"
-              placeholder="Enter password"
-            />
-                 {errors.password && (
-                <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
-              )}
-          </div>
+        {/* Eye Toggle Button */}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 p-0 text-gray-500 hover:text-gray-700"
+          onClick={() => setShowPassword(!showPassword)}
+          tabIndex={-1}
+        >
+          {showPassword ? (
+            <Eye className="h-4 w-4" />
+          ) : (
+            <EyeOff className="h-4 w-4" />
+          )}
+        </Button>
+      </div>
+
+      {/* Validation Error */}
+      {errors.password && (
+        <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+      )}
+    </div>
         </div>
 
         {/* Email */}

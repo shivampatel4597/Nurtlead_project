@@ -23,6 +23,7 @@ import Imageupload from "../components/Imageupload";
 import { updateProfile } from "../redux/features/userSlice";
 
 export default function ProfileEdit() {
+    const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate()
   const user = useSelector((state) => state.auth.user);
@@ -77,9 +78,12 @@ export default function ProfileEdit() {
   };
 
   const handleSubmitFn = async (data) => {
-    const countryObj = Country.getCountryByCode(data.country);
-    const stateObj = State.getStateByCodeAndCountry(data.state, data.country);
+    // const countryObj = Country.getCountryByCode(data.country);
+    // const stateObj = State.getStateByCodeAndCountry(data.state, data.country);
 
+  setLoading(true); // ⏳ start loader here
+
+    try{
     const formData = new FormData();
 
     // Append profile image if it exists
@@ -113,6 +117,14 @@ export default function ProfileEdit() {
     } else {
       toast.error(result.payload?.message || "Something went wrong.");
     }
+    }
+   catch(error){
+       toast.error("Something went wrong.");
+    }
+    finally {
+       setLoading(false); // ✅ stop loader
+     }
+
   };
 
   return (
@@ -230,8 +242,18 @@ export default function ProfileEdit() {
 
           {/* Action Buttons */}
           <div className="flex justify-end gap-3 mt-8">
-            <Button type="button" variant="outline" onClick = {()=> reset(user)}>Cancel</Button>
-            <Button type="submit" variant="destructive">Save Changes</Button>
+            <Button type="button" variant="outline" disabled={loading} onClick = {()=> reset(user)}>Cancel</Button>
+      {/* Buttons */}
+           <Button type="submit" disabled={loading}>
+      {loading ? (
+        <div className="flex items-center gap-2">
+          <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          Saving...
+        </div>
+      ) : (
+        "Save Company"
+      )}
+    </Button>
           </div>
         </form>
       </CardContent>

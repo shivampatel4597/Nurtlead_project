@@ -18,10 +18,10 @@ const user_Schema = new mongoose.Schema({
     fileId:{type:String},
     phone:{type:String, required:true,unique:true},
 
-    address:{type:String, required:true},
-    country:{type:String, required:true},
-        state:{type:String, required:true},
-            city:{type:String, required:true},
+    address:{type:String, },
+    country:{type:String, },
+        state:{type:String, },
+            city:{type:String, },
     status:{type:String, required:true},
     website:{type:String}
 }, {timestamps:true})

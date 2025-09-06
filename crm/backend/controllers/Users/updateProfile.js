@@ -24,7 +24,7 @@ const imagekit = new ImageKit({
   if(req.file){
 
 //   delete imagekit image
-  if (existingUser?.imageKitImage) {
+  if (existingUser?.fileId) {
     console.log("inside this")
         await imagekit.deleteFile(existingUser.fileId);
       }

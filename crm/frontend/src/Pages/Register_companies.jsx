@@ -10,7 +10,7 @@ import { Search, Plus } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCompanies } from '../redux/features/companySlice';
 import Add_company from '../components/Add_company';
-
+import { format } from 'date-fns';
 const columnHelper = createColumnHelper();
 
 const Register_companies = () => {
@@ -37,13 +37,36 @@ const Register_companies = () => {
         name.includes(searchQuery.toLowerCase()) ||
         companyName.includes(searchQuery.toLowerCase()) ||
         email.includes(searchQuery.toLowerCase()) ||
-    plan.includes(searchQuery.toLowerCase())
+        plan.includes(searchQuery.toLowerCase())
       );
     });
   }, [companies, searchQuery]);
 
   const columns = useMemo(
     () => [
+     columnHelper.accessor("adminDetails.createdAt", {
+  id: "createdAtDate",
+  header: "Date",
+  cell: (info) => {
+    const raw = info.getValue();
+    if (!raw) return "—"; // fallback for missing value
+    const date = new Date(raw);
+    if (isNaN(date)) return "—"; // fallback for invalid value
+    return format(date, "dd-MM-yyyy");
+  },
+}),
+
+columnHelper.accessor("adminDetails.createdAt", {
+  id: "createdAtTime",
+  header: "Time",
+  cell: (info) => {
+    const raw = info.getValue();
+    if (!raw) return "—"; // fallback for missing value
+    const date = new Date(raw);
+    if (isNaN(date)) return "—"; // fallback for invalid value
+    return format(date, "hh:mm a");
+  },
+}),
       columnHelper.accessor('adminDetails.name', {
         header: 'Name',
         cell: (info) => info.getValue(),
@@ -82,97 +105,84 @@ const Register_companies = () => {
 
   return (
     <>
-    <div className='flex flex-col  bg-[#151829] border-1 border-gray-600 p-6 rounded-lg shadow-md'>
 
-  {showRightSide && (
-    <Add_company
-      showRightSide={showRightSide}
-      setShowRightSide={setShowRightSide}
-    />
-  )}
 
-  <div className='py-4'>
-    <h1 className='font-bold text-2xl text-white'>Companies</h1>
-  </div>
+      {showRightSide && (
+        <Add_company
+          showRightSide={showRightSide}
+          setShowRightSide={setShowRightSide}
+        />
+      )}
 
-  <div className='flex-1 flex flex-col  shadow-lg'>
-    <div className='py-4 flex flex-col md:flex-row items-center justify-between gap-4 '>
 
-      {/* Search Bar */}
-      <div className=' flex items-center gap-2 px-4 py-2 border border-gray-600 rounded-md bg-[#1e2235]  w-1/2 shadow-sm'>
-        <Search size={18} className='text-gray-400' />
+
+
+
+      <div className="px-3 py-4  border border-gray-700 rounded-t-lg flex md:flex-row  items-center justify-between">
         <input
-          className='flex-1 text-white bg-transparent focus:outline-none placeholder-gray-400 w-full'
-          placeholder='Search by name, company, or email'
-          type='text'
+          type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-1/2 px-4 py-1  text-gray-700 border border-gray-600 rounded-md focus:outline-none"
+          placeholder="Search"
         />
+
+        {/* Add Company Button */}
+        <button
+          className='w-l/2 flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-red-600 text-white hover:bg-red-700 transition duration-200 shadow-md'
+          onClick={() => setShowRightSide(true)}
+        >
+          <Plus size={16} /> <span>Add Company</span>
+        </button>
       </div>
 
-      {/* Add Company Button */}
-      <button
-        className=' flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-red-600 text-white hover:bg-red-700 transition duration-200 shadow-md'
-        onClick={() => setShowRightSide(true)}
-      >
-        <Plus size={16} /> <span>Add Company</span>
-      </button>
-    </div>
 
-   
 
-     <table className='min-w-full text-[#D1D5DB] text-sm'>
-        <thead className='bg-[#1e2235] text-white'>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <th
-                  key={header.id}
-                  className='px-4 py-3 text-left text-white font-semibold border border-gray-600'
-                >
-                  {flexRender(
-                    header.column.columnDef.header,
-                    header.getContext()
-                  )}
-                </th>
-              ))}
-            </tr>
-          ))}
-        </thead>
 
-        <tbody className='bg-[#181827]'>
-          {table.getRowModel().rows.length > 0 ? (
-            table.getRowModel().rows.map((row) => (
-              <tr key={row.id} className='hover:bg-[#2C2C3A] transition'>
-                {row.getVisibleCells().map((cell) => (
-                  <td
-                    key={cell.id}
-                    className='px-4 py-3 border border-gray-700 whitespace-nowrap'
-                  >
-                    {flexRender(
-                      cell.column.columnDef.cell,
-                      cell.getContext()
-                    )}
-                  </td>
+
+
+
+
+      <div className="bg-white border-1 border-gray-700 rounded-b-lg overflow-x-auto  py-2">
+        <table className="min-w-full text-gray-700">
+          <thead>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <th key={header.id} className="bg-gray-200  px-4 py-2 text-black font-semibold border border-gray-300">
+                    {flexRender(header.column.columnDef.header, header.getContext())}
+                  </th>
                 ))}
               </tr>
-            ))
-          ) : (
-            <tr>
-              <td
-                colSpan={columns.length}
-                className='text-center text-gray-400 py-6'
-              >
-                No companies found.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+            ))}
+          </thead>
+          <tbody>
+            {table.getRowModel().rows.length === 0 ? (
+              <tr>
+                <td colSpan={columns.length} className="text-center py-4 text-gray-500 font-bold text-xl">
+                  No companies found.
+                </td>
+              </tr>
+            ) : (
+              table.getRowModel().rows.map(row => (
+                <tr key={row.id} className="hover:bg-blue-50">
+                  {row.getVisibleCells().map(cell => (
+                    <td key={cell.id} className="border px-4 py-2 whitespace-nowrap">
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
 
 
-  </div>
-</div>
+      </div>
+
+
+      {/* </div> */}
+
 
     </>
   );
