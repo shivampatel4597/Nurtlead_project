@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
@@ -22,8 +22,10 @@ import {
 } from "@/components/ui/select";
 
 const AddCompany = ({ showRightSide, setShowRightSide }) => {
+  const [loading, setLoading] = useState(false);
+
   const dispatch = useDispatch();
-  const { register, handleSubmit, setValue, control, reset, watch } = useForm();
+  const { register, handleSubmit, setValue, control, reset, watch, formState:{errors} } = useForm();
 
   const profileImage = useRef(null);
 
@@ -35,10 +37,14 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
   };
 
   const onSubmit = async (data) => {
+
+     console.log(data)
     if (!profileImage.current) {
       toast.error("Please select a profile image first");
       return;
     }
+  setLoading(true); // ⏳ start loader here
+ try{
 
     const formData = new FormData();
     formData.append("profileImage", profileImage.current);
@@ -51,7 +57,7 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
       formData.append(key, value);
     });
 
-    const result = await dispatch(registerCompanies(formData));
+     const result = await dispatch(registerCompanies(formData));
 
     if (registerCompanies.fulfilled.match(result)) {
       toast.success(result.payload.message);
@@ -61,6 +67,19 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
     } else {
       toast.error(result.payload?.message || "Something went wrong.");
     }
+ }
+ catch(error){
+    toast.error("Something went wrong.");
+ }
+ finally {
+    setLoading(false); // ✅ stop loader
+  }
+
+   
+
+    
+
+   
   };
 
   return (
@@ -86,7 +105,11 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
             <Label htmlFor="name" className="mb-2">
               Name
             </Label>
-            <Input {...register("name")} id="name" placeholder="Enter name" />
+            <Input {...register("name", {required:"Name is required"})} id="name" placeholder="Enter name" />
+            
+             {errors.name && (
+                <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+              )}
           </div>
 
           <div>
@@ -94,10 +117,13 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
               Company Name
             </Label>
             <Input
-              {...register("companyName")}
+              {...register("companyName", {required:"Company is required"})}
               id="companyName"
               placeholder="Enter company name"
             />
+               {errors.companyName && (
+                <p className="text-red-500 text-sm mt-1">{errors.companyName.message}</p>
+              )}
           </div>
         </div>
 
@@ -108,10 +134,14 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
               Username
             </Label>
             <Input
-              {...register("userName")}
+              {...register("userName", {required:"Username is required"})}
               id="userName"
               placeholder="Enter username"
             />
+               {errors.userName && (
+                <p className="text-red-500 text-sm mt-1">{errors.userName.message}</p>
+              )}
+            
           </div>
 
           <div>
@@ -119,11 +149,14 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
               Password
             </Label>
             <Input
-              {...register("password")}
+              {...register("password", {required:"Password is required"})}
               type="password"
               id="password"
               placeholder="Enter password"
             />
+                 {errors.password && (
+                <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+              )}
           </div>
         </div>
 
@@ -133,11 +166,20 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
             Email
           </Label>
           <Input
-            {...register("email")}
+            {...register("email",  {
+                  required: "Email is required",
+                  pattern: {
+                    value: /^[\w-]+@([\w-]+\.)+[\w-]{2,4}$/,
+                    message: "Enter a valid email"
+                  }
+                })}
             type="email"
             id="email"
             placeholder="Enter email"
           />
+           {errors.email && (
+                <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+              )}
         </div>
 
         {/* Website + Phone */}
@@ -147,10 +189,14 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
               Website
             </Label>
             <Input
-              {...register("website")}
+              {...register("website", {required:"website is required"})}
               id="website"
               placeholder="Enter website url"
             />
+            
+             {errors.website && (
+                <p className="text-red-500 text-sm mt-1">{errors.website.message}</p>
+              )}
           </div>
 
           <div>
@@ -165,6 +211,10 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
               id="phone"
               placeholder="Enter phone number"
             />
+
+             {errors.phone && (
+                <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
+              )}
           </div>
         </div>
 
@@ -174,10 +224,13 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
             Address
           </Label>
           <Textarea
-            {...register("address")}
+            {...register("address", { required: "Address number is required"})}
             id="address"
             placeholder="Enter address"
           />
+            {errors.address && (
+                <p className="text-red-500 text-sm mt-1">{errors.address.message}</p>
+              )}
         </div>
 
         {/* Country, State, City */}
@@ -188,7 +241,9 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
             <Controller
               name="country"
               control={control}
-              render={({ field }) => (
+              rules={{required:"country is required"}}
+              render={({ field, fieldState }) => (
+                <>
                 <Select
                   onValueChange={(val) => {
                     field.onChange(val);
@@ -208,6 +263,10 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
                     ))}
                   </SelectContent>
                 </Select>
+                {fieldState.error && (
+        <p className="text-red-500 text-sm">{fieldState.error.message}</p>
+      )}
+      </>  
               )}
             />
           </div>
@@ -218,8 +277,10 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
             <Controller
               name="state"
               control={control}
-              render={({ field }) => (
-                <Select
+              rules={{required:"state is required"}}
+              render={({ field, fieldState }) => (
+                <>
+                     <Select
                   onValueChange={(val) => {
                     field.onChange(val);
                     setValue("city", "");
@@ -238,6 +299,11 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
                       ))}
                   </SelectContent>
                 </Select>
+                           {fieldState.error && (
+        <p className="text-red-500 text-sm">{fieldState.error.message}</p>
+      )}
+                </>
+           
               )}
             />
           </div>
@@ -248,8 +314,10 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
             <Controller
               name="city"
               control={control}
-              render={({ field }) => (
-                <Select onValueChange={field.onChange} value={field.value || ""}>
+                 rules={{required:"city is required"}}
+              render={({ field, fieldState }) => (
+                <>
+                   <Select onValueChange={field.onChange} value={field.value || ""}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select city" />
                   </SelectTrigger>
@@ -263,81 +331,108 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
                       ))}
                   </SelectContent>
                 </Select>
+
+                {fieldState.error && (
+        <p className="text-red-500 text-sm">{fieldState.error.message}</p>
+      )}
+                </>
+             
               )}
             />
           </div>
         </div>
 
         {/* Status, Plan Type, Plan */}
-        <div className="grid grid-cols-3 gap-4">
-          <div>
-            <Label className="mb-2">Status</Label>
-            <Controller
-              name="status"
-              control={control}
-              render={({ field }) => (
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="inactive">Inactive</SelectItem>
-                    <SelectItem value="suspended">Suspended</SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div>
+       <div className="grid grid-cols-3 gap-4">
+  {/* Status */}
+  <div>
+    <Label className="mb-2">Status</Label>
+    <Controller
+      name="status"
+      control={control}
+      rules={{ required: "Status is required" }}
+      render={({ field }) => (
+        <Select onValueChange={field.onChange} value={field.value}>
+          <SelectTrigger>
+            <SelectValue placeholder="Select status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="inactive">Inactive</SelectItem>
+            <SelectItem value="suspended">Suspended</SelectItem>
+          </SelectContent>
+        </Select>
+      )}
+    />
+    {errors.status && (
+      <p className="text-red-500 text-sm mt-1">{errors.status.message}</p>
+    )}
+  </div>
 
-          <div>
-            <Label className="mb-2">Plan Type</Label>
-            <Controller
-              name="plan_type"
-              control={control}
-              render={({ field }) => (
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select plan type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                    <SelectItem value="yearly">Yearly</SelectItem>
-                    <SelectItem value="quarterly">Quarterly</SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div>
+  {/* Plan Type */}
+  <div>
+    <Label className="mb-2">Plan Type</Label>
+    <Controller
+      name="plan_type"
+      control={control}
+      rules={{ required: "Plan type is required" }}
+      render={({ field }) => (
+        <Select onValueChange={field.onChange} value={field.value}>
+          <SelectTrigger>
+            <SelectValue placeholder="Select plan type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="monthly">Monthly</SelectItem>
+            <SelectItem value="yearly">Yearly</SelectItem>
+            <SelectItem value="quarterly">Quarterly</SelectItem>
+          </SelectContent>
+        </Select>
+      )}
+    />
+    {errors.plan_type && (
+      <p className="text-red-500 text-sm mt-1">{errors.plan_type.message}</p>
+    )}
+  </div>
 
-          <div>
-            <Label className="mb-2">Plan</Label>
-            <Controller
-              name="plan"
-              control={control}
-              render={({ field }) => (
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select plan" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="free">Free</SelectItem>
-                    <SelectItem value="pro">Pro</SelectItem>
-                    <SelectItem value="enterprise">Enterprise</SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div>
-        </div>
+  {/* Plan */}
+  <div>
+    <Label className="mb-2">Plan</Label>
+    <Controller
+      name="plan"
+      control={control}
+      rules={{ required: "Plan is required" }}
+      render={({ field }) => (
+        <Select onValueChange={field.onChange} value={field.value}>
+          <SelectTrigger>
+            <SelectValue placeholder="Select plan" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="free">Free</SelectItem>
+            <SelectItem value="pro">Pro</SelectItem>
+            <SelectItem value="enterprise">Enterprise</SelectItem>
+          </SelectContent>
+        </Select>
+      )}
+    />
+    {errors.plan && (
+      <p className="text-red-500 text-sm mt-1">{errors.plan.message}</p>
+    )}
+  </div>
+</div>
+
 
         {/* Buttons */}
-        <div className="flex justify-end gap-4 pt-4">
-          <Button variant="destructive" type="button" onClick={() => reset()}>
-            Cancel
-          </Button>
-          <Button type="submit">Save Company</Button>
-        </div>
+       <Button type="submit" disabled={loading}>
+  {loading ? (
+    <div className="flex items-center gap-2">
+      <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+      Saving...
+    </div>
+  ) : (
+    "Save Company"
+  )}
+</Button>
+
       </form>
     </div>
   );
