@@ -1,0 +1,65 @@
+import React, { useEffect, useState } from 'react';
+import { Navigate, Outlet } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import Sidebar from './Sidebar';
+import Dashboard_header from './Dashboard_header';
+import { fetchUser } from '../redux/features/authSlice';
+import { receiveAnnouncement } from '../redux/features/AnnouncementSlice';
+import { useSelector } from 'react-redux';
+const Protected_Layout = () => {
+  const [isOpen, setIsOpen] = useState(true);
+  const [showAnnouncement, setShowAnnouncement] = useState(true); // control banner visibility
+
+  const dispatch = useDispatch();
+  const { user, loading } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    dispatch(fetchUser());
+  }, [dispatch]);
+
+  if (loading) return null;
+
+  if (!user) {
+    console.log("reached here");
+    return <Navigate to="/signin" replace />;
+  }
+
+  return (
+    <div className="h-screen w-full flex flex-col overflow-hidden">
+      
+      {/* ====== ANNOUNCEMENT AT TOP ====== */}
+      {showAnnouncement && (
+        <div className="bg-blue-600 text-white text-center py-2 px-4 relative">
+          <span className="font-medium">
+            🚀 Big update coming soon! Stay tuned for exciting features.
+          </span>
+          <button
+            onClick={() => setShowAnnouncement(false)}
+            className="absolute right-4 top-2 text-white hover:text-gray-200"
+          >
+            ✖
+          </button>
+        </div>
+      )}
+
+      {/* ====== MAIN LAYOUT BELOW BANNER ====== */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Sidebar */}
+        <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
+
+        {/* Main Section */}
+        <div className="flex-1 flex flex-col bg-[#F5F6FA] overflow-hidden">
+          {/* Fixed Header */}
+          <Dashboard_header isOpen={isOpen} setIsOpen={setIsOpen} />
+
+          {/* Scrollable content */}
+          <main className="flex-1 overflow-y-auto px-[2vw]">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Protected_Layout;

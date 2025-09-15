@@ -13,7 +13,7 @@ const Alloted_task = () => {
 
   const ALL_task = useSelector((state) => state.task.allotedTask);
   const user_info = useSelector((state) => state.auth.user); // ✅ Current user info
-
+console.log(user_info)
   // Fetch all tasks
   useEffect(() => {
     dispatch(fetchAllotedTask());
@@ -67,7 +67,7 @@ const Alloted_task = () => {
         <hr className="text-gray-300 mt-4" />
 
         {/* ✅ Show assigned tasks */}
-        <Task_date_categrzn ALL_task={myTasks} />
+        <Task_date_categrzn ALL_task={myTasks} user_info={user_info}/>
       </div>
     </div>
   );

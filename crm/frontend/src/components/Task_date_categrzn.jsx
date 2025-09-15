@@ -39,7 +39,8 @@ const groupTask = (tasks) => {
   return category;
 };
 
-const TaskCard = ({ task, setShowEditSidebar , showEditSidebar, setTaskId, task_deletion }) => {
+const TaskCard = ({ task, setShowEditSidebar , showEditSidebar, setTaskId, task_deletion ,    user_info}) => {
+
 
   const getDivPriorityClass = (priority) => {
     console.log(priority)
@@ -112,7 +113,9 @@ console.log(task)
         </div>
 
         {/* for edit and delete task */}
-             <div className='flex items-center'>
+
+        {task.assignedBy === user_info.id && (
+           <div className='flex items-center'>
           <button onClick={()=> task_deletion(task._id)} className="flex items-center px-4 py-2  cursor-pointer">
                     <Trash2 size={18} className="text-red-500" /> 
                   </button>
@@ -129,6 +132,8 @@ console.log(task)
                     <SquarePen size={18} className="text-blue-500" /> 
                   </button>
 </div>
+        )}
+  
       </div>
     </div>
   );
@@ -137,7 +142,8 @@ console.log(task)
 
 
 
-const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) => {
+const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar, user_info }) => {
+
   const dispatch = useDispatch()
   const [hide, setHide] = useState({ today: false, yesterday: false, other: {} });
   const [taskId, setTaskId] = useState(null)
@@ -176,6 +182,7 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) =
           <div className={`${hide.today ? 'hidden' : 'block'}`}>
             {data.today.map((task, idx) => (
               <TaskCard
+              user_info ={user_info}
                 task={task}
                 key={`today-${idx}`}
                 setShowEditSidebar={setShowEditSidebar}
@@ -206,6 +213,7 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) =
           <div className={`${hide.yesterday ? 'hidden' : 'block'}`}>
             {data.yesterday.map((task, idx) => (
               <TaskCard
+                 user_info ={user_info}
                 task={task}
                 key={`yesterday-${idx}`}
                 setShowEditSidebar={setShowEditSidebar}
@@ -242,6 +250,7 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar }) =
           <div className={`${hide.other[date] ? 'hidden' : 'block'}`}>
             {data.other[date].map((task, idx) => (
               <TaskCard
+                 user_info ={user_info}
                 task={task}
                 key={`other-${date}-${idx}`}
                 setShowEditSidebar={setShowEditSidebar}

@@ -5,7 +5,7 @@ const User_Auth = require("../../models/user_Auth_Model")
 const Todo_Category = async(req, res)=>{
 try{
       const userId = req.user.id
-      console.log(userId)
+    //   console.log(userId)
 //       const User_Details = await User_Auth.findOne({_id:userId})
 // console.log("hitting category", User_Details)
 }catch(err){

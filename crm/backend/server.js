@@ -2,15 +2,15 @@ const express = require('express');
 const app = express()
 const http = require('http')
 const server = http.createServer(app);
-
+const blockedAt = require('blocked-at');
 const cors = require('cors');
 const path = require('path');
 const cookieParser = require('cookie-parser')
 const passport = require('passport')
-
+const mongoose = require('mongoose')
 require('dotenv').config({path: `.env.${process.env.NODE_ENV}`});
 require('./config/passport')
-require('./jobs/calendarReminder')
+
 
 
 const connectDb = require('./config/db');
@@ -27,8 +27,15 @@ const emails = require('./routes/frontend/emailRoutes')
  const company = require('./routes/frontend/company')
  const calendar = require('./routes/frontend/calendarRoutes')
  const ticket = require('./routes/frontend/ticketRoutes') 
+ const announcement = require('./routes/frontend/announcementRoutes')
  const sockethandler = require("./config/Sockethandler")
 const PORT = process.env.PORT || 3000;
+console.log("DEBUG: Loaded PORT =", process.env.PORT);
+
+blockedAt((time, stack) => {
+  console.log(`⚠ Event loop blocked for ${time}ms`);
+  console.log('Stack trace of blocking code:\n', stack.join('\n'));
+}, { threshold: 200 }); // threshold in ms
 
 // Middleware
 app.use(cors({
@@ -44,6 +51,12 @@ app.use(passport.initialize())
 
 // Connect to MongoDB
 connectDb();
+
+mongoose.connection.once("connected", () => {
+  console.log("✅ MongoDB connected. Starting cron jobs...");
+  require('./jobs/calendarReminder');
+  require('./jobs/TicketStatusUpdate');
+});
 sockethandler(server)
 // API Routes
 
@@ -63,7 +76,7 @@ app.use("/api/todo", authMiddleware, todo)
 app.use("/api/calendar", authMiddleware, calendar)
 
 app.use("/api/company", company)
-
+app.use("/api/announcement", authMiddleware, announcement)
 app.use("/api/ticket",authMiddleware, ticket)
 // Serve frontend build files
 app.use(express.static(path.resolve(__dirname, "../frontend/dist")));

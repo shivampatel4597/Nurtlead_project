@@ -1,12 +1,13 @@
 import React from 'react'
 
 const SuperadminDash_Compo = ({superAdminStats}) => {
+  console.log(superAdminStats)
   return (
     <>
   
 
 <div>
-  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 py-6 mt-6">
+  <div className=" grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 py-6 mt-6">
  {superAdminStats.map((card, index) => 
 
  (
@@ -34,7 +35,15 @@ const SuperadminDash_Compo = ({superAdminStats}) => {
            <h4 className="text-black text-md font-semibold tracking-wide">
         {card.title}
       </h4>
-       <p className="text-4xl font-bold text-black">{card.value}</p>
+      <div className='flex items-center gap-8'>
+              <p className="text-4xl font-bold text-black">{card.value}</p>
+              {/* {card.totalResolvedTickets} */}
+              <div>
+ {card.totalResolvedTickets !== undefined && (<span className='text-sm text-green-500'>{card.totalResolvedTickets}  Reoslved Ticket</span>)}
+                </div>
+      
+        </div>
+ 
         </div>
 
 <div className='flex flex-col items-start border border-white/30 gap-3 p-2 rounded'>

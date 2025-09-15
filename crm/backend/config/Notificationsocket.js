@@ -1,13 +1,18 @@
+const Notificationsocket = (socket, io) => {
+  socket.on("notification", (userId) => {
+    const roomId = userId.toString();
 
-const Notificationsocket = (socket,io)=>{
+    socket.join(roomId);
+    console.log(`📌 User ${userId} joined room with socket ID ${socket.id}`);
 
- socket.on("notification",(userId)=>{
-  socket.join(userId)
- })
+    // 🔹 Debug all current rooms
+    // console.log("Rooms:", io.sockets.adapter.rooms);
+  });
 
+  socket.on("disconnect", () => {
+    console.log(`❌ Socket disconnected: ${socket.id}`);
+    // console.log("Rooms after disconnect:", io.sockets.adapter.rooms);
+  });
+};
 
-
-}
-
-
-module.exports = Notificationsocket
+module.exports = Notificationsocket;

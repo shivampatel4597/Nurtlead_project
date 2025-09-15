@@ -9,10 +9,10 @@ const getTicketChat = async(req, res)=>{
 
     const enrichedMessages = await Promise.all(
         messages.map(async(msg)=>{
-   const User_Info = await User_Details.findOne({userId: msg.sender._id}).select('name role')
+   const User_Info = await User_Details.findOne({userId: msg.sender._id}).select('name role imageKitImage')
 
    return {
-    ...msg.toObject(), name:User_Info.name, role:User_Info.role
+    ...msg.toObject(), name:User_Info.name, role:User_Info.role, image : User_Info.imageKitImage
    }
         })
     )

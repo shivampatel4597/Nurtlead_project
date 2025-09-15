@@ -1,0 +1,62 @@
+const Ticket_Model = require("../../models/ticketModel");
+const { v4: uuidv4 } = require("uuid"); // import uuid
+const {getSocketIo} = require('../../config/socketInstance')
+const User_Auth_Model = require('../../models/user_Auth_Model')
+const User_Details = require('../../mode')
+const createTicket = async (req, res) => {
+  try {
+    const io = getSocketIo()
+    // console.log(io)
+    const userId = req.user.id;
+    const { title, type, message } = req.body;
+
+    if (!title || !type || !message) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    const ticketNo = `TICKET-${uuidv4().slice(0, 8).toUpperCase()}`;
+
+    const newTicket = await Ticket_Model.create({
+      raisedBy: userId,
+      title,
+      type,
+      message,
+      ticketNo,
+       lastActivity:Date.now()
+    });
+
+  const superadmin = await User_Auth_Model.findOne({role:"superadmin"})
+  console.log(superadmin._id.toString())
+
+
+io.to(superadmin._id.toString()).emit(
+  "receive-ticket",
+  {
+    _id: newTicket._id,
+    ticketNo: newTicket.ticketNo,
+    title: newTicket.title,
+    createdAt: new Date().toISOString()
+  },
+  (ack) => {
+
+      console.log("Ticket delivered and acknowledged", ack);
+    if (ack?.received) {
+      console.log("✅ Notification delivered to superadmin:", superadmin._id);
+    } else {
+      console.log("❌ Notification not acknowledged");
+    }
+  }
+);
+
+
+    res.status(201).json({
+      message: "Ticket created successfully",
+      newTicket,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Error creating ticket" });
+  }
+};
+
+module.exports = createTicket;

@@ -1,0 +1,92 @@
+const express = require('express');
+const app = express()
+const http = require('http')
+const server = http.createServer(app);
+const blockedAt = require('blocked-at');
+const cors = require('cors');
+const path = require('path');
+const cookieParser = require('cookie-parser')
+const passport = require('passport')
+const mongoose = require('mongoose')
+require('dotenv').config({path: `.env.${process.env.NODE_ENV}`});
+require('./config/passport')
+
+
+
+const connectDb = require('./config/db');
+const wordpressSubmission = require('./routes/wordpress/wordpressRoute');
+const leads = require('./routes/frontend/lead');
+const authRoutes = require('./routes/frontend/authRoutes');
+const googleRoute =require('./routes/frontend/googelAuthRoute')
+const authMiddleware = require('./middlewares/autheMiddlware');
+const user = require('./routes/frontend/user');
+const task = require('./routes/frontend/task');
+const todo = require('./routes/frontend/todoRoute')
+const customers = require('./routes/frontend/customer');
+const emails = require('./routes/frontend/emailRoutes')
+ const company = require('./routes/frontend/company')
+ const calendar = require('./routes/frontend/calendarRoutes')
+ const ticket = require('./routes/frontend/ticketRoutes') 
+ const announcement = require('./routes/frontend/announcementRoutes')
+ const sockethandler = require("./config/Sockethandler")
+const PORT = process.env.PORT || 3000;
+
+
+blockedAt((time, stack) => {
+  console.log(`⚠ Event loop blocked for ${time}ms`);
+  console.log('Stack trace of blocking code:\n', stack.join('\n'));
+}, { threshold: 200 }); // threshold in ms
+
+// Middleware
+app.use(cors({
+  origin: process.env.VITE_FRONTEND_URL, // ✅ specify the exact origin
+  credentials: true                // ✅ allow cookies to be sent
+}));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser())
+
+app.use(passport.initialize())
+
+
+// Connect to MongoDB
+connectDb();
+
+mongoose.connection.once("connected", () => {
+  console.log("✅ MongoDB connected. Starting cron jobs...");
+  require('./jobs/calendarReminder');
+  require('./jobs/TicketStatusUpdate');
+});
+sockethandler(server)
+// API Routes
+
+app.use("/api/auth",authRoutes);  
+app.use("/api/auth", googleRoute)
+
+app.use("/api/wordpress_submission" ,wordpressSubmission);
+app.use("/api/email",authMiddleware,  emails)
+app.use("/api/leads", authMiddleware, leads);
+
+app.use("/api/customers", authMiddleware,customers);
+
+app.use("/api/users", authMiddleware,user);
+
+app.use("/api/task", authMiddleware, task);
+app.use("/api/todo", authMiddleware, todo)
+app.use("/api/calendar", authMiddleware, calendar)
+
+app.use("/api/company", company)
+app.use("/api/announcement")
+app.use("/api/ticket",authMiddleware, ticket)
+// Serve frontend build files
+app.use(express.static(path.resolve(__dirname, "../frontend/dist")));
+
+// All other GET requests except those to `/api/*` should return index.html (for React/Vite routing)
+app.get(/^\/(?!api).*/, (req, res) => {
+  res.sendFile(path.resolve(__dirname, "../frontend/dist/index.html"));
+});
+
+
+
+server.listen(PORT, '0.0.0.0', () => {
+});

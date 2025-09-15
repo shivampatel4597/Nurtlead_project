@@ -43,7 +43,7 @@ const Admin = ({ isOpen, setIsOpen }) => {
         `}
       >
         {/* Header */}
-        <div className="flex items-center justify-between py-[17px] px-4 bg-white border-b border-gray-300 sticky top-0 z-10">
+        <div className="flex items-center justify-between py-[17px] px-4 bg-white border-1 border-gray-300 sticky top-0 z-10">
           <h2
             className={`text-xl text-black font-bold transition-opacity duration-200 ${
               isOpen ? "opacity-100" : "opacity-0 hidden"

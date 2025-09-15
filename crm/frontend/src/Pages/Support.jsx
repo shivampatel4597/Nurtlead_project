@@ -13,7 +13,8 @@ import { Search, Plus } from 'lucide-react';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
-
+import { updateTicket } from '../redux/features/ticketSlice';
+import { toast } from 'react-toastify';
 const columnHelper = createColumnHelper();
 
 const getStatusColor = (status) => {
@@ -28,7 +29,9 @@ const getStatusColor = (status) => {
 
 export default function Support() {
   const dispatch = useDispatch();
+    const user_info = useSelector((state)=> state.auth.user)
   const tickets = useSelector((state) => state.ticket.tickets);
+  console.log("tickets",tickets)
   const navigate = useNavigate()
   const [search, setSearch] = useState('');
   const [showRightSidebar, setShowRightSidebar] = useState(false);
@@ -58,7 +61,26 @@ export default function Support() {
     navigate(`/support/${id}`)
   })
 
-  const columns = useMemo(() => [
+// close the ticket by superadmin
+const  handleCloseTicket = useCallback(
+  async(status, ticketId)=>{
+const result = await dispatch(updateTicket({update:status, ticketId}))
+if(updateTicket.fulfilled.match(result)){
+   toast.success(result.payload?.message)
+}else{
+    toast.error(result.payload?.message)
+}
+  }
+
+)
+
+
+
+
+
+
+  const columns = useMemo(() =>
+[
     columnHelper.accessor('ticketNo', {
       header: 'Ticket',
       cell: (info) => info.getValue(),
@@ -76,14 +98,26 @@ export default function Support() {
         return `${date}  |  ${time}`;
       },
     }),
-    columnHelper.accessor('status', {
-      header: 'Status',
-      cell: (info) => (
-        <span className={`px-2 py-1 rounded text-xs text-white font-medium ${getStatusColor(info.getValue())}`}>
-          {info.getValue()}
-        </span>
-      ),
-    }),
+   
+ columnHelper.accessor('status', {
+    header: 'Status',
+    cell: (info) => {
+      const status = info.getValue();
+      const ticketId = info.row.original._id;
+  console.log(ticketId)
+    
+        return (
+          <button
+            className={`px-2 py-1 rounded text-xs text-white font-medium cursor-pointer hover:bg-red-500 ${getStatusColor(status)}`}
+            onClick={() => handleCloseTicket("Closed",ticketId)}
+             disabled={status === "Closed"}
+          >
+            {status}
+          </button>
+        );
+      
+    },
+  }),
     columnHelper.display({
       id: 'action',
       header: 'Action',
@@ -100,7 +134,8 @@ export default function Support() {
 }
 
     }),
-  ], []);
+  ]
+  , []);
 
   console.log(filteredTickets)
 
@@ -132,12 +167,13 @@ export default function Support() {
             />
        
 
-          <button
+{user_info.role !== "superadmin" &&  <button
             className="flex items-center gap-2 px-4 py-2 font-md rounded-md bg-red-600 text-white hover:bg-red-700"
             onClick={() => setShowRightSidebar(!showRightSidebar)}
           >
             <Plus size={16} /> <span>Add New Ticket</span>
-          </button>
+          </button>}
+         
         </div>
 
         <hr className="text-gray-300 mt-4" />

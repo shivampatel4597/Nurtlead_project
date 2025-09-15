@@ -15,6 +15,7 @@ const getAllotedTasks = async (req, res) => {
 
         return {
           ...task.toObject(),
+        
           createdByName: assignedBy?.name || "Unknown",
           createdByEmail: assignedBy?.email || "Unknown",
           createdByRole: assignedBy?.role || "Unknown"

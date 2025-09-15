@@ -13,6 +13,7 @@ const Task_page = () => {
 
     const navigate = useNavigate()
  const dispatch = useDispatch()
+   const user_info = useSelector((state) => state.auth.user); // ✅ Current user info
    const ALL_task = useSelector(state => state.task.task)
    const[search, setSearch] = useState("")
    const[debouncedsearch, setDebouncedSearch] = useState(search)
@@ -57,7 +58,7 @@ useEffect(()=>{
 {/* date section start here */}
              
              <div className='overflow-y-auto'>
-<Task_date_categrzn ALL_task ={ALL_task} showEditSidebar={showEditSidebar} setShowEditSidebar={setShowEditSidebar}/>
+<Task_date_categrzn ALL_task ={ALL_task} showEditSidebar={showEditSidebar} setShowEditSidebar={setShowEditSidebar} user_info={user_info}/>
              </div>
       
         

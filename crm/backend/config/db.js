@@ -2,12 +2,17 @@ const mongoose = require('mongoose')
 
 const connectDb = async () => {
     try {
-   
+   const options  = {}
+
+   if(process.env.NODE_ENV === "production"){
+    options.family  = 4;
+   }
       await mongoose.connect(process.env.MONGO_URI, 
-        {family:4} //ensures ipv4 resolution
+       options
       )
     } catch (err) {
-     console.log(`Error is : ${err}`)
+ console.error("❌ MongoDB connection error:", err.message, err);
+
     }
 }
 

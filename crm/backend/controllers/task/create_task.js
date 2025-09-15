@@ -23,6 +23,7 @@ assignedTo.forEach((userId)=>{
         _id:task._id,
      createdByName:    assignedBy_UserDetailsId.name,
      createdByRole:assignedBy_UserDetailsId.role,
+     image:assignedBy_UserDetailsId.imageKitImage,
     title,
     createdAt: new Date().toISOString()
   

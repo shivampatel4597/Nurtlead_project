@@ -86,8 +86,8 @@ export const calenderSlice = createSlice({
                    // for clearing notfication of calender event
                 .addCase(updateCalendarEvents.fulfilled, (state,action)=>{
                     
-                   const event_Id = action.payload.calendarEve._id;
-                   state.calenderEvents = state.calenderEvents.filter((events,_)=>(events._id !== event_Id))
+                   const updatedEvent= action.payload.calendarEve;
+                   state.calenderEvents = state.calenderEvents.map((event,_)=>(event._id === updatedEvent._id ? updatedEvent : event))
                 })
 
                }

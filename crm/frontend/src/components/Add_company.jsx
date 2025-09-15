@@ -47,7 +47,7 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
  const formData = new FormData();
    
  
-    if(profileImage.current){
+    if( profileImage.current){
         formData.append("profileImage", profileImage.current);
     }
   

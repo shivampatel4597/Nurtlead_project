@@ -1,5 +1,5 @@
 const create_ticketChat = require("../../backend/models/chatMessage");
-
+const Ticket = require("../../backend/models/ticketModel")
 
 const Chatsocket = (socket) => {
 
@@ -10,14 +10,15 @@ const Chatsocket = (socket) => {
         });
       
         // Listen for new chat messages
-        socket.on("chatMessage", async({ ticketId,  chatMessage, sender, name, role, sentAt }) => { 
+        socket.on("chatMessage", async({ ticketId,  chatMessage, sender, image, name, role, sentAt }) => { 
           try{
+            const ticketActivity  = await Ticket.findByIdAndUpdate(ticketId, {lastActivity:new Date(), status:"Open"})
     const newMsg = await create_ticketChat.create({ticketId, chatMessage, sender})
     
           
           // Broadcast to everyone in the room except sender
           socket.to(ticketId).emit("newMessage", {
-            ticketId,  chatMessage, sender, name, role, sentAt
+            ticketId,  chatMessage, sender, name, role, sentAt,  image
           });
           }catch(err){
     console.error("Failed to save message:", err);

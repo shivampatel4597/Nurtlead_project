@@ -55,10 +55,10 @@ const Sign = () => {
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-3xl font-bold text-black">Login</h1>
             <button
-              className="p-2 rounded-full hover:bg-red-600 transition"
+              className="p-2 rounded-full hover:bg-red-600 hover:text-white  transition"
               onClick={() => navigate(-1)}
             >
-              <X className="text-white" />
+              <X  />
             </button>
           </div>
 
