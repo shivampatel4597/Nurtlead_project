@@ -39,7 +39,7 @@ import AnnouncementPage from './Pages/AnnouncementPage'
 import Public_Layout from './components/Public_Layout'
 import Protected_Layout from './components/Protected_Layout'
 import { Role_protectedroute } from './components/Role_protectedroute'
-import RedirectIfLoggedIn from './components/RedirectIfloggedin'
+import Redirectlogin from './components/Redirectlogin'
 
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import AnnouncementForm from './Pages/AnnouncementForm'
@@ -56,9 +56,12 @@ function App() {
           <Route
             path="/signin"
             element={
-              <RedirectIfLoggedIn>
+             
+              <Redirectlogin>
+
                 <Sign />
-              </RedirectIfLoggedIn>
+              </Redirectlogin>
+          
             }
           />
         </Route>
