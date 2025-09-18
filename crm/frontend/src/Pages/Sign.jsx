@@ -93,7 +93,11 @@ const Sign = () => {
               </div>
               {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>}
             </div>
-
+<div className='flex items-center justify-end '>
+  <button type="button"  onClick={()=> navigate('/mail_resetpassword')} className=" text-sm px-2 text-blue-500 cursor-pointer hover:text-red-500">
+                  Forgot Password?
+                </button>
+</div>  
             {/* Buttons */}
             <div className="flex justify-between items-center mt-6">
               <button

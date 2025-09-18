@@ -1,0 +1,133 @@
+import React, { useState } from "react";
+import axios from "axios";
+import { useSearchParams } from "react-router-dom";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+
+const Reset_Password = () => {
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token");
+  const id = searchParams.get("id");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (!password || !confirmPassword) {
+      return setError("Both fields are required.");
+    }
+
+    if (password !== confirmPassword) {
+      return setError("Passwords do not match.");
+    }
+
+    try {
+      setLoading(true);
+      const res = await axios.post(
+        `http://localhost:5000/api/auth/reset_password?id=${id}&token=${token}`,
+        { resetPassword: password }
+      );
+      setSuccess(res.data.message);
+      setPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      setError(err.response?.data?.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-gray-100 p-4">
+      <Card className="w-full max-w-md shadow-lg rounded-none  bg-gray-100">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-2xl font-bold text-gray-800">
+            Reset Password
+          </CardTitle>
+        </CardHeader>
+
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-5 ">
+            <div>
+              <Label htmlFor="password" className="mb-2 text-gray-500">New Password</Label>
+              <Input
+                id="password"
+                type="text"
+                placeholder="Enter new password"
+                value={password}
+             
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="confirmPassword"  className="mb-2">Confirm Password</Label>
+              <Input
+                id="confirmPassword"
+                type="text"
+                placeholder="Re-enter password"
+                value={confirmPassword}
+               
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
+
+            {error && (
+              <p className="text-sm text-red-500 font-medium bg-red-50 p-2 rounded-md">
+                {error}
+              </p>
+            )}
+            {success && (
+              <p className="text-sm text-green-600 font-medium bg-green-50 p-2 rounded-md">
+                {success}
+              </p>
+            )}
+
+            <div className="flex gap-3">
+              <Button
+                type="button"
+                variant="secondary"
+                className="flex-1 bg-gray-700 hover:bg-gray-800 text-white"
+                onClick={() => (window.location.href = "/login")}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={loading}
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                {loading ? "Resetting..." : "Reset"}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+
+        <CardFooter className="pt-4 text-center text-xs text-gray-500">
+          If the reset link has expired,{" "}
+          <span className="underline cursor-pointer text-blue-600 hover:text-blue-800">
+            request a new one
+          </span>
+          .
+        </CardFooter>
+      </Card>
+    </div>
+  );
+};
+
+export default Reset_Password;

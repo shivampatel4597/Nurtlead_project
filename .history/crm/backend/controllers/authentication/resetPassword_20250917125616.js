@@ -1,0 +1,18 @@
+const User_Auth_Model = require("../../models/user_Auth_Model")
+const resetPassword
+
+
+const resetPassword = async(req, res)=>{
+    const {id, token} = req.params;
+    const {resetPassword} = req.body
+const user= await User_Auth_Model.findOne({_id:id})
+if (!user) {
+      return res.status(400).json({ message: "User not exists!" });
+    }
+
+     const secret = 
+
+     await User_Auth_Model
+}
+
+module.exports = resetPassword

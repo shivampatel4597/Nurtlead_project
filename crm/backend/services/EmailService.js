@@ -5,26 +5,7 @@ const fetch = require('node-fetch')
 
 const sendIndividualEmail = async (emails, subject, htmlTemplate, text)=>{
     console.log("reaching here", emails)
-//  const validEmails = [];
-//     try{
-//     for (const email of emails){
-//     const verifyEmail = await fetch(
-//     `https://api.hunter.io/v2/email-verifier?email=${encodeURIComponent(email)}&api_key=${process.env.HUNTER_API_KEY}`
-//   );
 
-//     const data = await verifyEmail.json();
-    
-//     if(data.data.result === "deliverable"){
-//   validEmails.push(email)
-//     }
-//     }
-   
-
-//     }
-//  catch(error){
-//   console.error(`Error verifying:`, error.message);
-//     }
-  
 
 
   const mailOptions = {

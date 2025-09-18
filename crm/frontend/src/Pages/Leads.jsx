@@ -8,12 +8,13 @@ import {
 } from '@tanstack/react-table';
 import { fetchLeads, deleteLeads } from "../redux/features/leadSlice";
 import { useDispatch, useSelector } from "react-redux";
-import { EyeIcon, PenBox, Beer } from 'lucide-react';
+import { EyeIcon, PenBox, Beer, Plus , ArrowDownToLine,  MoveDown, FileDown} from 'lucide-react';
 import { useNavigate } from "react-router-dom";
 import CSV_FILE from "../components/CSV_FILE";
 import View_lead from "../components/View_lead";
 import { rolePermissions } from "../config/permissions";
 import { format } from "date-fns";
+import Export_filter from "../components/Export_filter";
 const columnHelper = createColumnHelper();
 
 const LeadsTable = () => {
@@ -24,15 +25,17 @@ const LeadsTable = () => {
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState(search);
   const [showImportBox, setShowImportBox] = useState(false);
-
+const [showExportFilter, setShowExportFilter] = useState(false)
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
   const leads = useSelector(state => state.lead.leads);
+  
   const loading = useSelector(state => state.lead.loading);
   const error = useSelector(state => state.lead.error);
   const user_info = useSelector(state => state.auth.user);
   const permissions = rolePermissions[user_info?.role];
+  console.log(permissions)
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -49,7 +52,7 @@ const LeadsTable = () => {
     [...leads].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
   const searchFilters = (leads, search) => {
-    const searchTerm = search.toLowerCase();
+    const searchTerm = search.toLowerCase().trim();
     return leads.filter(lead =>
       lead.name?.toLowerCase().includes(searchTerm) ||
       lead.email?.toLowerCase().includes(searchTerm) ||
@@ -216,6 +219,7 @@ const LeadsTable = () => {
         setShowRightSidebar={setShowRightSidebar}
         selectedUser={selectedUser}
       />
+      {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter}/>}
 
      <div className="px-3 py-4 border border-gray-700 rounded-t-lg flex flex-col md:flex-row gap-3 md:gap-0 items-center justify-between">
   <input
@@ -226,24 +230,37 @@ const LeadsTable = () => {
     className="w-full md:w-1/2 px-4 py-2 text-gray-700 border border-gray-600 rounded-md focus:outline-none"
   />
   
-  <div className="flex gap-3 w-full md:w-auto justify-center md:justify-end">
-    {permissions.canImport && (
-      <button
-        onClick={() => setShowImportBox(true)}
-        className="flex-1 md:flex-none px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md"
-      >
-        Import
-      </button>
-    )}
-    {permissions.canAddLead && (
-      <button
-        onClick={() => navigate('/createLeads')}
-        className="flex-1 md:flex-none px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md"
-      >
-        Add Lead
-      </button>
-    )}
-  </div>
+<div className="flex gap-3 w-full md:w-auto justify-center md:justify-end">
+  {permissions.canImport && (
+    <button
+      onClick={() => setShowImportBox(true)}
+      className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-sm cursor-pointer shadow-md transition-all duration-300 ease-in-out"
+    >
+      <ArrowDownToLine size={18} className="rotate-180"/>
+      <span className="font-medium">Import</span>
+    </button>
+  )}
+  
+    {permissions.canExportLead && (
+    <button
+      onClick={() => setShowExportFilter(!showExportFilter)}
+      className="flex items-center gap-2 px-5 py-2.5 bg-pink-600 hover:bg-pink-700 text-white rounded-sm cursor-pointer shadow-md transition-all duration-300 ease-in-out"
+    >
+      <FileDown className="w-5 h-5 " />
+      <span className="font-medium">Export</span>
+    </button>
+  )}
+  {permissions.canAddLead && (
+    <button
+      onClick={() => navigate('/createLeads')}
+      className="flex items-center gap-2 px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-sm cursor-pointer shadow-md transition-all duration-300 ease-in-out"
+    >
+      <Plus className="w-5 h-5" />
+      <span className="font-medium">Add Lead</span>
+    </button>
+  )}
+</div>
+
 </div>
 
 

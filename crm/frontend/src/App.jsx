@@ -43,6 +43,9 @@ import Redirectlogin from './components/Redirectlogin'
 
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import AnnouncementForm from './Pages/AnnouncementForm'
+import Reset_Password from './Pages/CreateNewPassword'
+import CreateNewPassword from './Pages/CreateNewPassword'
+import SendResetPasswordMail from './Pages/SendResetPasswordMail'
 
 function App() {
   return (
@@ -53,6 +56,15 @@ function App() {
           <Route index element={<Home />} />
           {/* <Route path='/services' element={<Services/>}/> */}
 
+    {/* new  password set */}
+          <Route path="/reset_password" 
+             element={<CreateNewPassword/>}
+          />
+
+           {/* send reset password mail*/}
+          <Route path="/mail_resetpassword" 
+             element={<SendResetPasswordMail/>}
+          />
           <Route
             path="/signin"
             element={
@@ -241,6 +253,8 @@ function App() {
               </Role_protectedroute>
             }
           />
+
+      
 
           {/* Todo */}
           <Route

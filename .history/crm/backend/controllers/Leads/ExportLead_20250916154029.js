@@ -1,0 +1,14 @@
+const Lead_Model = require('../../models/clinetModel')
+const {Transform} = require('json2csv')
+
+const Export_Leads = async(req, res)=>{
+    const {status, priority, startDate, endDate} = req.body
+  const filter = {};
+  if (status) filter.status = status;
+  if (priority) filter.priority = priority;
+  if (startDate || toDate) filter.dueDate = {};
+  if (startDate) filter.dueDate.$gte = new Date(fromDate);
+  if (toDate) filter.dueDate.$lte = new Date(toDate);
+}
+
+module.exports = Export_Leads

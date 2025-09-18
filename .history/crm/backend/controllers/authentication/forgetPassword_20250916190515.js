@@ -1,0 +1,14 @@
+const User_Auth_Model = require("../../models/user_Auth_Model")
+const crypto = require('crypto')
+
+const forgotPassword = async(req, res)=>{
+const {email} = req.body
+const user = await User_Auth_Model.findOne({email})
+
+if (!user) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+}
+
+module.exports = forgotPassword

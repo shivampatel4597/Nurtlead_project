@@ -44,10 +44,40 @@ const res = await axiosInstance.post('leads/csv_upload', formData,{
 return res.data
 })
 
+export const leadExport = createAsyncThunk(
+  "leads/csv_export",
+  async (filters, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.post("leads/csv_export", filters, {
+        responseType: "blob", // important for CSV
+      });
+
+      // Create blob URL
+      const blob = new Blob([res.data], { type: "text/csv" });
+      const url = window.URL.createObjectURL(blob);
+
+      // Download file
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "leads.csv");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+
+      return true; // only return success flag
+    } catch (err) {
+      return rejectWithValue(err.response?.data || "CSV export failed");
+    }
+  }
+);
+
+
 const leadSlice = createSlice({
     name:"lead",
     initialState : {
         leads: [],
+        exportLeads:[],
         loading:false,
         error:null,
         csvUploadStatus :null

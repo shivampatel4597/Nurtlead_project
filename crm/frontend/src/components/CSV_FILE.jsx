@@ -1,92 +1,146 @@
-import React from 'react'
-import { FileDown, X } from 'lucide-react';
-import { useRef } from 'react';
-import { useState } from 'react';
-import { csvUpload } from '../redux/features/leadSlice';
-import { useDispatch } from 'react-redux';
-import { fetchLeads } from '../redux/features/leadSlice';
-const CSV_FILE = ({setShowImportBox}) => {
-    const dispatch = useDispatch()
-    const fileInputRef = useRef(null)
-    const [file, setFile] = useState(null)
-  const  handleInputCLick = ()=>{
-    if(fileInputRef.current){
-      fileInputRef.current.value = null
-    }
-        fileInputRef.current.click()
-    }
-  const  handleChange =(e)=>{
-        setFile(e.target.files[0])
-    }
+import React, { useRef, useState } from "react";
+import { FileDown, ArrowDownToLine, UploadCloud } from "lucide-react";
+import { useDispatch } from "react-redux";
+import { csvUpload, fetchLeads } from "../redux/features/leadSlice";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
-    const handleClose = ()=>{
-   setShowImportBox(false)
+const CSV_FILE = ({ setShowImportBox }) => {
+  const dispatch = useDispatch();
+  const fileInputRef = useRef(null);
+  const [file, setFile] = useState(null);
+  const [templateDownloaded, setTemplateDownloaded] = useState(false);
+
+  const handleInputClick = () => {
+    if (!templateDownloaded) return; // prevent selection until template is downloaded
+    if (fileInputRef.current) {
+      fileInputRef.current.value = null;
+      fileInputRef.current.click();
     }
+  };
 
-    const handleSubmit = async (e)=>{
-       e.preventDefault()
-     
+  const handleChange = (e) => {
+    setFile(e.target.files[0]);
+  };
 
-       try{
-           await dispatch(csvUpload(file)).unwrap()
-           await dispatch(fetchLeads()).unwrap()
-                 fileInputRef.current.value = ""
-       setShowImportBox(false)
- 
-       } catch(err){
-        console.log(err)
-       }
-
- 
-    
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!file) return;
+    try {
+      await dispatch(csvUpload(file)).unwrap();
+      await dispatch(fetchLeads()).unwrap();
+      setFile(null);
+      setShowImportBox(false);
+      setTemplateDownloaded(false); // reset
+    } catch (err) {
+      console.error(err);
     }
+  };
+
+  const handleDownloadTemplate = () => {
+    const headers = ["Name", "Email", "Phone", "Status", "Priority", "Note"];
+    const csvContent =
+      "data:text/csv;charset=utf-8," + headers.join(",") + "\n";
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "lead_template.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTemplateDownloaded(true); // allow user to select file
+  };
+
   return (
-<>
-<div className="absolute top-[45px] right-[30px] bg-white border border-gray-300 rounded-md p-4 shadow-lg w-64 z-50">
-          <form onSubmit={handleSubmit}>
-         
-            <label className="block mb-2 font-semibold" htmlFor="fileInput">
-              Choose file:
-            </label>
-            <input
-              type="file"
-              id="fileInput"
-              ref={fileInputRef}
-              onChange={handleChange}
-              className="hidden"
-           
-            />
-<div  onClick={handleInputCLick} className='flex flex-col items-center justify-center p-4 border-2 border-gray-300 rounded-md'>
-   <button type='button' onClick={handleInputCLick}>
-                <FileDown/>
-            </button>
-              {file ? (
-          <p className="text-gray-700 truncate text-xs">{file.name}</p>
-        ) : (
-          <p className="text-gray-400">No file chosen</p>
-        )}
-</div>
-          
-            <div className="flex justify-end space-x-2 mt-2">
-              <button
-                type="button"
-                onClick={handleClose}
-                className="px-3 py-1 rounded-md border font-bold text-white bg-red-500 border-gray-400 hover:bg-red-600"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-1 font-bold rounded-md bg-blue-500 text-white hover:bg-blue-600"
-              >
-                Submit
-              </button>
-            </div>
-          </form>
+    <Dialog open={true} onOpenChange={() => setShowImportBox(false)}>
+      <DialogContent className="w-full max-w-md rounded-2xl shadow-xl bg-white p-6">
+        {/* Header */}
+        <DialogHeader className="border-b pb-4 mb-4">
+          <DialogTitle className="text-xl font-semibold text-gray-800">
+            Import CSV
+          </DialogTitle>
+          <p className="text-sm text-gray-500">
+            Upload your leads using the provided CSV format.
+          </p>
+        </DialogHeader>
+
+        {/* Sample Download */}
+        <div className="flex items-center justify-between mb-4">
+          <p className="text-base font-medium text-gray-600">Need a sample?</p>
+          <button
+            onClick={handleDownloadTemplate}
+            className="cursor-pointer px-3 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white text-sm flex items-center gap-2 transition-all duration-300"
+          >
+            <ArrowDownToLine size={16} /> Download
+          </button>
         </div>
 
-</>
-  )
-}
+        {/* File Upload */}
+        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+          <div
+            onClick={handleInputClick}
+            className={`flex flex-col items-center justify-center gap-2 p-6 rounded-lg border-2 transition-all duration-300 ${
+              templateDownloaded
+                ? "border-dashed border-blue-400 hover:border-blue-500 bg-blue-50 cursor-pointer"
+                : "border-gray-300 bg-gray-100 cursor-not-allowed"
+            }`}
+          >
+            <UploadCloud className="w-8 h-8 text-gray-500" />
+            {file ? (
+              <p className="text-gray-700 text-sm font-medium truncate max-w-xs">
+                {file.name}
+              </p>
+            ) : (
+              <p
+                className={`text-sm ${
+                  templateDownloaded ? "text-gray-500" : "text-gray-400"
+                }`}
+              >
+                {templateDownloaded
+                  ? "Click to select CSV file"
+                  : "Download template first"}
+              </p>
+            )}
+          </div>
 
-export default CSV_FILE
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleChange}
+            className="hidden"
+            disabled={!templateDownloaded}
+          />
+
+          {/* Footer Buttons */}
+          <DialogFooter className="flex justify-end gap-3 pt-4 border-t">
+            <button
+              type="button"
+              onClick={() => setShowImportBox(false)}
+              className="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 font-medium transition-all duration-300"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
+                !templateDownloaded || !file
+                  ? "bg-gray-300 text-gray-600 cursor-not-allowed"
+                  : "bg-blue-500 text-white hover:bg-blue-600"
+              }`}
+              disabled={!templateDownloaded || !file}
+            >
+              Submit
+            </button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default CSV_FILE;

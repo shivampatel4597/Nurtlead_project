@@ -3,6 +3,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "../../axios_utilities/axios_instance";
 
+
 // ------------------ LOGIN ------------------
 export const login = createAsyncThunk(
   "auth/login",
@@ -27,12 +28,31 @@ const res =     await axiosInstance.post("/auth/logout");
   }
 });
 
+export const resetPassword = createAsyncThunk("auth/resetPassword", async({id, token, password}, {rejectWithValue})=>{
+  try{
+    const res = await axiosInstance.put(`/auth/reset_password?id=${id}&token=${token}`,{password})
+    return res.data
+  }catch(err){
+    return rejectWithValue(err.response?.data || {message:"Password reset failed."})   
+  }
+})
+
+export const forgotpassword = createAsyncThunk("auth/forgotpassword", async({email}, {rejectWithValue})=>{
+  try{
+    console.log(email)
+    const res = await axiosInstance.post("/auth/forgot_password",{email})
+    return res.data
+  }catch(err){
+    return rejectWithValue(err.response?.data || {message:"email sending failed."})   
+  }
+})
+
+
 // ------------------ FETCH USER (/auth/me) ------------------
 export const fetchUser = createAsyncThunk("auth/fetchUser", async (_, { rejectWithValue }) => {
-  try {
+  try {   
     const res = await axiosInstance.get("/auth/me"); // ✅ Relies on HttpOnly cookie
-  
-    return res.data;
+    return res.data;     
   } catch (err) {
     return rejectWithValue("Not authenticated");
   }
@@ -47,6 +67,7 @@ const authSlice = createSlice({
     role: null,
     loading: true, // for handling first-time auth check
     error: null,
+    forgotPassword:null
   },
 
   reducers: {},
@@ -80,6 +101,20 @@ const authSlice = createSlice({
       .addCase(logout.rejected, (state, action) => {
         state.error = action.payload?.message || "Logout failed";
       })
+
+
+      // // forgotpassword
+      //   .addCase(forgotpassword.fulfilled, (state, action) => {
+      //     console.log(action.payload.message)
+      //     state.forgotPassword = action.payload.message
+      // })
+    
+      //     // password reset succesfully
+      //   .addCase(resetPassword.fulfilled, (state, action) => {
+      //     console.log(action.payload.message)
+      //     state.forgotPassword = action.payload.message
+      // })
+    
 
       // FETCH USER (on refresh)
       .addCase(fetchUser.pending, (state) => {
