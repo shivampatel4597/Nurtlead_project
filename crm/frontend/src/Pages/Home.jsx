@@ -43,7 +43,7 @@ const Home = () => {
           <div className="w-full lg:w-1/2 flex flex-col items-center md:items-start text-center md:text-left pt-12 lg:pt-0">
             {/* Heading */}
             <h1 className="text-4xl sm:text-5xl font-bold leading-tight mb-5">
-              Turn Every Lead Into testing crm2<br className="hidden lg:block" />a Long-Term  <br className="hidden lg:block" />with Nurtleads
+              Turn Every Lead Into testing crm2dddddddddddd<br className="hidden lg:block" />a Long-Term  <br className="hidden lg:block" />with Nurtleads
             </h1>
 
             {/* Description */}
