@@ -1,0 +1,372 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Company {
+  id                    Int                  @id @default(autoincrement())
+  companyName           String
+  email                 String               @unique
+  status                String
+  plan                  Plan                 @default(FREE)
+  planType              PlanType
+  ownedById             Int                  @unique
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  ownedBy               UserAuth             @relation("CompanyOwner", fields: [ownedById], references: [id])
+  users                 UserAuth[]           @relation("CompanyUsers")
+  leads                 Leads[]
+  customers             Customers[]
+  submission            Submission[]
+  manualLeads           ManualLeads[]
+  workflow              Workflow[]
+  manual_leads_category ManualLeadCategory[]
+}
+
+model UserAuth {
+  id           Int     @id @default(autoincrement())
+  userName     String?
+  password     String
+  refreshToken String?
+  email        String  @unique
+  googleId     String?
+  role         Role    @default(EMPLOYEE)
+  companyId    Int?
+
+  ownedCompany Company?      @relation("CompanyOwner")
+  company      Company?      @relation("CompanyUsers", fields: [companyId], references: [id])
+  details      UserDetails?
+  leads        Leads[]
+  customers    Customers[]
+  submission   Submission[]
+  manualLeads  ManualLeads[]
+  calender     Calender[]
+  assignedTask Task[]        @relation("Task assignment")
+  createdTask  Task[]        @relation("createdTask")
+
+  connectedApps AppConnection[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UserDetails {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @unique
+  name          String
+  email         String   @unique
+  gender        Gender
+  role          Role     @default(EMPLOYEE)
+  userImage     String?
+  imageKitImage String?
+  fileId        String?
+  phone         String   @unique
+  address       String?
+  country       String?
+  state         String?
+  city          String?
+  status        String
+  website       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          UserAuth @relation(fields: [userId], references: [id])
+}
+
+model Leads {
+  id           Int       @id @default(autoincrement())
+  userId       Int
+  user         UserAuth  @relation(fields: [userId], references: [id])
+  companyId    Int
+  company      Company   @relation(fields: [companyId], references: [id])
+  workflowId   Int
+  workflow     Workflow  @relation(fields: [workflowId], references: [id])
+  payload      Json
+  status       Status?
+  requirements Json?
+  tag          Json?
+  priority     Priority?
+  note         String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ManualLeads {
+  id                   Int                @id @default(autoincrement())
+  userId               Int
+  user                 UserAuth           @relation(fields: [userId], references: [id])
+  companyId            Int
+  company              Company            @relation(fields: [companyId], references: [id])
+  manualLeadCategoryId Int
+  manualLeadCategory   ManualLeadCategory @relation(fields: [manualLeadCategoryId], references: [id])
+  payload              Json
+  status               Status?
+  requirements         Json?
+  tag                  Json?
+  priority             Priority?
+  note                 String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Customers {
+  id           Int               @id @default(autoincrement())
+  userId       Int
+  user         UserAuth          @relation(fields: [userId], references: [id])
+  companyId    Int
+  company      Company           @relation(fields: [companyId], references: [id])
+  workflowId   Int
+  workflow     Workflow          @relation(fields: [workflowId], references: [id])
+  payload      Json
+  status       CustomerStatus?
+  requirements Json?
+  tag          Json?
+  priority     CustomerPriority?
+  note         String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Submission {
+  id           Int                 @id @default(autoincrement())
+  userId       Int
+  user         UserAuth            @relation(fields: [userId], references: [id])
+  companyId    Int
+  company      Company             @relation(fields: [companyId], references: [id])
+  workflowId   Int
+  workflow     Workflow            @relation(fields: [workflowId], references: [id])
+  payload      Json
+  status       SubmissionStatus?
+  priority     SubmissionPriority?
+  requirements Json?
+  note         String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+}
+
+model Task {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String
+  createdById Int
+  createdBy   UserAuth   @relation("createdTask", fields: [createdById], references: [id])
+  assignedTo  UserAuth[] @relation("Task assignment")
+  status      TaskStatus @default(PENDING)
+  category    String
+  priority    Priority
+  startDate   DateTime
+  dueDate     DateTime
+  isRead      Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+// calender events
+model Calender {
+  id        Int      @id @default(autoincrement())
+  title     String
+  userId    Int
+  user      UserAuth @relation(fields: [userId], references: [id])
+  start     DateTime
+  end       DateTime
+  notified  Boolean  @default(false)
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// App list
+
+model AppList {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String
+  iconUrl     String?
+  category    String
+
+  connections AppConnection[]
+  appEvent    AppEvent[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model AppEvent {
+  id        Int      @id @default(autoincrement())
+  appId     Int
+  app       AppList  @relation(fields: [appId], references: [id])
+  eventName String
+  eventType String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// store what app connected with user
+model AppConnection {
+  id     Int      @id @default(autoincrement())
+  userId Int
+  user   UserAuth @relation(fields: [userId], references: [id])
+  appId  Int
+  app    AppList  @relation(fields: [appId], references: [id])
+
+  workflows Workflow[]
+
+  accessToken  String?
+  refreshToken String?
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Workflow {
+  id                     Int                       @id @default(autoincrement())
+  name                   String
+  companyId              Int
+  company                Company                   @relation(fields: [companyId], references: [id])
+  triggerConfig          TriggerConfig?
+  submission             Submission[]
+  leads                  Leads[]
+  customers              Customers[]
+  leadFieldMappingConfig LeadsFieldMappingsConfig?
+  isActive               Boolean                   @default(true)
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
+  AppConnection          AppConnection?            @relation(fields: [appConnectionId], references: [id])
+  appConnectionId        Int?
+}
+
+model ManualLeadCategory {
+  id                            Int                             @id @default(autoincrement())
+  name                          String
+  companyId                     Int
+  company                       Company                         @relation(fields: [companyId], references: [id])
+  manualLeads                   ManualLeads[]
+  manualLeadsFieldMappingConfig ManualLeadsFieldMappingsConfig?
+  isActive                      Boolean                         @default(true)
+  createdAt                     DateTime                        @default(now())
+  updatedAt                     DateTime                        @updatedAt
+}
+
+// Defines what event is being listened to
+
+model TriggerConfig {
+  id            Int                  @id @default(autoincrement())
+  workflowId    Int                  @unique
+  workflow      Workflow             @relation(fields: [workflowId], references: [id])
+  eventName     String // e.g. "New Form Submission"
+  fieldMappings FieldMappingsConfig?
+  webhookSecret String?
+  webhookUrl    String?
+  createdAt     DateTime             @default(now())
+}
+
+model FieldMappingsConfig {
+  id              Int           @id @default(autoincrement())
+  triggerConfigId Int           @unique
+  triggerConfig   TriggerConfig @relation(fields: [triggerConfigId], references: [id])
+
+  fields Json?
+
+  isActive Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model LeadsFieldMappingsConfig {
+  id         Int      @id @default(autoincrement())
+  workflowId Int      @unique
+  workflow   Workflow @relation(fields: [workflowId], references: [id])
+
+  fields Json?
+
+  isActive Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ManualLeadsFieldMappingsConfig {
+  id                   Int                @id @default(autoincrement())
+  manualLeadCategoryId Int                @unique
+  manualLeadCategory   ManualLeadCategory @relation(fields: [manualLeadCategoryId], references: [id])
+
+  fields Json?
+
+  isActive Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum TaskStatus {
+  PENDING
+  INPROGRESS
+  COMPLETED
+}
+
+enum SubmissionStatus {
+  CLOSED
+  INPROGRESS
+  CONVERTED
+}
+
+enum SubmissionPriority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum CustomerStatus {
+  INACTIVE
+  CONVERTED
+}
+
+enum CustomerPriority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum Role {
+  SUPERADMIN
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum Plan {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum PlanType {
+  MONTHLY
+  YEARLY
+  QUATERLY
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum Status {
+  ACTIVE
+  INACTIVE
+  PENDING
+  CONVERTED
+}
+
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}

@@ -1,0 +1,339 @@
+const LeadsRepository = require("../repositories/leadsRepository");
+const UserAuthRepository = require("../repositories/userAuthRepository");
+const leadsRepository = require("../repositories/leadsRepository")
+const CustomerRepository = require('../repositories/customersRepository')
+const CompanyRepository = require('../repositories/companyRepository')
+const workflowRepository = require('../repositories/workflowRepository')
+const LeadsFieldMappingRepository = require('../repositories/LeadFieldMappingRepository')
+const { Parser } = require('json2csv')
+const { format, startOfDay, endOfDay } = require('date-fns')
+const fs = require('fs')
+const csv = require('csv-parser')
+const LeadsService = {
+
+    async AddLeadColumns({ adminUserId, workflowId, columnDetails }) {
+        try {
+            // 1️⃣ Validate admin user
+            let adminUser;
+            try {
+                adminUser = await UserAuthRepository.findById(adminUserId);
+                if (!adminUser) throw new Error("Admin user not found");
+            } catch (error) {
+                throw new Error("Failed to fetch admin user: " + error.message);
+            }
+
+            // 2️⃣ Fetch workflow
+            let workflow;
+            try {
+                workflow = await workflowRepository.findWorkflowById(workflowId);
+                if (!workflow) throw new Error("Workflow not found");
+            } catch (error) {
+                throw new Error("Failed to fetch workflow: " + error.message);
+            }
+
+
+            // 3️⃣ Merge existing fields with new columns
+            const existingFields = workflow.leadFieldMappingConfig?.fields || [];
+
+            const updatedFields = [...existingFields, ...columnDetails];
+
+
+            // 4️⃣ Update or create lead field mapping
+            let columns
+            try {
+                if (workflow.leadFieldMappingConfig) {
+                    columns = await LeadsFieldMappingRepository.Update_LeadsFieldMapping_columns({
+                        leadFieldMapId: workflow.leadFieldMappingConfig.id,
+                        fields: updatedFields,
+                    });
+                } else {
+                    columns = await LeadsFieldMappingRepository.LeadsFieldMapping_addColumn({
+                        workflowId,
+                        fields: columnDetails,
+                    });
+                }
+            } catch (error) {
+                throw new Error("Failed to update or create lead field mapping: " + error.message);
+            }
+
+            // 5️⃣ Return success response
+            return {
+                success: true,
+                message: "Columns added successfully",
+                columns
+            };
+
+        } catch (error) {
+            console.error("❌ AddLeadColumns Error:", error.message);
+            throw new Error(error.message || "Failed to add columns");
+        }
+    }
+    ,
+
+    async createLead({ adminUserId, leadsDetails }) {
+        try {
+            // fetch admin user
+            const adminUser = await UserAuthRepository.findById(adminUserId);
+            if (!adminUser) {
+                throw new Error("Admin user not found");
+            }
+
+            // prepare data for repository
+            const leadData = {
+                ...leadsDetails,
+                userId: adminUser.id,
+                companyId: adminUser.companyId
+            };
+
+
+
+            // call repository
+            const createdLead = await LeadsRepository.createLead({ data: leadData });
+            console.log("createdLead", createdLead)
+            if (!createdLead) {
+                throw new Error("Failed to create lead");
+            }
+
+            return {
+                success: true,
+                message: "Lead registered successfully",
+                lead: createdLead
+            };
+        } catch (error) {
+            throw new Error(error.message || "Failed to create lead");
+        }
+    },
+
+    async updateLead({ leadId, updatedData }) {
+
+
+        try {
+
+
+            const lead = await leadsRepository.findLeadById({ leadId })
+
+            if (!lead) throw new Error("lead not found");
+
+            const updatedLead = await leadsRepository.updateLead({ leadId, updatedData })
+
+            if (!updatedLead) throw new Error("failed to update lead")
+
+            // convert to customer
+            if (lead.status !== "CONVERTED" && updatedLead.status === "CONVERTED") {
+                let customer = await CustomerRepository.findCustomerByEmail({ email: updatedLead.payload.email, workflowId: updatedLead.workflowId })
+
+                // check customer exist or not
+                if (!customer) {
+                    await CustomerRepository.createCustomer({
+                        data: {
+                            userId: updatedLead.userId,
+                            companyId: updatedLead.companyId,
+                            workflowId: updatedLead.workflowId,
+                            payload: updatedLead.payload,
+                            requirements: updatedLead.requirement,
+                            note: updatedLead.note
+                        }
+                    })
+                }
+            }
+
+            return {
+                success: true,
+                message: "Lead updated succesfully",
+                lead: updatedLead
+            }
+        } catch (error) {
+            throw new Error(error.message || "Failed to update lead");
+        }
+
+    }
+    ,
+    async deleteLead({ leadId }) {
+        try {
+            const lead = await leadsRepository.findLeadById({ leadId })
+            if (!lead) throw new Error("Lead not found")
+
+            const deletedLead = await leadsRepository.deleteLead({ leadId })
+
+            return {
+                success: true,
+                message: "Lead deleted succesfully",
+                lead: deletedLead
+            }
+        } catch (error) {
+            throw new Error(error.message || "Failed to delete lead");
+        }
+
+    },
+
+    // async getAllLead() {
+    //     try {
+    //         const leads = await leadsRepository.getAllLead()
+    //         return {
+    //             success: true,
+    //             message: "All leads fetched",
+    //             leads
+    //         }
+    //     } catch (error) {
+    //         throw new Error(error.message || "Failed to fetch lead");
+    //     }
+    // },
+
+    async getCompanyLeads({ adminUserId }) {
+        try {
+            const adminUser = await UserAuthRepository.findById(adminUserId);
+
+            const companyLeads = await CompanyRepository.companyLeads({ companyId: adminUser.companyId })
+
+            return {
+                success: true,
+                message: "All company leads fetched",
+                companyLeads
+            }
+        } catch (error) {
+            throw new Error(error.message || "Failed to fetch company lead");
+        }
+    },
+
+    async getWorkflowLeads({ workflowId, companyId }) {
+
+        if (!workflowId && !companyId) {
+            throw new Error("workflow or company details are missing")
+        }
+        try {
+            const companyLeads = await LeadsRepository.getWorkflowLeads({ workflowId, companyId })
+            return {
+                success: true,
+                message: "All workflow leads fetched",
+                companyLeads
+            }
+        } catch (error) {
+            throw new Error(error.message || "Failed to fetch workflow leads");
+        }
+    }
+    ,
+    async bulkUploadLead({ userId, workflowId, filePath }) {
+        console.log("hitting this")
+        const User = await UserAuthRepository.findById(userId);
+      
+        if (!User) throw new Error("User not found");
+        const companyId = User.companyId;
+
+        const results = [];
+
+        // wrap csv parsing in a promise so we can await it
+        await new Promise((resolve, reject) => {
+            fs.createReadStream(filePath)
+                .pipe(csv())
+                .on('data', (data) => results.push(data))
+                .on('end', () => resolve())
+                .on('error', (err) => reject(err));
+        });
+
+        console.log(results)
+        // get existing leads to check for duplicates
+        const existingLeads = await leadsRepository.CheckDuplicates_Csv(results, workflowId);
+        console.log("existingleads", existingLeads)
+
+        const existingEmails = new Set(existingLeads.map((lead) => lead.email?.toLowerCase()));
+        const existingPhones = new Set(existingLeads.map((lead) => lead.phone?.toLowerCase()));
+
+        const newLeads = [];
+        const duplicateLeads = [];
+
+        results.forEach((lead) => {
+            const email = lead.email?.toLowerCase();
+            const phone = lead.phone?.toLowerCase();
+
+            if (!email || !phone) return; // skip invalid rows
+
+            if (existingEmails.has(email) || existingPhones.has(phone)) {
+                duplicateLeads.push(lead); // mark as duplicate
+            } else {
+                newLeads.push({ ...lead, email, phone });
+            }
+        });
+
+        // prepare data for Prisma
+        const leadData = newLeads.map((lead) => ({
+            payload: lead,
+            workflowId,
+            companyId,
+            userId
+        }));
+
+        console.log(leadData)
+        // create new leads in DB
+        const createdLeads = await leadsRepository.createBulkLead_Csv({ data: leadData });
+
+        // return response with both new and duplicate leads
+        return {
+            success: true,
+            message: "Uploaded CSV File Successfully",
+            newLeads: createdLeads,
+            duplicateLeads
+        };
+    },
+    async Export_csv({ status, priority, startDate, endDate, workflowId }) {
+        try {
+
+
+            const where = {}
+            if (status) where.status = status
+            if (priority) where.priority = priority
+            if (startDate && endDate) {
+                where.createdAt = {
+                    gte: startOfDay(new Date(startDate)), lte: endOfDay(new Date(endDate))
+                }
+            }
+
+
+            const leads = await leadsRepository.ExportWorkflow_Specific_CsvLeads({ where, workflowId })
+            // console.log(leads)
+            // If no workflow or no leads found, handle accordingly
+            if (!leads) {
+                throw new Error(`leads having workflowid ${workflowId} not found`);
+            }
+
+
+            const staticFields = [
+                // { label: "date", value: "date" },
+                // { label: "Time", value: "time" },
+                { label: "Requirements", value: "requirements" },
+                { label: "Status", value: "status" },
+                { label: "Priority", value: "priority" },
+                { label: "Note", value: "note" },
+            ]
+
+            const dynamicFields = Object.keys(leads[0].payload).map((field) => ({ label: field.toUpperCase(), value: field }))
+            const fields = [...dynamicFields, ...staticFields]
+
+            // console.log(fields)
+
+
+            //   formatted fields
+            const formattedLeads = leads.map(({ payload, requirements, status, priority, note, }) => ({
+
+                ...payload,
+                requirements: requirements?.join(", "), status, priority, note
+
+            }));
+
+
+
+
+            const parser = new Parser({ fields })
+            const csv = parser.parse(formattedLeads)
+            console.log('✅ CSV export completed')
+            return csv
+
+
+        } catch (error) {
+            throw new Error(error.message || "Failed to export leads");
+        }
+
+    }
+
+};
+
+module.exports = LeadsService;

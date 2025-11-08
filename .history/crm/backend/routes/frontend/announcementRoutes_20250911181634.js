@@ -1,9 +1,0 @@
-const express = require('express')
-const router = express.Router()
-const fetch_announcements = require("../../controllers/announcement/Fetch_Announce")
-
-
-router.post('/create_announcement',)
-// router.get('/get_announcement')
-
-module.exports = router

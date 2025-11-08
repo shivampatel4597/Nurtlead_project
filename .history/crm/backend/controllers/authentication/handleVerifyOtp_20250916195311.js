@@ -1,6 +1,0 @@
-const otpModel = require("../../models/otpModel")
-
-
-const verifyOtp = async(req, res)=>{
-    
-}

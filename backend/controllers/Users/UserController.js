@@ -1,0 +1,68 @@
+const UserService = require('../../services/userService')
+const UserController = {
+
+  async RegisterEmployee(req, res) {
+    try {
+const adminId = parseInt(req.user.id,10)
+      const {   
+        password,
+        name,
+        email,
+        country,
+        state,
+        city,role,
+        phone,
+        status,
+        address,
+        gender } = req.body
+
+      const userData = {
+       
+        email,
+        password,
+        role,
+        userDetails: {
+          name,
+
+          country,
+          state,
+          email,
+          city,
+          gender,
+          role,
+          phone,
+          status,
+          address,
+        },
+      };
+
+      console.log(userData)
+  
+    const result = await UserService.RegisterEmployee({userData,   adminId})
+console.log(result)
+      return res.status(201).json({
+       result,
+    });
+    } catch (error) {
+      console.error("Register_User error:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  },
+
+  async getAllUserEmployee(req,res){
+    const adminId = parseInt(req.user.id,10)
+    try{
+  const result = await UserService.getUserEmployee(adminId)
+
+        return res.status(200).json({
+      data: result,
+    }); 
+    }catch(error){
+      console.error("fetching user error:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  }
+
+};
+
+module.exports = UserController;
