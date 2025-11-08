@@ -87,6 +87,11 @@ app.use("/api/calendar", authMiddleware, calendar)
 app.use("/api/company", company)
 // app.use("/api/announcement", authMiddleware, announcement)
 app.use("/api/ticket",authMiddleware, ticket)
+
+app.get("/api/testing", (req, res)=>{
+  console.log("server is working fine...")
+  res.send("server is working fine...chill")
+})
 // Serve frontend build files
 app.use(express.static(path.resolve(__dirname, "../frontend/dist")));
 
