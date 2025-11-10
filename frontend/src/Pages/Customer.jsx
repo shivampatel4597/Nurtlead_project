@@ -4,7 +4,8 @@ import { fetchAllCustomer, fetchWorkflow_Customer } from "../redux/features/cust
 import { fetchWorkflows } from "../redux/features/Workflow_Slice";
 import WorkflowSelect from "../components/WorkflowSelect";
 import SelectColumns from "../components/SelectColumns";
-import ViewCustomer from "../components/viewCustomer";
+
+import View_Customer from "../components/View_Customer";
 import { rolePermissions } from "../config/permissions";
 import { EyeIcon, PenBox } from "lucide-react";
 import { Navigate, useNavigate } from "react-router-dom";
@@ -222,7 +223,7 @@ const Customer = () => {
 
 
     <>
-      <ViewCustomer showRightSidebar={showRightSidebar}
+      <View_Customer showRightSidebar={showRightSidebar}
         setShowRightSidebar={setShowRightSidebar}
         selectedUser={selectedUser} />
       <div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 
-const ViewCustomer = ({ showRightSidebar, setShowRightSidebar, selectedUser }) => {
+const View_Customer = ({ showRightSidebar, setShowRightSidebar, selectedUser }) => {
   // console.log(showRightSidebar, setShowRightSidebar, selectedUser)
 
   const customersData = useSelector((state) => state.customer.customers);
@@ -79,4 +79,4 @@ console.log(user)
   );
 };
 
-export default ViewCustomer;
+export default View_Customer;
