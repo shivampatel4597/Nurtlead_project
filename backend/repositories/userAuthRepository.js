@@ -11,10 +11,24 @@ const UserAuthRepository = {
         })
     },
 
-    async findByGoogleId(){
-      return prisma.userAuth.findUnique({
-        where:{googleId}
-      })
+    async findByGoogleId({googleId}) {
+        return prisma.userAuth.findUnique({
+            where: { googleId }
+        })
+    },
+
+    async updateGoogleId({ email, googleId }) {
+        return prisma.userAuth.update({
+            where: { email },
+            data: { googleId }
+        })
+    },
+
+   async updateRefreshToken({ email, refreshToken }) {
+        return prisma.userAuth.update({
+            where: { email },
+            data: { refreshToken }
+        })
     },
 
     async findById(userId) {

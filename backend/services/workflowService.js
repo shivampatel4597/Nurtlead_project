@@ -17,6 +17,7 @@ const workflowService = {
       const workflowDetails = {
         companyId:User.companyId, name: workflowName
       }
+      console.log("reaching workflow")
       const createdWorkflow = await workflowRepository.createWorkflow(workflowDetails)
       return {
         createdWorkflow

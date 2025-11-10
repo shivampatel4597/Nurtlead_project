@@ -14,6 +14,7 @@ import { useNavigate } from "react-router-dom";
 import CreateWorkflow_form from "../components/workflows/CreateWorkflow_form";
 import { rolePermissions } from "../config/permissions";
 import { format } from "date-fns";
+import { createWorkflow } from "../redux/features/Workflow_Slice";
 
 const columnHelper = createColumnHelper();
 
@@ -175,7 +176,7 @@ const Workflow = () => {
 
   return (
     <>
-    <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm}/>
+    <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Workflow"} onSubmit = {(title)=> dispatch(createWorkflow(title))} />
       <div className="px-3 py-4 border border-gray-300 rounded-t-lg flex flex-col md:flex-row gap-3 md:gap-0 items-center justify-between bg-white">
         <input
           type="text"

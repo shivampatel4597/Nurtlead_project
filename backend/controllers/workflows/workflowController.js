@@ -9,7 +9,7 @@ const workflowController = {
 
             const { workflowName } = req.body
 
-
+console.log("reaching here")
             const result = await workflowService.createWorkflow(userId, workflowName)
             res.status(200).json({
                 success: true,

@@ -11,7 +11,7 @@ export const login = createAsyncThunk(
     try {
       console.log(login_details)
       const res = await axiosInstance.post("auth/user_login", login_details);
- console.log(res.data)
+ 
       return res.data
     } catch (err) {
       return rejectWithValue(err.response?.data || { message: "Login failed" });
@@ -23,6 +23,7 @@ export const login = createAsyncThunk(
 export const logout = createAsyncThunk("auth/logout", async (_, { rejectWithValue }) => {
   try {
 const res =     await axiosInstance.post("/auth/logout");
+console.log(res.data)
     return res.data;
   } catch (err) {
     return rejectWithValue(err.response?.data || { message: "Logout failed" });

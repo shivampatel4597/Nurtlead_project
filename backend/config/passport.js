@@ -20,13 +20,18 @@ passport.use(new GoogleStrategy({
         user = await UserAuthRepository.findByEmail({ email: profile.emails[0].value })
         user_details = await userDetailsRepository.findByEmail({ email: profile.emails[0].value })
         if (user) {
-          console.log(profile.photos[0].value)
-          user.googleId = profile.id
-          await user.save()
+          // console.log(profile.photos[0].value)
+          // user.googleId = profile.id
+          // await user.save()
+
+          await UserAuthRepository.updateGoogleId({email:user.email, googleId:profile.id})
         }
         if (user_details) {
-          user_details.userImage = profile.photos?.[0]?.value || "";
-          await user_details.save()
+          // user_details.userImage = profile.photos?.[0]?.value || "";
+          // await user_details.save()
+
+          await userDetailsRepository.updateGoogleProfileImage({email:user_details.email, userImage:profile.photos?.[0]?.value || ""})
+          console.log("finally here")
         }
       }
       if (!user) {

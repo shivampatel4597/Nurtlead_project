@@ -1,17 +1,19 @@
 import React from 'react';
-import { Pencil, Trash, X, Calendar, Clock, Info } from 'lucide-react';
+import { Pencil, Trash, X, Calendar, Clock, Info, LoaderCircle } from 'lucide-react';
 import { useDispatch } from 'react-redux';
 import { deleteCalenderEvents } from '../redux/features/CalendarSlice';
 import { toast } from 'react-toastify';
 
 const ViewEventCalender = ({ setViewEvent,  selectEvent, handleEditEvent }) => {
   const dispatch = useDispatch();
-
+const [loading, setLoading] = React.useState(false)
   const handleDeleteEvent = async () => {
-    const result = await dispatch(deleteCalenderEvents(selectEvent._id));
+    setLoading(true)
+    const result = await dispatch(deleteCalenderEvents(selectEvent.id));
     if (deleteCalenderEvents.fulfilled.match(result)) {
+      setLoading(false)
       toast.success(result.payload?.message);
-      setViewEvent(!viewEvent);
+      setViewEvent(false);  
     } else {
       toast.error(result.payload?.message);
     }
@@ -106,6 +108,14 @@ const ViewEventCalender = ({ setViewEvent,  selectEvent, handleEditEvent }) => {
           </div>
         )}
       </div>
+
+{
+  loading ?   <div className="flex items-center justify-center w-full py-2 border-1 border-blackcre rounded-md ">
+      <LoaderCircle className="animate-spin text-red-500 w-5 h-5" />
+      <span className="ml-2 font-medium text-red-500">Deleting event...</span>
+    </div> : null
+}
+      
     </div>
   );
 };

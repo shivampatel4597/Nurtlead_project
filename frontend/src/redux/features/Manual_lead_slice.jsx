@@ -80,7 +80,7 @@ const manualLeadSlice = createSlice({
             })
             .addCase(createManual_LeadCategory.fulfilled, (state, action) => {
                 state.manuaLeadCategoryLoading = false;
-                state.manuaLeadCategories.push(action.payload.result.name);
+                state.manuaLeadCategories.push(action.payload.result);
 
             })
             .addCase(createManual_LeadCategory.rejected, (state, action) => {

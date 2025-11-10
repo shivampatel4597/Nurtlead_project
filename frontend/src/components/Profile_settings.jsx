@@ -8,30 +8,34 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useNavigate } from 'react-router-dom'
-import { User, CreditCard, Users, Package ,  LogOut } from "lucide-react"  // example icons
+import { User, CreditCard, Users, Package, LogOut, LoaderCircle, X } from "lucide-react"  // example icons
 import { useDispatch } from 'react-redux'
 import { logout } from '../redux/features/authSlice'
 import { toast } from 'react-toastify'
+
 const Profile_settings = ({ user_info }) => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
+  const [loading, setLoading] = React.useState(false)
+  const [open, setOpen] = React.useState(false);
 
+  const handleLogout = async (e) => {
+    e.preventDefault()
+    setLoading(true)
+    const result = await dispatch(logout())
+    navigate('/')
 
-  const handleLogout = async()=>{
-   const result = await dispatch(logout())
-       navigate('/')
+    if (logout.fulfilled.match(result)) {
+setLoading(false)
+      toast.success(result.payload.message)
 
-   if(logout.fulfilled.match(result)){
-      
-    toast.success(result.payload.message)
-    
-   }else{
-     toast.error(result.payload?.message)
-   }
-     
+    } else {
+      toast.error(result.payload?.message)
+    }
+
   }
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <img
           className="w-10 h-10 rounded-full cursor-pointer object-cover"
@@ -58,9 +62,9 @@ const Profile_settings = ({ user_info }) => {
           </div>
         </div>
 
-   
 
-        <DropdownMenuItem onSelect={()=>navigate('/profile_edit')} className="flex items-center gap-2 mt-3">
+
+        <DropdownMenuItem onSelect={() => navigate('/profile_edit')} className="flex items-center gap-2 mt-3">
           <User size={16} />
           <span>Profile</span>
         </DropdownMenuItem>
@@ -79,12 +83,25 @@ const Profile_settings = ({ user_info }) => {
           <Package size={16} />
           <span>Subscription</span>
         </DropdownMenuItem>
-    
+
         <DropdownMenuSeparator className="mt-5 mb-3" />
-   <DropdownMenuItem onClick={handleLogout}  className="flex items-center gap-2 text-semibold text-base text-red-500">
-          <LogOut  size={17} color="red" />
-          <span className='hover:text-red-500'>Sign Out</span>
-        </DropdownMenuItem>
+      <DropdownMenuItem
+  onClick={handleLogout}
+  className="flex items-center justify-center gap-2 text-base text-red-500"
+>
+  {loading ? (
+    <div className="flex items-center justify-center w-full py-2">
+      <LoaderCircle className="animate-spin text-red-500 w-5 h-5" />
+      <span className="ml-2 font-medium text-red-500">Signing Out...</span>
+    </div>
+  ) : (
+    <>
+      <LogOut size={17} />
+      <span className="hover:text-red-600 cursor-pointer">Sign Out</span>
+    </>
+  )}
+</DropdownMenuItem>
+
       </DropdownMenuContent>
     </DropdownMenu>
   )

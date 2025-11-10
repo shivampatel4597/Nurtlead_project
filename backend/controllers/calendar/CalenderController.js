@@ -64,19 +64,22 @@ const CalenderController = {
 
     // ✅ Delete Calender Event
     async DeleteCalender_Event(req, res) {
-
+  const userId = Number(req.user.id)
         try {
             const { id } = req.params;
-            const idInt = parseInt(id, 10)
+            const calenderId = parseInt(id, 10)
 
+            const result = await CalenderService.deletCalender_eve({ calenderId, userId });
 
-            const result = await LeadService.deleteLead({ leadId: idInt });
-
-            return res.status(200).json(result);
+            return res.status(200).json({
+                 success: true,
+                message: "calender event deleted",
+                result,
+            });
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                message: "Something went wrong while deleting the lead",
+                message: "Something went wrong while deleting calender event",
                 error: error.message,
             });
         }

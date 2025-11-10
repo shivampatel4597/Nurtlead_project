@@ -32,7 +32,7 @@ const ManualLeadsService = {
 
             // call repository
             const createdLead = await LeadsRepository.createLead({ data: leadData });
-            console.log("createdLead", createdLead)
+          
             if (!createdLead) {
                 throw new Error("Failed to create lead");
             }
@@ -194,7 +194,7 @@ const ManualLeadsService = {
             userId
         }));
 
-        console.log(leadData)
+        // console.log(leadData)
         // create new leads in DB
         const createdLeads = await leadsRepository.createBulkLead_Csv({ data: leadData });
 

@@ -21,7 +21,7 @@ import { format } from "date-fns";
 import Export_filter from "../components/Export_filter";
 
 import WorkflowSelect from "../components/WorkflowSelect";
-import { fetchWorkflows } from "../redux/features/Workflow_Slice";
+import { createWorkflow, fetchWorkflows } from "../redux/features/Workflow_Slice";
 import { fetchManual_LeadCategory } from "../redux/features/Manual_lead_slice";
 import Add_columns from "../components/Add_columns";
 import CreateWorkflow_form from "../components/workflows/CreateWorkflow_form";
@@ -312,7 +312,7 @@ const WorkflowLeads = () => {
 
 
 
-      <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Workflow Name"}/>
+      <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Workflow"} onSubmit = {(title)=> dispatch(createWorkflow(title))} />
       {showImportBox && <CSV_FILE setShowImportBox={setShowImportBox} selectedWorkflow={selectedWorkflow} />}
 
       <Suspense fallback={<p>Loading...</p>}>

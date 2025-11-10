@@ -11,7 +11,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Workflow } from 'lucide-react';
 const WorkflowSelect = ({ options, selected, setSelected }) => {
-    console.log(options)
+   
     // console.log(selected)
     const [open, setOpen] = useState(false);
     return (
@@ -23,13 +23,14 @@ const WorkflowSelect = ({ options, selected, setSelected }) => {
                         {selected?.name|| "Select Workflows"}
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-[200px] p-0">
+                <PopoverContent className="w-[200px] h-64  p-0">
                     <Command>
                         <CommandInput placeholder="search" />
                         <CommandEmpty>No options found</CommandEmpty>
-                        <CommandGroup>
+                        <CommandGroup className="overflow-y-scroll">
                             {options.map((option) => (
                                 <CommandItem
+                                className="text-sm"
                                     key={option.createdAt}
                                     onSelect={() => {
                                         setSelected(option);

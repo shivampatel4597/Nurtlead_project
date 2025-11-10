@@ -1,16 +1,16 @@
 const jwt = require('jsonwebtoken')
-const User_Auth = require("../../models/user_Auth_Model")
-const user_details = require("../../models/user_Model")
+const UserAuthRepository = require('../../repositories/userAuthRepository')
 
 const googleCallbackHandler = async(req, res)=>{
     try{
         const user = req.user
-        const access_token = jwt.sign({id:user._id, role:user.role}, process.env.JWT_SECRET, {expiresIn:"15m"})
-        const refresh_token = jwt.sign({id:user._id, role:user.role}, process.env.JWT_REFRESH_TOKEN, {expiresIn:"7d"})
+        const access_token = jwt.sign({id:user.id, role:user.role}, process.env.JWT_SECRET, {expiresIn:"15m"})
+        const refresh_token = jwt.sign({id:user.id, role:user.role}, process.env.JWT_REFRESH_TOKEN, {expiresIn:"7d"})
 
+        
       // 4️ Store refresh token in DB
-    user.refreshToken = refresh_token;
-    await user.save(); // await is important!
+    await UserAuthRepository.updateRefreshToken({email:user.email,refreshToken:refresh_token })
+   // await user.save(); // await is important!
 
   const isProduction = process.env.NODE_ENV === 'production';
 

@@ -23,6 +23,11 @@ const CalenderRepository = {
         })
     },
 
+    async deleteCalender_event({calenderId}){
+       return prisma.calender.delete({
+         where: { id: calenderId },
+       })
+    }
 
 }
 

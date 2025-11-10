@@ -33,7 +33,7 @@ model UserAuth {
   password     String
   refreshToken String?
   email        String  @unique
-  googleId     String?
+  googleId     String?  @unique
   role         Role    @default(EMPLOYEE)
   companyId    Int?
 

@@ -36,7 +36,7 @@ export const updateCalendarEvents = createAsyncThunk("/calendar/update_calendar"
 })
 
 export const deleteCalenderEvents = createAsyncThunk('calendar/deleteEvents', async (id) => {
-    console.log("trying to delete", id)
+  
     const res = await axiosInstance.delete(`/calendar/delete_calendarevents/${id}`)
     console.log(res.data)
     return res.data
@@ -73,9 +73,10 @@ export const calenderSlice = createSlice({
 
             // for deleting calender event
             .addCase(deleteCalenderEvents.fulfilled, (state, action) => {
+                console.log(action.payload)
                 console.log(action.payload.id)
-                const event_Id = action.payload.id;
-                state.calenderEvents = state.calenderEvents.filter((events, _) => (events._id !== event_Id))
+                const event_Id = action.payload.result.id;
+                state.calenderEvents = state.calenderEvents.filter((events, _) => (events.id !== event_Id))
             })
 
             // for clearing notfication of calender event

@@ -21,7 +21,7 @@ import Export_filter from "../components/Export_filter";
 
 import WorkflowSelect from "../components/WorkflowSelect";
 import { fetchWorkflows } from "../redux/features/Workflow_Slice";
-import { fetchManual_LeadCategory } from "../redux/features/Manual_lead_slice";
+import { createManual_LeadCategory, fetchManual_LeadCategory } from "../redux/features/Manual_lead_slice";
 import Add_columns from "../components/Add_columns";
 import CreateWorkflow_form from "../components/workflows/CreateWorkflow_form";
 import { toast } from 'react-toastify';
@@ -33,14 +33,14 @@ const columnHelper = createColumnHelper();
 
 const ManualLeads = () => {
 
- 
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [showRightSidebar, setShowRightSidebar] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const user_info = useSelector(state => state.auth.user);
- 
- 
+
+
   const manuaLeadCategories = useSelector((state) => state.manualLeadCategory.manuaLeadCategories)
   const manuaLeadCategoryLoading = useSelector((state) => state.manualLeadCategory.manuaLeadCategoryLoading)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
@@ -159,7 +159,7 @@ const ManualLeads = () => {
     //  const payloadKeys = ["name", "email", "phone"];   
 
     const payloadKeys = selectedWorkflow?.id === "all_leads" ? ["name", "email", "phone"] : selectedWorkflow?.
-manualLeadsFieldMappingConfig?.fields || [];
+      manualLeadsFieldMappingConfig?.fields || [];
 
     const payloadColumns = payloadKeys?.map((key) =>
       columnHelper.accessor(row => row.payload?.[key], {
@@ -298,7 +298,7 @@ manualLeadsFieldMappingConfig?.fields || [];
   });
 
   // const selectedRows = table.getSelectedRowModel().rows.map(row => row.original);
-  if ( loading || manuaLeadCategoryLoading) {
+  if (loading || manuaLeadCategoryLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <span className="leads_loader"></span>
@@ -314,7 +314,7 @@ manualLeadsFieldMappingConfig?.fields || [];
 
 
 
-      <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Lead Category Name"} />
+      <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Lead Category Name"} onSubmit={(title) => dispatch(createManual_LeadCategory(title))} />
       {showImportBox && <CSV_FILE setShowImportBox={setShowImportBox} selectedWorkflow={selectedWorkflow} />}
 
       <Suspense fallback={<p>Loading...</p>}>
@@ -331,7 +331,7 @@ manualLeadsFieldMappingConfig?.fields || [];
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 items-center mb-4">
           <WorkflowSelect
-            options={[{ id: "all_leads", name: "All Leads" },  ...manuaLeadCategories]}
+            options={[{ id: "all_leads", name: "All Leads" }, ...manuaLeadCategories]}
             selected={selectedWorkflow}
             setSelected={setSelectedWorkflow}
           />
@@ -370,22 +370,22 @@ manualLeadsFieldMappingConfig?.fields || [];
             </Button>
           )}
 
-     
+
           {selectedWorkflow?.id !== "all_leads" && (
-            <Add_columns selectedWorkflow={selectedWorkflow}  colType={"Manual Lead"}  />
+            <Add_columns selectedWorkflow={selectedWorkflow} colType={"Manual Lead"} />
           )
 
           }
 
 
           <Button
-                     onClick={() => setShowWorkflowForm(true)}
-                     variant="none"
-                     className="w-[100%] cursor-pointer  flex items-center justify-center gap-2 bg-yellow-600 text-white rounded-sm shadow-md shadow-gray-500 px-3 py-2"
-                   >
-                     <Plus className="flex-shrink-0 bg-yello-200 rounded-full border-1" />
-                     <span className="text-sm">Manual Category</span>
-                   </Button>
+            onClick={() => setShowWorkflowForm(true)}
+            variant="none"
+            className="w-[100%] cursor-pointer  flex items-center justify-center gap-2 bg-yellow-600 text-white rounded-sm shadow-md shadow-gray-500 px-3 py-2"
+          >
+            <Plus className="flex-shrink-0 bg-yello-200 rounded-full border-1" />
+            <span className="text-sm">Manual Category</span>
+          </Button>
 
         </div>
 

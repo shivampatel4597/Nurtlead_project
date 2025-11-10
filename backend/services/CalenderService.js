@@ -5,7 +5,7 @@ const CalenderService = {
     async createCalender_eve({ eventData }) {
         try {
 
-            console.log("event data", eventData)
+          
             const User = await UserAuthRepository.findById(eventData.userId);
             if (!User) {
                 throw new Error("user not found");
@@ -31,9 +31,26 @@ const CalenderService = {
                 throw new Error("user not found");
             }
          const updateEve = await CalenderRepository.updateCalender_event({calenderId, updatedData})
-         console.log(updateEve)
+        
 
          return updateEve
+        }
+        catch (error) {
+            throw new Error(error.message || "failed to update calender event")
+        }
+    },
+
+
+       async deletCalender_eve({ calenderId, userId }) {
+        try {
+            const User = await UserAuthRepository.findById(userId)
+              if (!User) {
+                throw new Error("user not found");
+            }
+         const event = await CalenderRepository.deleteCalender_event({calenderId})
+        
+
+         return event
         }
         catch (error) {
             throw new Error(error.message || "failed to update calender event")
