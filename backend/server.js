@@ -94,12 +94,12 @@ app.get("/api/testing", (req, res)=>{
   res.send("server is working fine...chill")
 })
 // Serve frontend build files
-app.use(express.static(path.resolve(__dirname, "../frontend/dist")));
+// app.use(express.static(path.resolve(__dirname, "../frontend/dist")));
 
 // All other GET requests except those to `/api/*` should return index.html (for React/Vite routing)
-app.get(/^\/(?!api).*/, (req, res) => {
-  res.sendFile(path.resolve(__dirname, "../frontend/dist/index.html"));
-});
+// app.get(/^\/(?!api).*/, (req, res) => {
+//   res.sendFile(path.resolve(__dirname, "../frontend/dist/index.html"));
+// });
 
 
 
