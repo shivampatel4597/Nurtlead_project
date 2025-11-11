@@ -1,4 +1,5 @@
-﻿-- CreateTable
+﻿-- prisma-migrate-schema-baseline
+-- CreateTable
 CREATE TABLE `Company` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `companyName` VARCHAR(191) NOT NULL,
