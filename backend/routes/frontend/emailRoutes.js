@@ -1,10 +1,12 @@
 const express = require('express')
 const router = express.Router()
-const handleSendEmail = require("../../controllers/Emails/SendEmail")
+const EmailController = require("../../controllers/Emails/EmailController")
 
 
 
-router.post("/individualEmail", handleSendEmail)
+router.post("/send_bulk_emails", EmailController.handleSendEmail)
+router.post("/create_campaign", EmailController.createCampaign)
+router.get("/user_campaigns", EmailController.fetchCampaigns)
 
 
 module.exports = router

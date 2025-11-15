@@ -28,12 +28,12 @@ const categoryOptions = [
 
 const ComposeEmail = ({ isComposeOpen, setIsComposeOpen }) => {
   const dispatch = useDispatch()
-  const leads = useSelector(state => state.lead.leads)
-  const submissions = useSelector(state => state.submission.submissions)
-const totalEmails = [...leads, ...submissions]
-const options = totalEmails&&totalEmails.map((user)=>({
-  value:user.email, label:user.email
-}))
+  // const leads = useSelector(state => state.lead.leads)
+  // const submissions = useSelector(state => state.submission.submissions)
+// const totalEmails = [...leads, ...submissions]
+// const options = totalEmails&&totalEmails.map((user)=>({
+//   value:user.email, label:user.email
+// }))
   
     useEffect(() => {
  
@@ -84,7 +84,7 @@ const options = totalEmails&&totalEmails.map((user)=>({
        <Select
   isMulti
   name="emails"
-  options={options}
+  options={categoryOptions}
   value={selectedCategories}
   onChange={setSelectedCategories}
   placeholder="Select categories..."

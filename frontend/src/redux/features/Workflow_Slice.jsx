@@ -7,7 +7,7 @@ export const createWorkflow = createAsyncThunk(
     async (workflowName, { rejectWithValue }) => {
         try {
 
-console.log("reaching here")
+
             const response = await axiosInstance.post('workflows/create_workflow', { workflowName });
             // console.log(response.data)   
             return response.data;

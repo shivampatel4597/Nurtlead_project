@@ -28,7 +28,7 @@ const user = require('./routes/frontend/user');
 const task = require('./routes/frontend/task');
 const todo = require('./routes/frontend/todoRoute')
 const customers = require('./routes/frontend/customer');
-// const emails = require('./routes/frontend/emailRoutes')
+const emails = require('./routes/frontend/emailRoutes')
  const company = require('./routes/frontend/company')
  const calendar = require('./routes/frontend/calendarRoutes')
  const ticket = require('./routes/frontend/ticketRoutes') 
@@ -70,7 +70,7 @@ app.use("/api/auth",authRoutes);
 app.use("/api/auth", googleRoute)
 
 app.use("/api/submission" ,submissionRoute);
-// app.use("/api/email",authMiddleware,  emails)
+app.use("/api/email",authMiddleware,  emails)
 app.use("/api/leads", authMiddleware, leads);
 
 app.use("/api/adminDashboard", authMiddleware ,admin);

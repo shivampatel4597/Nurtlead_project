@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis
+    container_name: my-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass "YourS3cureP@ssw0rd"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:
+    driver: local

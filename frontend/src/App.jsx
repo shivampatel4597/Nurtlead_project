@@ -7,6 +7,7 @@ import Public_Layout from "./components/Public_Layout";
 import Protected_Layout from "./components/Protected_Layout";
 import { Role_protectedroute } from "./components/Role_protectedroute";
 import Redirectlogin from "./components/Redirectlogin";
+import EmailCampaignDetails from "./Pages/EmailCampaignDetails";
 
 // Lazy-loaded Pages (Code Splitting)
 const Home = lazy(() => import("./Pages/Home"));
@@ -263,15 +264,23 @@ function App() {
             />
 
             {/* Emails */}
-            {/* <Route
+            <Route
               path="/email"
               element={
                 <Role_protectedroute allowedRoles={["admin"]}>
                   <Email />
                 </Role_protectedroute>
               }
-            /> */}
+            />
 
+            <Route
+              path="/campaign_details/:campaignId"
+              element={
+                <Role_protectedroute allowedRoles={["admin", "manager"]}>
+                 <EmailCampaignDetails/>
+                </Role_protectedroute>
+              }
+            />
             {/* FAQs */}
             <Route
               path="/faq"
