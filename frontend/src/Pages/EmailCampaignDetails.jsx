@@ -18,7 +18,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs"
 
-export function TabsDemo() {
+const  EmailCampaignDetails = ()=> {
   return (
     <div className="flex w-full max-w-sm flex-col gap-6">
       <Tabs defaultValue="account">
@@ -78,3 +78,5 @@ export function TabsDemo() {
     </div>
   )
 }
+
+export default EmailCampaignDetails
