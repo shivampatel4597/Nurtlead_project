@@ -1,42 +1,42 @@
 const AuthenticationService = require("../../services/authenticationService");
 
 const AuthenticationController = {
-  async loginUser(req, res) {
-    try {
-   
-      const { email, password } = req.body;
+    async loginUser(req, res) {
+      try {
+    
+        const { email, password } = req.body;
 
-      // Call the service
-      const result = await AuthenticationService.loginUser({ email, password });
+        // Call the service
+        const result = await AuthenticationService.loginUser({ email, password });
 
-      const isProduction = process.env.NODE_ENV === 'production';
+        const isProduction = process.env.NODE_ENV === 'production';
 
-      // Set cookies
-      res.cookie('accessToken', result.accessToken, {
-        httpOnly: true,
-        secure: isProduction,
-        sameSite: isProduction ? 'None' : 'Lax',
-        maxAge: 15 * 60 * 1000 // 15 minutes
-      });
+        // Set cookies
+        res.cookie('accessToken', result.accessToken, {
+          httpOnly: true,
+          secure: isProduction,
+          sameSite: isProduction ? 'None' : 'Lax',
+          maxAge: 15 * 60 * 1000 // 15 minutes
+        });
 
-      res.cookie('refreshToken', result.refreshToken, {
-        httpOnly: true,
-        secure: isProduction,
-        sameSite: isProduction ? 'None' : 'Lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-      });
+        res.cookie('refreshToken', result.refreshToken, {
+          httpOnly: true,
+          secure: isProduction,
+          sameSite: isProduction ? 'None' : 'Lax',
+          maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+        });
 
-      // Send success response
-      res.status(200).json({
-        message: "Login successful",
-        user_info: result.user_info
-      });
+        // Send success response
+        res.status(200).json({
+          message: "Login successful",
+          user_info: result.user_info
+        });
 
-    } catch (error) {
-      console.error("Login error:", error);
-      res.status(400).json({ message: error.message });
-    }
-  },
+      } catch (error) {
+        console.error("Login error:", error);
+        res.status(400).json({ message: error.message });
+      }
+    },
 
 
 async logoutUser(req, res){
@@ -55,6 +55,7 @@ async logoutUser(req, res){
    
 
  const isProduction = process.env.NODE_ENV === 'production';
+ console.log(isProduction)
 
 res.clearCookie("accessToken", {
   httpOnly: true,

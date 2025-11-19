@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log
+Dockerfile
+.dockerignore
+.git
+.gitignore
+uploads
+logs
+.env
+.env.*
+prisma/*
+!prisma/schema.prisma
+    

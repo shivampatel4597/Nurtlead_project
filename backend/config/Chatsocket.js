@@ -1,5 +1,5 @@
-const create_ticketChat = require("../../backend/models/chatMessage");
-const Ticket = require("../../backend/models/ticketModel")
+const create_ticketChat = require("../models/chatMessage");
+const Ticket = require("../models/ticketModel")
 
 const Chatsocket = (socket) => {
 

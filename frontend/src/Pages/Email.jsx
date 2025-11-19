@@ -153,7 +153,11 @@ const EmailCampaign = () => {
 
       {/* Header */}
       <div className="px-3 py-4 border border-gray-300 rounded-t-lg flex flex-col md:flex-row gap-3 justify-between bg-white">
-        <input
+        
+        <div className="flex flex-col space-y-4 w-full">
+   <p className="font-black font text-4xl">Campaigns</p>
+        <div className="flex items-center justify-between mt-5 w-full ">
+  <input
           type="text"
           placeholder="Search campaign..."
           value={search}
@@ -163,11 +167,15 @@ const EmailCampaign = () => {
 
         <button
           onClick={() => setShowCampaignForm(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow"
+          className="flex items-center gap-2 px-3 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-normal rounded-lg shadow"
         >
           <Plus className="w-5 h-5" />
           Create Campaign
         </button>
+        </div>
+        </div>
+     
+      
       </div>
 
       {/* Table */}

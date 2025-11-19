@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+
+  backend:
+    build: ./backend
+    env_file:
+      - ./backend/.env
+    ports:
+      - "5000:5000"
+    networks:
+      - fullstack-net
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    command: ["node", "workers/emailWorker.js"]
+    env_file:
+      - ./backend/.env
+    networks:
+      - fullstack-net
+    depends_on:
+      - redis
+      - backend
+    restart: unless-stopped
+  
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://backend:5000
+    ports:
+      - "5173:80"
+    networks:
+      - fullstack-net
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  redis:
+    image: redis
+    restart: unless-stopped
+    expose:
+      - "6379"
+    networks:
+      - fullstack-net
+    command: redis-server --requirepass "YourS3cureP@ssw0rd"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:
+    driver: local
+
+networks:
+  fullstack-net:
+    driver: bridge

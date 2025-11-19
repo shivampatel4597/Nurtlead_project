@@ -1,0 +1,27 @@
+# Ignore node_modules
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Ignore Git
+.git
+.gitignore
+
+# Ignore environment files
+.env
+.env.local
+.env.production
+
+# Ignore build output
+dist
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Docker
+Dockerfile
+docker-compose.yml

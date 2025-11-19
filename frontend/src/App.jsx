@@ -49,6 +49,8 @@ const Workflow = lazy(() => import("./Pages/Workflow"));
 const Workflowdetails = lazy(() => import("./Pages/Workflowdetails"));
 
 function App() {
+  console.log("VITE_BACKEND_URL =", import.meta.env.VITE_API_BASE_URL);
+console.log( window.__ENV__?.VITE_API_BASE_URL)
   return (
     <Router>
       <Suspense

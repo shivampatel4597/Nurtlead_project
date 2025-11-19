@@ -1,35 +1,48 @@
 import axios from 'axios';
 
+// Support runtime env first, fallback to build-time env
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 const axiosInstance = axios.create({
-  baseURL: `${import.meta.env.VITE_API_BASE_URL}/api`,
-  withCredentials: true // Needed for sending HttpOnly cookies
+  baseURL: `${API_BASE_URL}`,
+  withCredentials: true, // Needed for sending HttpOnly cookies
 });
 
-// Optional: Add request interceptor if needed
+// Optional: Add request interceptor
 axiosInstance.interceptors.request.use(
   (config) => config,
   (error) => Promise.reject(error)
 );
 
-// Response interceptor for handling token refresh
+// Response interceptor for token refresh
 axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-  //  console.log(originalRequest)
-    console.warn("❌ Axios error intercepted:", error?.response?.status, originalRequest.url);
+    console.warn(
+      "❌ Axios error intercepted:",
+      error?.response?.status,
+      originalRequest.url
+    );
 
     const isRefreshEndpoint = originalRequest.url.includes("/auth/refresh");
 
-    if (error.response?.status === 401 && !originalRequest._retry && !isRefreshEndpoint) {
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !isRefreshEndpoint
+    ) {
       originalRequest._retry = true;
 
       try {
-        const res = await axiosInstance.post("/auth/refresh");
+        await axiosInstance.post("/auth/refresh");
         return axiosInstance(originalRequest);
       } catch (refreshError) {
-        console.error("⛔ Refresh failed, redirecting to login:", refreshError?.response?.data);
-      //  window.location.href = "/signin"; // Update to your actual login path
+        console.error(
+          "⛔ Refresh failed, redirecting to login:",
+          refreshError?.response?.data
+        );
+        // window.location.href = "/signin"; // Update to your actual login path
         return Promise.reject(refreshError);
       }
     }
@@ -37,6 +50,5 @@ axiosInstance.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-
 
 export default axiosInstance;
