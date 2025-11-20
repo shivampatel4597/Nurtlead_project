@@ -6,13 +6,13 @@ services:
     build: ./backend
     env_file:
       - ./backend/.env
-    ports:
-      - "5000:5000"
+    expose:
+      - "5000"
     networks:
-      - fullstack-net
+      - app-net
+    restart: unless-stopped
     depends_on:
       - redis
-    restart: unless-stopped
 
   worker:
     build: ./backend
@@ -20,40 +20,39 @@ services:
     env_file:
       - ./backend/.env
     networks:
-      - fullstack-net
+      - app-net
     depends_on:
       - redis
       - backend
     restart: unless-stopped
-  
+
+  redis:
+    image: redis
+    command: redis-server --requirepass "YourS3cureP@ssw0rd"
+    expose:
+      - "6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - app-net
+    restart: unless-stopped
+
   frontend:
     build:
       context: ./frontend
       args:
         VITE_API_BASE_URL: /api
     ports:
-      - "5173:5173"
+      - "80:80"
     networks:
-      - fullstack-net
+      - app-net
     depends_on:
       - backend
     restart: unless-stopped
 
-  redis:
-    image: redis
-    restart: unless-stopped
-    expose:
-      - "6379"
-    networks:
-      - fullstack-net
-    command: redis-server --requirepass "YourS3cureP@ssw0rd"
-    volumes:
-      - redis-data:/data
-
 volumes:
   redis-data:
-    driver: local
 
 networks:
-  fullstack-net:
+  app-net:
     driver: bridge
