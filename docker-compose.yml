@@ -32,7 +32,7 @@ services:
       args:
         VITE_API_BASE_URL: /api
     ports:
-      - "5173:80"
+      - "5173:5173"
     networks:
       - fullstack-net
     depends_on:
