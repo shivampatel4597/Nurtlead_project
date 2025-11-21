@@ -1,0 +1,10 @@
+npanel.nurtlead.com {
+
+    # Serve React build
+    root * /srv
+    file_server
+    try_files {path} /index.html
+
+    # Backend reverse proxy
+    reverse_proxy /api/* backend:5000
+}

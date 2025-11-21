@@ -2,20 +2,22 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# 1️⃣ Copy package.json & install dependencies
+# 1️⃣ Install system dependencies (important for Prisma)
+RUN apk add --no-cache openssl
+
+# 2️⃣ Copy package.json and install dependencies
 COPY package*.json ./
 RUN npm ci
 
-# 2️⃣ Copy Prisma schema and generate client
+# 3️⃣ Copy Prisma schema and generate client
 COPY prisma ./prisma
 RUN npx prisma generate
 
-# 3️⃣ Copy rest of the code
+# 4️⃣ Copy the rest of your backend code
 COPY . .
 
-# 4️⃣ Expose port
+# 5️⃣ Expose API port
 EXPOSE 5000
 
-# 5️⃣ Start backend
+# 6️⃣ Start backend server
 CMD ["npm", "start"]
-

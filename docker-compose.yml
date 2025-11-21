@@ -3,6 +3,7 @@ version: '3.8'
 services:
 
   backend:
+    container_name: backend
     build: ./backend
     env_file:
       - ./backend/.env
@@ -15,6 +16,7 @@ services:
       - redis
 
   worker:
+    container_name: worker
     build: ./backend
     command: ["node", "workers/emailWorker.js"]
     env_file:
@@ -22,11 +24,12 @@ services:
     networks:
       - app-net
     depends_on:
-      - redis
       - backend
+      - redis
     restart: unless-stopped
 
   redis:
+    container_name: redis
     image: redis
     command: redis-server --requirepass "YourS3cureP@ssw0rd"
     expose:
@@ -37,21 +40,45 @@ services:
       - app-net
     restart: unless-stopped
 
- 
   frontend:
+    container_name: frontend
     build:
       context: ./frontend
+      dockerfile: Dockerfile
       args:
         VITE_API_BASE_URL: /api
     networks:
       - app-net
+    restart: unless-stopped
     depends_on:
       - backend
+    # Share built dist folder with Caddy
+    volumes:
+      - frontend-dist:/app/dist
+
+  caddy:
+    container_name: caddy-service
+    image: caddy:2.7.5-alpine
     restart: unless-stopped
-   
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - app-net
+    depends_on:
+      - frontend
+      - backend
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - frontend-dist:/srv
+      - caddy_data:/data
+      - caddy_config:/config
 
 volumes:
   redis-data:
+  frontend-dist:
+  caddy_data:
+  caddy_config:
 
 networks:
   app-net:
