@@ -48,8 +48,7 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
-    volumes:
-      - ./frontend/dist:/app/dist   # <-- IMPORTANT FOR CADDY
+   
 
 volumes:
   redis-data:
