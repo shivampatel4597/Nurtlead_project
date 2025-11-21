@@ -1,7 +1,8 @@
-# Stage 1: Build
+# Stage 1: Build frontend
 FROM node:20-alpine AS build
 WORKDIR /app
 
+# Set API URL for build
 ARG VITE_API_BASE_URL
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
@@ -11,13 +12,12 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# Stage 2: Caddy server
-FROM caddy:alpine
+# Stage 2: Minimal final image (no nginx or ports)
+FROM alpine:3.18
+
+WORKDIR /app
 
 # Copy build output
-COPY --from=build /app/dist /var/www/frontend
+COPY --from=build /app/dist ./dist
 
-# Copy Caddyfile
-COPY Caddyfile /etc/caddy/Caddyfile
-
-EXPOSE 5173
+# No EXPOSE needed because Caddy serves the files
