@@ -1,21 +1,17 @@
 npanel.nurtlead.com {
 
-    # Serve React build
+    @api {
+        path /api/*
+    }
+    reverse_proxy @api backend:5000
+
     root * /srv
-    file_server
     try_files {path} /index.html
+    file_server
 
-    # Backend reverse proxy
-    reverse_proxy /api/* backend:5000
-
-     header {
+    header {
         Access-Control-Allow-Origin *
         Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
         Access-Control-Allow-Headers *
     }
 }
-
-
-
-
-
