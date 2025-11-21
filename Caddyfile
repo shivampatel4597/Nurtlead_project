@@ -7,4 +7,15 @@ npanel.nurtlead.com {
 
     # Backend reverse proxy
     reverse_proxy /api/* backend:5000
+
+     header {
+        Access-Control-Allow-Origin *
+        Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+        Access-Control-Allow-Headers *
+    }
 }
+
+
+
+
+
