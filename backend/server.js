@@ -8,7 +8,8 @@ const path = require('path');
 const cookieParser = require('cookie-parser')
 const passport = require('passport')
 
-require('dotenv').config()
+
+require('dotenv').config({ path: `.env.${process.env.NODE_ENV}` });
 // require('dotenv').config({ path: `.env.${process.env.NODE_ENV}` });
 require('./config/passport')
 

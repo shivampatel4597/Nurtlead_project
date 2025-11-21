@@ -4,11 +4,11 @@
   "description": "wordpress data to db",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon server.js",
-    "start": "node server.js",
+    "dev": "cross-env NODE_ENV=development nodemon server.js",
+    "start": "cross-env NODE_ENV=production node server.js",
     "create:superadmin:dev": "cross-env NODE_ENV=development node controllers/superadmin/create_superadmin.js",
     "create:superadmin:prod": "cross-env NODE_ENV=production node controllers/superadmin/create_superadmin.js",
-    "worker": " nodemon ./workers/emailWorker.js",
+    "worker": "nodemon ./workers/emailWorker.js",
     "worker:prod": "cross-env NODE_ENV=production node emailWorker.js"
   },
   "author": "shivam patel",
