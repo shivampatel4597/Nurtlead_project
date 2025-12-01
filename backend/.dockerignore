@@ -8,6 +8,3 @@ uploads
 logs
 .env
 .env.*
-prisma/*
-!prisma/schema.prisma
-    
