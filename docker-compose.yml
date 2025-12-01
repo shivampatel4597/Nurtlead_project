@@ -101,4 +101,17 @@ services:
       - backend
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
-      - frontend
+      - frontend-dist:/srv
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  redis-data:
+  frontend-dist:
+  caddy_data:
+  caddy_config:
+  mysql-data:
+
+networks:
+  app-net:
+    driver: bridge
