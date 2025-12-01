@@ -52,7 +52,7 @@ const workflowService = {
 
 
     const webhookSecret = await generateWebhookSecret()
-    const webhookUrl = `${process.env.BACKEND_URL}/api/workflows/webhook_url_trigger/${userId}/${webhookSecret}`
+    const webhookUrl = `${process.env.VITE_FRONTEND_URL}/api/workflows/webhook_url_trigger/${userId}/${webhookSecret}`
     try {
       const webHookDetails = {
         eventId, workflowId, eventName, webhookSecret, webhookUrl

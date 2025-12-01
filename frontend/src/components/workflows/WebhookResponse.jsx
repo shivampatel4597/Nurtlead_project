@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { updatedWebhook_fields } from "../../redux/features/Workflow_Slice";
-const socket = io(import.meta.env.VITE_API_BASE_URL, {
+const socket = io("https://npanel.nurtlead.com", {
   withCredentials: true,
 });
 
