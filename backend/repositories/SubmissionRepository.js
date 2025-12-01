@@ -22,6 +22,12 @@ const SubmissionRepository = {
 
     },
 
+           async getWorkflowSubmission({workflowId, companyId}){
+return prisma.submission.findMany({
+  where:{workflowId, companyId}
+})
+    },
+
 
 
     async createSubmission({ data }) {

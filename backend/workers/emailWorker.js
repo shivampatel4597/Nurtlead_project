@@ -1,10 +1,10 @@
-const { Worker } = require('bullmq')
-// const QueueScheduler = require('bullmq/dist/classes/queue-scheduler').QueueScheduler;
+const { Worker } = require('bullmq');
 const IORedis = require('ioredis');
 const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
+const prisma = require('../config/prisma'); // 👈 ADD THIS
 require('dotenv').config({ path: `.env.${process.env.NODE_ENV}` });
 
-// ✅ Redis connection
+// Redis connection
 const connection = new IORedis({
   host: process.env.REDIS_HOST,
   port: process.env.REDIS_PORT,
@@ -12,14 +12,7 @@ const connection = new IORedis({
   maxRetriesPerRequest: null,
 });
 
-connection.on('connect', () => console.log('✅ Connected to Redis'));
-connection.on('error', (err) => console.error('❌ Redis connection error:', err));
-
-
-// ✅ QueueScheduler must be passed as an object, not directly
-// new QueueScheduler('emailQueue', { connection });
-
-// ✅ AWS SES client setup
+// AWS SES client
 const sesClient = new SESClient({
   region: process.env.AWS_REGION,
   credentials: {
@@ -28,12 +21,11 @@ const sesClient = new SESClient({
   },
 });
 
-// ✅ Worker setup
+// Worker
 const worker = new Worker(
   'emailQueue',
   async (job) => {
-    console.log("reaching inside job")
-    const { email, subject, htmlTemplate, plainText } = job.data;
+    const { email, subject, htmlTemplate, plainText, companyId, campaignId } = job.data;
 
     const params = {
       Destination: { ToAddresses: [email] },
@@ -45,32 +37,49 @@ const worker = new Worker(
         Subject: { Data: subject },
       },
       Source: process.env.SES_VERIFIED_EMAIL,
+      ConfigurationSetName: "nurtlead-bulkemail-tracking",
+      Tags: [
+        { Name: "companyId", Value: String(companyId) },
+        { Name: "campaignId", Value: String(campaignId) }
+      ]
     };
 
     try {
-      const command = new SendEmailCommand(params); // ✅ must use `new`
+      const command = new SendEmailCommand(params);
       const result = await sesClient.send(command);
 
-      // console.log(result)
-
       console.log(`✅ Email sent successfully to ${email}`);
+
+      // 1️⃣ UPDATE CampaignEmail status → sent
+   const result2 =    await prisma.campaignEmail.updateMany({
+        where: { campaignId: Number(campaignId), email },
+        data: { status: "sent" }
+      });
+
+      console.log(result2)
+
       return { success: true, messageId: result.MessageId };
+
     } catch (error) {
       console.error(`❌ Failed to send email to ${email}:`, error.message);
-      throw error; // ✅ throw correct variable     
+
+      // 2️⃣ Mark as failed
+      await prisma.campaignEmail.updateMany({
+        where: { campaignId: Number(campaignId), email },
+        data: { status: "failed" }
+      });
+
+      throw error;
     }
   },
-  {
-    connection,
-    concurrency: 10,
-  }
+  { connection, concurrency: 10 }
 );
 
-// ✅ Worker events
+// Worker events
 worker.on('completed', (job) => {
-  console.log(`🎉 Job completed successfully: ${job}`);
+  console.log(`🎉 Job completed: ${job.id}`);
 });
 
 worker.on('failed', (job, error) => {
-  console.error(`💥 Job failed: ${job?.id} - ${error.message}`);
+  console.error(`💥 Job failed: ${job?.id}: ${error.message}`);
 });

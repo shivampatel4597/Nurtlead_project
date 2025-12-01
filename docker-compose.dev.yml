@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+
+  mysql:
+    container_name: mysql
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - app-net
+
+  redis:
+    container_name: redis
+    image: redis
+    command: redis-server --requirepass "YourS3cureP@ssw0rd"
+    ports:                           # ← FIXED: Changed from 'expose' to 'ports'
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - app-net
+    restart: unless-stopped
+
+  email-sender-worker:
+    container_name: email-sender-worker
+    build: ./backend
+    command: ["node", "workers/emailWorker.js"]
+    env_file:
+      - ./backend/.env.development
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - app-net
+    depends_on:
+      - mysql
+      - redis
+    restart: unless-stopped
+
+  email-events-worker:
+    container_name: email-events-worker
+    build: ./backend
+    command: ["node", "workers/emailEventWorker.js"]
+    env_file:
+      - ./backend/.env.development
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - app-net
+    depends_on:
+      - mysql
+      - redis
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  redis-data:
+
+networks:
+  app-net:
+    driver: bridge

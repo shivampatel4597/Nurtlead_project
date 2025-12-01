@@ -8,18 +8,25 @@ export const sendSingleEmails = createAsyncThunk("email/individuals", async ({ e
     return res.data
 })
 
-export const sendBulkEmails = createAsyncThunk("email/bulkemail", async ({ emailMessage }) => {
-    console.log(emailMessage)
-    const res = await axiosInstance.post("/email/bulkEmails", emailMessage)
+export const sendBulkEmails = createAsyncThunk("email/bulkemail", async (payload) => {
+    console.log(payload)
+    const res = await axiosInstance.post("/email/send_bulk_emails", payload)
     return res.data
 })
 
 export const createEmailCampaign = createAsyncThunk("email/create_campaign", async (title) => {
 
     const res = await axiosInstance.post("email/create_campaign", { title })
-  console.log(res.data)
+    console.log(res.data)
     return res.data
-})
+});
+
+export const editEmailCampaign = createAsyncThunk("email/edit_campaign", async ({ templateId, campaignId }) => {
+
+    const res = await axiosInstance.put("email/edit_campaign", { templateId, campaignId })
+    console.log(res.data)
+    return res.data
+});
 
 
 export const fetchCampaigns = createAsyncThunk(
@@ -37,13 +44,37 @@ export const fetchCampaigns = createAsyncThunk(
     }
 );
 
+export const fetchEmailTemplates = createAsyncThunk(
+    'email/user_templates',
+    async (_, { rejectWithValue }) => {
+        try {
+
+
+            const response = await axiosInstance.get('email/user_templates');
+
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(error.response?.data || 'Failed to user tempaltes');
+        }
+    }
+);
+
+export const createEmailTemplate = createAsyncThunk("email/create_email_template", async ({ html, design, templateName }) => {
+
+    const res = await axiosInstance.post("email/create_email_template", { html, design, templateName })
+    console.log(res.data)
+    return res.data
+})
+
 
 const emailSlice = createSlice({
     name: "email",
     initialState: {
         loading: false,
         error: null,
-        campaign: []
+        campaign: [],
+        emailTemplates: [],
+
     },
 
     reducers: {},
@@ -57,12 +88,14 @@ const emailSlice = createSlice({
             })
             .addCase(createEmailCampaign.fulfilled, (state, action) => {
                 state.loading = false
-                 state.campaign.push(action.payload.result)
+                state.campaign.push(action.payload.result)
             })
             .addCase(createEmailCampaign.rejected, (state, action) => {
                 state.loading = false
                 state.error = action.error.message
             })
+
+
 
             //    fetch email campaigns
             .addCase(fetchCampaigns.pending, (state) => {
@@ -70,9 +103,22 @@ const emailSlice = createSlice({
             })
             .addCase(fetchCampaigns.fulfilled, (state, action) => {
                 state.loading = false
-                state.campaign = action.payload.result  
+                state.campaign = action.payload.result
             })
             .addCase(fetchCampaigns.rejected, (state, action) => {
+                state.loading = false
+                state.error = action.error.message
+            })
+
+            //    fetch email templates
+            .addCase(fetchEmailTemplates.pending, (state) => {
+                state.loading = true
+            })
+            .addCase(fetchEmailTemplates.fulfilled, (state, action) => {
+                state.loading = false
+                state.emailTemplates = action.payload.result
+            })
+            .addCase(fetchEmailTemplates.rejected, (state, action) => {
                 state.loading = false
                 state.error = action.error.message
             })
@@ -102,6 +148,18 @@ const emailSlice = createSlice({
             })
 
 
+            //    for email template creation
+            // .addCase(createEmailTemplate.pending, (state) => {
+            //     state.loading = true
+            // })
+            // .addCase(createEmailTemplate.fulfilled, (state, action) => {
+            //     state.loading = false
+            //     state.emailTemplates.push(action.payload.result)
+            // })
+            // .addCase(createEmailTemplate.rejected, (state, action) => {
+            //     state.loading = false
+            //     state.error = action.error.message
+            // })
 
     }
 })

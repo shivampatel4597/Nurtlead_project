@@ -9,8 +9,8 @@ import { LoaderCircle, X } from 'lucide-react';
 import { data, useNavigate } from 'react-router-dom';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { fetchAllLeads } from '../redux/features/leadSlice';
-import { fetchWorkflows } from '../redux/features/Workflow_Slice';
+
+
 
 
 const CreateLead = () => {
@@ -19,7 +19,6 @@ const CreateLead = () => {
 
 
   const leads = useSelector(state => state.lead.leads || []);
-  console.log(leads)
   const workflows = useSelector((state) => state.workflow.workflows || []);
   const filterWorkflow = workflows?.find((workflow) => (workflow.id == Number(workflowId)))
 
@@ -38,10 +37,7 @@ const CreateLead = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
-  useEffect(() => {
-    dispatch(fetchAllLeads())
-   
-  }, [dispatch])
+
   const { control,
     register,
     handleSubmit, reset,
@@ -52,21 +48,23 @@ const CreateLead = () => {
 
   const onSubmit = async (leads) => {
 
-    const payload = {}
+    const fields = {}
 
-    columns.forEach((col) => {
+    columns?.forEach((col) => {
       if (leads[col] !== undefined) {
-        payload[col] = leads[col]
+        fields[col] = leads[col]
         delete leads[col]
       }
     })
 
+    console.log(fields)
+
 
     const leadsDetails = {
-      ...leads, status: leads.status || null,
-      priority: leads.priority || null, requirements: leads.requirements?.map((item) => item.value), payload, workflowId: Number(workflowId)
+   payload: {...fields, name:leads.name, email:leads.email, phone:leads.phone},    status: leads.status || null,
+      priority: leads.priority || null, requirements: leads.requirements?.map((item) => item.value), workflowId: Number(workflowId)
     }
-  
+  console.log(leadsDetails)
     setLoading(true)
     await dispatch(createLeads(leadsDetails))
     // you can send `data` to backend here
@@ -75,14 +73,14 @@ const CreateLead = () => {
     navigate('/Leads')
   };
 
-  if (!columns) {
+  // if (!columns) {
 
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <span className="dotted_loader"></span>
-      </div>
-    );
-  }
+  //   return (
+  //     <div className="flex items-center justify-center min-h-screen">
+  //       <span className="dotted_loader"></span>
+  //     </div>
+  //   );
+  // }
 
 
   return (
@@ -103,6 +101,75 @@ const CreateLead = () => {
 
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 ">
+
+<div>
+  <label className="block mb-1 font-medium text-gray-500">
+    Name
+     <span className="text-red-600 ml-1">*</span>
+  </label>
+
+  <input
+    type="text"
+    {...register(
+      "name",
+      { required: "Name is required" }
+    )}
+    placeholder="Enter your name"
+    className="w-full px-4 py-2 border rounded-md bg-gray-100 
+               focus:outline-none focus:ring-2 focus:ring-purple-500"
+  />
+
+  {errors.name && (
+    <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+  )}
+</div>
+<div>
+  <label className="block mb-1 font-medium text-gray-500">
+    Email
+     <span className="text-red-600 ml-1">*</span>
+  </label>
+
+  <input
+    type="text"
+    {...register(
+      "email",
+      { required: "Email is required" }
+    )}
+    placeholder="Enter your email"
+    className="w-full px-4 py-2 border rounded-md bg-gray-100 
+               focus:outline-none focus:ring-2 focus:ring-purple-500"
+  />
+
+  {errors.email && (
+    <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+  )}
+</div>
+
+
+<div>
+  <label className="block mb-1 font-medium text-gray-500">
+    Phone
+     <span className="text-red-600 ml-1">*</span>
+  </label>
+
+  <input
+    type="text"
+    {...register(
+      "phone",
+      { required: "Phone is required" }
+    )}
+    placeholder="Enter your Phone no"
+    className="w-full px-4 py-2 border rounded-md bg-gray-100 
+               focus:outline-none focus:ring-2 focus:ring-purple-500"
+  />
+
+  {errors.phone && (
+    <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
+  )}
+</div>
+
+
+
 
             {
               columns && columns.map((col, index) => {

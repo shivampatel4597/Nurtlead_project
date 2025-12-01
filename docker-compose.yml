@@ -14,9 +14,10 @@ services:
     restart: unless-stopped
     depends_on:
       - redis
+      - mysql
 
-  worker:
-    container_name: worker
+  email-sender-worker:
+    container_name: email-sender-worker
     build: ./backend
     command: ["node", "workers/emailWorker.js"]
     env_file:
@@ -26,6 +27,21 @@ services:
     depends_on:
       - backend
       - redis
+      - mysql
+    restart: unless-stopped
+
+  email-events-worker:
+    container_name: email-events-worker
+    build: ./backend
+    command: ["node", "workers/emailEventWorker.js"]
+    env_file:
+      - ./backend/.env.production
+    networks:
+      - app-net
+    depends_on:
+      - backend
+      - redis
+      - mysql
     restart: unless-stopped
 
   redis:
@@ -39,6 +55,23 @@ services:
     networks:
       - app-net
     restart: unless-stopped
+
+  mysql:
+    container_name: mysql
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      -  "3306:3306"
+    volumes:
+      -  mysql-data:/var/lib/mysql
+    networks:
+      - app-net 
+
 
   frontend:
     container_name: frontend
@@ -79,6 +112,8 @@ volumes:
   frontend-dist:
   caddy_data:
   caddy_config:
+  mysql-data:
+
 
 networks:
   app-net:

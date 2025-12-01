@@ -166,19 +166,6 @@ const LeadsService = {
 
     },
 
-    // async getAllLead() {
-    //     try {
-    //         const leads = await leadsRepository.getAllLead()
-    //         return {
-    //             success: true,
-    //             message: "All leads fetched",
-    //             leads
-    //         }
-    //     } catch (error) {
-    //         throw new Error(error.message || "Failed to fetch lead");
-    //     }
-    // },
-
     async getCompanyLeads({ adminUserId }) {
         try {
             const adminUser = await UserAuthRepository.findById(adminUserId);
@@ -196,15 +183,16 @@ const LeadsService = {
     },
 
     async getWorkflowLeads({ workflowId, companyId }) {
-
+  console.log("hitting workerlow lead cont", workflowId, companyId)
         if (!workflowId && !companyId) {
             throw new Error("workflow or company details are missing")
         }
         try {
             const companyLeads = await LeadsRepository.getWorkflowLeads({ workflowId, companyId })
+            console.log(companyLeads)
             return {
                 success: true,
-                message: "All workflow leads fetched",
+                message: "workflow leads fetched",
                 companyLeads
             }
         } catch (error) {

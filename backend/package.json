@@ -3,12 +3,13 @@
   "version": "1.0.0",
   "description": "wordpress data to db",
   "main": "index.js",
-  "scripts": {  
+  "scripts": {
     "dev": "cross-env NODE_ENV=development nodemon server.js",
     "start": "cross-env NODE_ENV=production node server.js",
     "create:superadmin:dev": "cross-env NODE_ENV=development node controllers/superadmin/create_superadmin.js",
     "create:superadmin:prod": "cross-env NODE_ENV=production node controllers/superadmin/create_superadmin.js",
-    "worker": "nodemon ./workers/emailWorker.js",
+    "worker:send_bulkemail": "cross-env NODE_ENV=development node ./workers/emailWorker.js",
+    "worker:log_emailevents": "cross-env NODE_ENV=development node ./workers/emailEventWorker.js",
     "worker:prod": "cross-env NODE_ENV=production node emailWorker.js"
   },
   "author": "shivam patel",
@@ -16,7 +17,8 @@
   "dependencies": {
     "@aws-sdk/client-ses": "^3.929.0",
     "@img/colour": "^1.0.0",
-    "@prisma/client": "^6.16.2",
+    "@prisma/client": "^5.22.0",
+    "axios": "^1.13.2",
     "bcrypt": "^5.1.1",
     "blocked-at": "^1.2.0",
     "bullmq": "^5.63.0",
@@ -29,6 +31,7 @@
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
     "express-session": "^1.18.1",
+    "html-to-text": "^9.0.5",
     "imagekit": "^6.0.0",
     "ioredis": "^5.8.2",
     "json2csv": "^6.0.0-alpha.2",
@@ -43,11 +46,9 @@
     "nodemon": "^3.1.11",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
+    "prisma": "^5.22.0",
     "sharp": "^0.34.3",
     "socket.io": "^4.8.1",
     "uuid": "^11.1.0"
-  },
-  "devDependencies": {
-    "prisma": "^6.16.2"
   }
 }

@@ -28,8 +28,9 @@ const LeadsTable = () => {
   return (
     <>
 
-      <div className="mb-2 mt-2 flex  items-center gap-16">
-        <Select onValueChange={(value) => setSelectedLeadType(value)}>
+      <div className="mb-2 mt-2 flex  items-center justify-between">
+         <p className="font-medium text-xl italic text-gray-600 ml-10">{`${selectedLeadType} selected.`}</p>
+          <Select onValueChange={(value) => setSelectedLeadType(value)}>
           <SelectTrigger
             className="
       w-[200px]
@@ -87,8 +88,6 @@ const LeadsTable = () => {
             </SelectGroup>
           </SelectContent>
         </Select>
-
-        <h1 className="font-medium text-xl italic text-gray-600">{`${selectedLeadType} selected.`}</h1>
 
       </div>
 

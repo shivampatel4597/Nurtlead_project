@@ -1,18 +1,34 @@
-npanel.nurtlead.com {
-
+:80 {
     root * /srv
 
-    route {
-        reverse_proxy /api/* backend:5000
+    # Handle CORS preflight
+    @options method OPTIONS
+    handle @options {
+        header {
+            Access-Control-Allow-Origin *
+            Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+            Access-Control-Allow-Headers *
+            Access-Control-Allow-Credentials true
+        }
+        respond 204
+    }
 
+    # Proxy API requests to backend
+    handle /api/* {
+        reverse_proxy backend:5000
+    }
+
+    # Serve static files for everything else
+    handle {
         try_files {path} /index.html
-
         file_server
     }
 
+    # Apply CORS headers to all responses
     header {
         Access-Control-Allow-Origin *
         Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
         Access-Control-Allow-Headers *
+        Access-Control-Allow-Credentials true
     }
 }

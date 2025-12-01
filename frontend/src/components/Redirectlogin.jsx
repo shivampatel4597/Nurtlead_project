@@ -6,7 +6,7 @@ const Redirectlogin = ({ children }) => {
   const { user } = useSelector((state) => state.auth);
 
   if (user) {
-    console.log("user found finally")
+    // console.log("user found finally")
     // already logged in → redirect to dashboard
     return <Navigate to="/dashboard" replace />;
   }

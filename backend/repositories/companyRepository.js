@@ -35,6 +35,14 @@ const CompanyRepository = {
         })
     },
 
+
+        async Company_ManualLeads({ companyId }) {
+
+        return prisma.company.findUnique({
+            where: { id: companyId }, include: { manualLeads: true }
+        })
+    },
+
 async companyWorkflows({companyId}){
    return prisma.company.findUnique({
             where: { id: companyId }, include: { workflow: {

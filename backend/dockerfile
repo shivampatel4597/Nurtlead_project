@@ -7,7 +7,7 @@ RUN apk add --no-cache openssl
 
 # 2️⃣ Copy package.json and install dependencies
 COPY package*.json ./
-RUN npm ci
+RUN npm install
 
 # 3️⃣ Copy Prisma schema and generate client
 COPY prisma ./prisma
@@ -20,4 +20,4 @@ COPY . .
 EXPOSE 5000
 
 # 6️⃣ Start backend server
-CMD ["npm", "start"]
+CMD ["npm", "run", "dev"]

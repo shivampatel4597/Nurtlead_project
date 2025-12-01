@@ -20,8 +20,9 @@ import { format } from "date-fns";
 import Export_filter from "../components/Export_filter";
 
 import WorkflowSelect from "../components/WorkflowSelect";
-import { fetchWorkflows } from "../redux/features/Workflow_Slice";
-import { createManual_LeadCategory, fetchManual_LeadCategory } from "../redux/features/Manual_lead_slice";
+
+import { createManual_LeadCategory, fetchManual_LeadCategory } from "../redux/features/ManualLeadCategoryslice";
+import {fetch_AllManualLeads, fetch_SpecificManualLeads } from "../redux/features/ManualLeadSlice";
 import Add_columns from "../components/Add_columns";
 import CreateWorkflow_form from "../components/workflows/CreateWorkflow_form";
 import { toast } from 'react-toastify';
@@ -39,8 +40,6 @@ const ManualLeads = () => {
   const [showRightSidebar, setShowRightSidebar] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const user_info = useSelector(state => state.auth.user);
-
-
   const manuaLeadCategories = useSelector((state) => state.manualLeadCategory.manuaLeadCategories)
   const manuaLeadCategoryLoading = useSelector((state) => state.manualLeadCategory.manuaLeadCategoryLoading)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
@@ -50,41 +49,42 @@ const ManualLeads = () => {
   const [debounced, setDebounced] = useState(search);
   const [selectedColumns, setSelectedColumns] = useState([]);
   const [showImportBox, setShowImportBox] = useState(false);
-  const { leads, loading } = useSelector((state) => state.lead)
-  const leadsData = useSelector((state) => state.lead.workflowLeads);
-  const leadWorkflowLoading = useSelector(state => state.lead.workflowLeadsLoading)
+  const All_Manualleads = useSelector((state) => state.manuallead.manualleads)
+  const loading = useSelector((state) => state.manuallead.loading)
+  const Manual_CategoryWise_Lead = useSelector((state) => state.manuallead.manualCategoryLeads);
+  const Manual_CategoryWiseLead_Loader = useSelector(state => state.manuallead.manualCategoryLeadsLoading)
   const [showExportFilter, setShowExportFilter] = useState(false)
-  const [selectedWorkflow, setSelectedWorkflow] = useState({ id: "all_leads", name: "All Leads" });
+  const [selectedManualCategory, setSelectedManualCategory] = useState({ id: "all_leads", name: "All Leads" });
   const permissions = rolePermissions[user_info?.role.toLowerCase()];
 
-  // ✅ Fetch workflows when companyId exists
-  console.log(manuaLeadCategories)
+
+
+  // fetch manuallead categories type
   useEffect(() => {
     if (!user_info?.company?.id) return;
-
     dispatch(fetchManual_LeadCategory())
   }, [dispatch]);
 
 
-  // ✅ Fetch leads for the selected workflow
+  // ✅ Fetch manual leads for the selected manual category/type
   useEffect(() => {
-    console.log("inside this select workflow ", selectedWorkflow)
-    if (!selectedWorkflow?.id || !user_info?.company?.id) return;
+    console.log("inside this select manual categort ", selectedManualCategory)
+    if (!selectedManualCategory?.id || !user_info?.company?.id) return;
 
-    if (selectedWorkflow?.id == "all_leads") {
-
-      dispatch(fetchAllLeads())
+    if (selectedManualCategory?.id == "all_leads") {
+  console.log("hitting inside manual lead controlelr")
+       dispatch(fetch_AllManualLeads())
     }
     else {
       dispatch(
-        fetchWorkflow_Leads({
-          workflowId: selectedWorkflow.id,
+        fetch_SpecificManualLeads({
+          manualLeadCategoryId: selectedManualCategory.id,
           companyId: user_info.company.id,
         })
       );
     }
 
-  }, [dispatch, selectedWorkflow?.id, user_info?.company?.id]);
+  }, [dispatch, selectedManualCategory?.id, user_info?.company?.id]);
 
 
   useEffect(() => {
@@ -96,8 +96,12 @@ const ManualLeads = () => {
 
 
   // Sorting by createdAt
-  const sortByDate = (data) =>
-    [...data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const sortByDate = (data) =>{
+    console.log(data)
+   return  [...data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+
+
 
 
 
@@ -145,20 +149,19 @@ const ManualLeads = () => {
 
   const data = useMemo(() => {
     const baseData =
-      selectedWorkflow?.id === "all_leads" ? leads : leadsData;
+      selectedManualCategory?.id === "all_leads" ? All_Manualleads : Manual_CategoryWise_Lead;
 
     let filteredData = sortByDate(baseData);
-    // filteredData = filterWorkflow(filteredData);
     filteredData = searchFilter(filteredData, debounced);
     return filteredData;
-  }, [leadsData, leads, debounced, selectedWorkflow]);
+  }, [Manual_CategoryWise_Lead, All_Manualleads, debounced, selectedManualCategory]);
 
 
   const allColumns = useMemo(() => {
 
     //  const payloadKeys = ["name", "email", "phone"];   
 
-    const payloadKeys = selectedWorkflow?.id === "all_leads" ? ["name", "email", "phone"] : selectedWorkflow?.
+    const payloadKeys = selectedManualCategory?.id === "all_leads" ? ["name", "email", "phone"] : selectedManualCategory?.
       manualLeadsFieldMappingConfig?.fields || [];
 
     const payloadColumns = payloadKeys?.map((key) =>
@@ -268,7 +271,7 @@ const ManualLeads = () => {
         }
       }),
     ]
-  }, [navigate, permissions, handleViewLead, handleEditLead, selectedWorkflow]);
+  }, [navigate, permissions, handleViewLead, handleEditLead, selectedManualCategory]);
 
 
   const columns = useMemo(() => {
@@ -315,7 +318,7 @@ const ManualLeads = () => {
 
 
       <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Lead Category Name"} onSubmit={(title) => dispatch(createManual_LeadCategory(title))} />
-      {showImportBox && <CSV_FILE setShowImportBox={setShowImportBox} selectedWorkflow={selectedWorkflow} />}
+      {/* {showImportBox && <CSV_FILE setShowImportBox={setShowImportBox} selectedWorkflow={selectedWorkflow} />} */}
 
       <Suspense fallback={<p>Loading...</p>}>
         <View_lead
@@ -325,18 +328,18 @@ const ManualLeads = () => {
         />
       </Suspense>
 
-      {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedWorkflow={selectedWorkflow} />}
+      {/* {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedWorkflow={selectedWorkflow} />} */}
 
       <div className="px-3 py-4 border border-gray-700 rounded-t-lg ">
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 items-center mb-4">
           <WorkflowSelect
             options={[{ id: "all_leads", name: "All Leads" }, ...manuaLeadCategories]}
-            selected={selectedWorkflow}
-            setSelected={setSelectedWorkflow}
+            selected={selectedManualCategory}
+            setSelected={setSelectedManualCategory}
           />
 
-          {permissions.canImport && selectedWorkflow.id !== "all_leads" && (
+          {permissions.canImport && selectedManualCategory.id !== "all_leads" && (
             <Button
               variant="none"
               onClick={() => setShowImportBox(true)}
@@ -359,10 +362,10 @@ const ManualLeads = () => {
           )}
 
 
-          {permissions.canAddLead && selectedWorkflow?.id !== "all_leads" && (
+          {permissions.canAddLead && selectedManualCategory?.id !== "all_leads" && (
             <Button
               variant="none"
-              onClick={() => navigate(`/createLeads/${selectedWorkflow.id}`)}
+              onClick={() => navigate(`/create_manual_leads/${selectedManualCategory.id}`)}
               className=" w-[100%] flex items-center justify-center bg-green-500 text-white rounded-sm shadow-md shadow-gray-500 "
             >
               <Plus className="w-5 h-5 mr-2" />
@@ -371,11 +374,11 @@ const ManualLeads = () => {
           )}
 
 
-          {selectedWorkflow?.id !== "all_leads" && (
+          {/* {selectedManualCategory?.id !== "all_leads" && (
             <Add_columns selectedWorkflow={selectedWorkflow} colType={"Manual Lead"} />
           )
 
-          }
+          } */}
 
 
           <Button

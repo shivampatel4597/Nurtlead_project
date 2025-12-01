@@ -4,6 +4,7 @@ import { X, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { login } from '../redux/features/authSlice';
+import { fetchUser } from '../redux/features/authSlice';
 import { toast } from 'react-toastify';
 import google from '../assets/google.png';
 
@@ -34,6 +35,7 @@ const Sign = () => {
 
     if (login.fulfilled.match(result)) {
       toast.success(result.payload.message);
+      
       reset({email:"", password:""})
    setTimeout(() => {
     navigate('/dashboard', { replace: true });
@@ -118,7 +120,7 @@ const Sign = () => {
             {/* Google Login */}
             {googleLoading ? (
               <div className="text-center mt-4 text-sm text-gray-400 animate-pulse">
-                Please wait, redirecting to Google...
+                Please wait...
               </div>
             ) : (
               <div

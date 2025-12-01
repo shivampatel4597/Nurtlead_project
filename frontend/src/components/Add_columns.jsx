@@ -7,13 +7,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Plus, X } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { createColumns } from "../redux/features/leadSlice";
-import { createManualLeadColumns } from "../redux/features/Manual_lead_slice";
+import { createManualLeadColumns } from "../redux/features/ManualLeadCategoryslice";
 import { Loader2 } from "lucide-react";
 import { fetchWorkflows } from "../redux/features/Workflow_Slice";
-import { fetchManual_LeadCategory } from "../redux/features/Manual_lead_slice";
+import { fetchManual_LeadCategory } from "../redux/features/ManualLeadCategoryslice";
 
 const Add_columns = ({ selectedWorkflow, colType }) => {
-console.log(selectedWorkflow)
+// console.log(selectedWorkflow)
 
   const [open, setOpen] = useState(false);
   const [columns, setColumns] = useState([""]);
@@ -57,7 +57,7 @@ console.log(selectedWorkflow)
     // check weather adding columns for workflow or for manual lead category
 
     if (colType == "Workflow Lead") {
-      const existingDbColumns = selectedWorkflow?.leadFieldMappingConfig?.fields.some((col) => (
+      const existingDbColumns = selectedWorkflow?.leadFieldMappingConfig?.fields?.some((col) => (
         uniqueColumns.has(col.toLowerCase())
       ))
 

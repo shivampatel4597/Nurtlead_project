@@ -44,24 +44,8 @@ export const createManualLeadColumns = createAsyncThunk("manual_leads/create_col
 })
 
 
-// /:fieldMappingsConfigId
 
-// export const updatedWebhook_fields = createAsyncThunk(
-//     'workflow/update field mapping',
-//     async ({ fieldMappingsConfigId, fieldDetails }, { rejectWithValue }) => {
-//         try {
-
-
-//             const response = await axiosInstance.patch(`workflows/${fieldMappingsConfigId}`, fieldDetails);
-
-//             return response.data;
-//         } catch (error) {
-//             return rejectWithValue(error.response?.data || 'Failed to update mapped fields', { fieldDetails });
-//         }
-//     }
-// );
-
-const manualLeadSlice = createSlice({
+const manualLeadCategorySlice = createSlice({
     name: "manualLeadCategory",
     initialState: {
         manuaLeadCategories: [],
@@ -116,4 +100,4 @@ const manualLeadSlice = createSlice({
 
 
 
-export default manualLeadSlice.reducer;
+export default manualLeadCategorySlice.reducer;

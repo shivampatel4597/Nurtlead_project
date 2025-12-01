@@ -18,7 +18,7 @@ const ManualLeadsCategory_Repository = {
     },
 
     async createManualLead_Category(manualLeadcategory_Details) {
-        console.log(manualLeadcategory_Details)
+        // console.log(manualLeadcategory_Details)
       return prisma.manualLeadCategory.create({
     data: manualLeadcategory_Details
 });

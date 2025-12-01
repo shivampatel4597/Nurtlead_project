@@ -52,7 +52,7 @@ const workflowService = {
 
 
     const webhookSecret = await generateWebhookSecret()
-    const webhookUrl = `${process.env.BACKEND_URL}/api/workflows/webhook_url_trigger/${webhookSecret}`
+    const webhookUrl = `${process.env.VITE_FRONTEND_URL}/api/workflows/webhook_url_trigger/${webhookSecret}`
     try {
       const webHookDetails = {
         eventId, workflowId, eventName, webhookSecret, webhookUrl
@@ -129,7 +129,7 @@ const workflowService = {
             acc[lowerKey] = webhookPayload[foundKeyPayload]
           }
 
-          console.log(acc)
+          // console.log(acc)
           return acc;
         }, {});
 

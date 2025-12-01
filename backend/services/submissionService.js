@@ -3,7 +3,7 @@ const UserAuthRepository = require("../repositories/userAuthRepository");
 const leadsRepository = require("../repositories/leadsRepository")
 const CustomerRepository = require('../repositories/customersRepository')
 const CompanyRepository = require('../repositories/companyRepository');
-const {Parser} = require('json2csv')
+const { Parser } = require('json2csv')
 const { company } = require("../config/prisma");
 const SubmissionService = {
 
@@ -21,6 +21,23 @@ const SubmissionService = {
             throw new Error(error.message || "Failed to fetch company submission");
         }
     },
+
+       async getWorkflowSubmissions({ workflowId, companyId }) {
+    
+            if (!workflowId && !companyId) {
+                throw new Error("workflow or company details are missing")
+            }
+            try {
+                const companySubmission = await SubmissionRepository.getWorkflowSubmission({ workflowId, companyId })
+                return {
+                    success: true,
+                    message: "workflow submission fetched",
+                    companySubmission
+                }
+            } catch (error) {
+                throw new Error(error.message || "Failed to fetch workflow submissions");
+            }
+        },
 
     async updateSubmission({ submissionId, updatedData }) {
 
@@ -41,7 +58,7 @@ const SubmissionService = {
             if (submission.status !== "CONVERTED" && updatedsubmission.status === "CONVERTED") {
                 console.log("inside this customer creation")
                 let customer = await CustomerRepository.findCustomerByEmail({ email: updatedsubmission.payload.email, workflowId: submission.workflowId })
-            
+
                 // check customer exist or not
                 if (!customer) {
                     await CustomerRepository.createCustomer({
@@ -86,7 +103,7 @@ const SubmissionService = {
 
     },
 
-      async Export_csv({ status, priority, startDate, endDate, workflowId }) {
+    async Export_csv({ status, priority, startDate, endDate, workflowId }) {
         try {
 
 

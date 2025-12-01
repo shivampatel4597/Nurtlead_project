@@ -16,10 +16,8 @@ const Protected_Layout = () => {
 
   const dispatch = useDispatch();
   const { user, loading } = useSelector((state) => state.auth);
+  console.log(user)
 
-  useEffect(() => {
-    dispatch(fetchUser());
-  }, [dispatch]);
 
   useEffect(() => {
     if (user) {
@@ -27,8 +25,12 @@ const Protected_Layout = () => {
     }
   }, [user, dispatch]);
 
+  useEffect(()=>{
+    dispatch(fetchUser())
+  },[])
 
-  if (loading) {
+
+  if (loading || !user_info) {
     return (
      <div className="flex items-center justify-center min-h-screen">
         <span className="leads_loader"></span>

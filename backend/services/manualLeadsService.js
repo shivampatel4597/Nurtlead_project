@@ -13,28 +13,29 @@ const ManualLeadsService = {
 
    
 
-    async createLead({ adminUserId, leadsDetails }) {
+    async create_ManualLead({ UserId, leadsDetails }) {
         try {
             // fetch admin user
-            const adminUser = await UserAuthRepository.findById(adminUserId);
-            if (!adminUser) {
-                throw new Error("Admin user not found");
+            const User = await UserAuthRepository.findById(UserId);
+            if (!User) {
+                throw new Error("User not found");
             }
 
             // prepare data for repository
             const leadData = {
                 ...leadsDetails,
-                userId: adminUser.id,
-                companyId: adminUser.companyId
+                userId: User.id,
+                companyId: User.companyId
             };
 
+            
 
 
             // call repository
-            const createdLead = await LeadsRepository.createLead({ data: leadData });
+            const createdLead = await ManualLeadsRepository.Create_ManualLead({ data: leadData });
           
             if (!createdLead) {
-                throw new Error("Failed to create lead");
+                throw new Error("Failed to create manual lead");
             }
 
             return {
@@ -111,19 +112,19 @@ const ManualLeadsService = {
 
 
 
-    async getCompanyLeads({ adminUserId }) {
+    async GetCompany_ManualLeads({ UserId }) {
         try {
-            const adminUser = await UserAuthRepository.findById(adminUserId);
+            const User = await UserAuthRepository.findById(UserId);
 
-            const companyLeads = await CompanyRepository.companyLeads({ companyId: adminUser.companyId })
+            const companyLeads = await CompanyRepository.Company_ManualLeads({ companyId: User.companyId })
 
             return {
                 success: true,
-                message: "All company leads fetched",
+                message: "All company manual  leads fetched",
                 companyLeads
             }
         } catch (error) {
-            throw new Error(error.message || "Failed to fetch company lead");
+            throw new Error(error.message || "Failed to fetch company manual lead");
         }
     },
 

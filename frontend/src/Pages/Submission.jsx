@@ -134,7 +134,7 @@ const Submission = () => {
 
       : [];
     console.log(payloadKeys)
-    const payloadColumns = payloadKeys.map((key) =>
+    const payloadColumns = payloadKeys?.map((key) =>
       columnHelper.accessor((row) => row.payload?.[key], {
         id: key,
         header: key,

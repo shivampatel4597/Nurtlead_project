@@ -62,7 +62,7 @@ console.log(manualLeadCategoryId,columnDetails )
 
         try {
             const result = await ManualLeadsCategory_Service.getAllManualLead_category({ userId })
-            // console.log(result)
+       
             res.status(200).json({
                 success: true,
                 message: "manual lead category fetched succesfully",

@@ -10,7 +10,7 @@ export const fetchAllLeads = createAsyncThunk("leads/company_leads", async () =>
 })
 
 export const fetchWorkflow_Leads = createAsyncThunk("leads/workflow_leads", async ({ workflowId, companyId }) => {
-
+console.log("hitting this cotroller")
     const res = await axiosInstance.get(`/leads/workflow_leads?companyId=${companyId}&workflowId=${workflowId}`)
 
     return res.data;

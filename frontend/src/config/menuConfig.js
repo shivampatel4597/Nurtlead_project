@@ -27,7 +27,7 @@ export const menuItems ={
           //  {name:"Todo", path:"/manage_todo", icon: ListCheck},
     {name:"Calendar", path:"/calendar", icon: CalendarCheckIcon},
 
-        {name:"Email", path:"/email", icon: MailOpen},
+        {name:"Email Campaign", path:"/email_campaign", icon: MailOpen},
         // { name: "Connectivity",path:"/connectivity", icon: Cable, children : [{name:"Email SMTP", path:"/smtp_setup"},{name:"Webhook", path:"/webhook_setup"}] },
     { name: "Settings",path:"/settings", icon: Settings, children : [{name:"Support", path:"/support"},{name:"FAQ's", path:"/faq"}, {name:"set", path:"/set"}] }
     

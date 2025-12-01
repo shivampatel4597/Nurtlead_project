@@ -12,7 +12,7 @@ import { User, CreditCard, Users, Package, LogOut, LoaderCircle, X } from "lucid
 import { useDispatch } from 'react-redux'
 import { logout } from '../redux/features/authSlice'
 import { toast } from 'react-toastify'
-
+import {persistor} from '../redux/Store'
 const Profile_settings = ({ user_info }) => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -23,10 +23,14 @@ const Profile_settings = ({ user_info }) => {
     e.preventDefault()
     setLoading(true)
     const result = await dispatch(logout())
+ 
     navigate('/')
-
+console.log(persistor)
     if (logout.fulfilled.match(result)) {
+         await persistor.purge()
+      localStorage.removeItem("persist:root");
 setLoading(false)
+  
       toast.success(result.payload.message)
 
     } else {

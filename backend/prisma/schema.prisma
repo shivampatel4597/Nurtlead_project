@@ -185,56 +185,70 @@ model Calender {
 
 // for email campaign
 model EmailCampaign {
-  id        Int     @id @default(autoincrement())
-  companyId Int
-  company   Company @relation(fields: [companyId], references: [id])
-  title     String
-
-  totalSent   Int?
-  totalFailed Int?
-
-  status      CampaignStatus @default(DRAFT)
-  logs        EmailLog[]
-  scheduledAt DateTime? // optional for scheduled campaigns
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id              Int            @id @default(autoincrement())
+  companyId       Int
+  company         Company        @relation(fields: [companyId], references: [id])
+  title           String
+  totalMails     Int?
+  emailTemplateId Int?
+  emailTemplate   EmailTemplate? @relation(fields: [emailTemplateId], references: [id])
+  status          CampaignStatus @default(DRAFT)
+  campaignEmails  CampaignEmail[]
+  emaillogs       EmailLog[]
+  scheduledAt     DateTime? // optional for scheduled campaigns
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 }
 
+// LIST OF EMAILS IN A CAMPAIGN
+// -------------------------------
+model CampaignEmail {
+  id          Int            @id @default(autoincrement())
+  campaignId  Int
+  email       String
+  status      String         @default("queued") 
+  // queued | sent | delivered | bounced
+
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  // Relations
+  campaign    EmailCampaign  @relation(fields: [campaignId], references: [id])
+
+  // Prevent duplicates per campaign
+  @@unique([campaignId, email])  
+  @@index([campaignId])
+}
+
+
 model EmailTemplate {
-  id        Int     @id @default(autoincrement())
-  companyId Int
-  company   Company @relation(fields: [companyId], references: [id])
-
-  name      String // Template name: "Welcome Email"
-  subject   String // Default subject
-  html      String // Full GrapesJS HTML output
-  variables Json? // ["{{name}}", "{{email}}", "{{companyName}}"]
-
-  category String? // optional: marketing, transactional
-  isActive Boolean @default(true)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  emailLogs EmailLog[]
+  id             Int             @id @default(autoincrement())
+  companyId      Int?
+  company        Company?        @relation(fields: [companyId], references: [id])
+  name           String
+  html           String          @db.LongText // <-- FIXED
+  design         Json?
+  isCreated      Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  emailCampaigns EmailCampaign[]
 }
 
 model EmailLog {
-  id         Int            @id @default(autoincrement())
-  campaginId Int?
-  campagin   EmailCampaign? @relation(fields: [campaginId], references: [id])
+  id          Int      @id @default(autoincrement())
+  messageId   String?  // SES messageId for correlating events
+  campaignId  Int?
+  campaign    EmailCampaign? @relation(fields: [campaignId], references: [id])
 
-  templateId   Int?
-  template     EmailTemplate? @relation(fields: [templateId], references: [id])
-  email        String
-  status       String
-  messageId    String?
+  email       String   // the recipient's email
+  eventType   String   // sent, delivery, bounce, open, click, complaint
   errorMessage String?
-  opened       Boolean        @default(false)
-  clicked      Boolean        @default(false)
+  
+  timestamp   DateTime @default(now()) // when this event occurred
 
-  sentAt DateTime @default(now())
+  @@unique([campaignId, email, eventType])
 }
+
 
 // App list
 
@@ -360,7 +374,7 @@ model ManualLeadsFieldMappingsConfig {
   updatedAt DateTime @updatedAt
 }
 
-enum CampaignStatus { 
+enum CampaignStatus {
   DRAFT
   SCHEDULED
   RUNNING
@@ -427,6 +441,7 @@ enum Status {
   PENDING
   CONVERTED
 }
+
 
 enum Priority {
   HIGH

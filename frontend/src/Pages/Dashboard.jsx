@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, lazy, Suspense } from "react";
 import { useDispatch, useSelector, shallowEqual } from "react-redux";
 import { Users, FileText, Send, Building2, UserCheck, Tickets, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
+import { fetchUser } from "../redux/features/authSlice";
 import { superadmin_dashboard } from "../redux/features/superadmin_slice";
 import { isBefore } from "date-fns";
 
@@ -20,7 +20,9 @@ const Dashboard = () => {
   const role = user_info?.role.toLowerCase();
 
 
-
+  // useEffect(() => {
+  //   dispatch(fetchUser());
+  // }, []);
 
 
 

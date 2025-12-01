@@ -3,7 +3,7 @@ const AuthenticationService = require("../../services/authenticationService");
 const AuthenticationController = {
     async loginUser(req, res) {
       try {
-    
+    console.log("hitting inside thi login")
         const { email, password } = req.body;
 
         // Call the service
@@ -78,6 +78,7 @@ res.clearCookie("refreshToken", {
 },
 
   async refreshPageAuthMe(req, res) {
+    console.log("hitting this")
     try {
       const userId = parseInt(req.user.id, 10)
       const result = await AuthenticationService.refreshPageAuth(userId)

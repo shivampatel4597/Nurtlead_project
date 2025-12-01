@@ -8,7 +8,11 @@ import Protected_Layout from "./components/Protected_Layout";
 import { Role_protectedroute } from "./components/Role_protectedroute";
 import Redirectlogin from "./components/Redirectlogin";
 import EmailCampaignDetails from "./Pages/EmailCampaignDetails";
-
+import Template_designs from "./Pages/Template_designs";
+import CampaignSetup from "./Pages/CampaignSetup";
+import DesignEmail_Template from "./components/DesignEmail_Template";
+import SendCampaign_Mails from "./Pages/SendCampaign_Mails";
+import CreateManualLead from "./Pages/CreateManual_lead";
 // Lazy-loaded Pages (Code Splitting)
 const Home = lazy(() => import("./Pages/Home"));
 const Leads = lazy(() => import("./Pages/Leads"));
@@ -33,7 +37,7 @@ const Alloted_task = lazy(() => import("./Pages/Alloted_task"));
 const Tickets = lazy(() => import("./Pages/Tickets"));
 const Ticket_ChatPage = lazy(() => import("./Pages/Ticket_ChatPage"));
 const FAQs = lazy(() => import("./Pages/FAQs"));
-const Email = lazy(() => import("./Pages/Email"));
+const Email = lazy(() => import("./Pages/EmailCampaign"));
 const Email_smtp = lazy(() => import("./Pages/Email_smtp"));
 const Webhook_Connec = lazy(() => import("./Pages/Webhook_Connec"));
 const ProfileEdit = lazy(() => import("./Pages/ProfileEdit"));
@@ -50,7 +54,7 @@ const Workflowdetails = lazy(() => import("./Pages/Workflowdetails"));
 
 function App() {
   console.log("VITE_BACKEND_URL is =", import.meta.env.VITE_API_BASE_URL);
-console.log( window.__ENV__?.VITE_API_BASE_URL)
+  console.log(window.__ENV__?.VITE_API_BASE_URL)
   return (
     <Router>
       <Suspense
@@ -105,6 +109,15 @@ console.log( window.__ENV__?.VITE_API_BASE_URL)
               element={
                 <Role_protectedroute allowedRoles={["admin", "manager"]}>
                   <CreateLead />
+                </Role_protectedroute>
+              }
+            />
+
+                <Route
+              path="/create_manual_leads/:manualLeadCategoryId"
+              element={
+                <Role_protectedroute allowedRoles={["admin", "manager"]}>
+                 <CreateManualLead/>
                 </Role_protectedroute>
               }
             />
@@ -267,7 +280,7 @@ console.log( window.__ENV__?.VITE_API_BASE_URL)
 
             {/* Emails */}
             <Route
-              path="/email"
+              path="/email_campaign"
               element={
                 <Role_protectedroute allowedRoles={["admin"]}>
                   <Email />
@@ -279,10 +292,47 @@ console.log( window.__ENV__?.VITE_API_BASE_URL)
               path="/campaign_details/:campaignId"
               element={
                 <Role_protectedroute allowedRoles={["admin", "manager"]}>
-                 <EmailCampaignDetails/>
+                  <EmailCampaignDetails />
                 </Role_protectedroute>
               }
             />
+
+
+            <Route
+              path="/campaign_setup"
+              element={
+                <Role_protectedroute allowedRoles={["admin", "manager"]}>
+                  <CampaignSetup />
+                </Role_protectedroute>
+              }
+            />
+                   <Route
+              path="/design_email_template"
+              element={
+                <Role_protectedroute allowedRoles={["admin", "manager"]}>
+                  <DesignEmail_Template/>
+                </Role_protectedroute>
+              }
+            />
+
+            <Route
+              path="/template_designs"
+              element={
+                <Role_protectedroute allowedRoles={["admin", "manager"]}>
+                  <Template_designs />
+                </Role_protectedroute>
+              }
+            />
+
+                       <Route
+              path="/campaign_mails_share"
+              element={
+                <Role_protectedroute allowedRoles={["admin", "manager"]}>
+            <SendCampaign_Mails/>
+                </Role_protectedroute>
+              }
+            />
+
             {/* FAQs */}
             <Route
               path="/faq"
@@ -302,6 +352,8 @@ console.log( window.__ENV__?.VITE_API_BASE_URL)
                 </Role_protectedroute>
               }
             /> */}
+
+            
             <Route
               path="/webhook_setup"
               element={

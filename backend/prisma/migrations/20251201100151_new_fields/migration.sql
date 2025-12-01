@@ -1,4 +1,3 @@
-﻿-- prisma-migrate-schema-baseline
 -- CreateTable
 CREATE TABLE `Company` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
@@ -54,6 +53,8 @@ CREATE TABLE `UserDetails` (
     `website` VARCHAR(191) NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
+    `hobby` VARCHAR(191) NULL,
+    `interest` VARCHAR(191) NULL,
 
     UNIQUE INDEX `UserDetails_userId_key`(`userId`),
     UNIQUE INDEX `UserDetails_email_key`(`email`),
@@ -162,6 +163,63 @@ CREATE TABLE `Calender` (
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
 
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `EmailCampaign` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `companyId` INTEGER NOT NULL,
+    `title` VARCHAR(191) NOT NULL,
+    `totalMails` INTEGER NULL,
+    `emailTemplateId` INTEGER NULL,
+    `status` ENUM('DRAFT', 'SCHEDULED', 'RUNNING', 'COMPLETED', 'FAILED') NOT NULL DEFAULT 'DRAFT',
+    `scheduledAt` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `CampaignEmail` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `campaignId` INTEGER NOT NULL,
+    `email` VARCHAR(191) NOT NULL,
+    `status` VARCHAR(191) NOT NULL DEFAULT 'queued',
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `CampaignEmail_campaignId_idx`(`campaignId`),
+    UNIQUE INDEX `CampaignEmail_campaignId_email_key`(`campaignId`, `email`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `EmailTemplate` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `companyId` INTEGER NULL,
+    `name` VARCHAR(191) NOT NULL,
+    `html` LONGTEXT NOT NULL,
+    `design` JSON NULL,
+    `isCreated` BOOLEAN NOT NULL DEFAULT false,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `EmailLog` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `messageId` VARCHAR(191) NULL,
+    `campaignId` INTEGER NULL,
+    `email` VARCHAR(191) NOT NULL,
+    `eventType` VARCHAR(191) NOT NULL,
+    `errorMessage` VARCHAR(191) NULL,
+    `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `EmailLog_campaignId_email_eventType_key`(`campaignId`, `email`, `eventType`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -342,6 +400,21 @@ ALTER TABLE `Task` ADD CONSTRAINT `Task_createdById_fkey` FOREIGN KEY (`createdB
 ALTER TABLE `Calender` ADD CONSTRAINT `Calender_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `UserAuth`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `EmailCampaign` ADD CONSTRAINT `EmailCampaign_companyId_fkey` FOREIGN KEY (`companyId`) REFERENCES `Company`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `EmailCampaign` ADD CONSTRAINT `EmailCampaign_emailTemplateId_fkey` FOREIGN KEY (`emailTemplateId`) REFERENCES `EmailTemplate`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `CampaignEmail` ADD CONSTRAINT `CampaignEmail_campaignId_fkey` FOREIGN KEY (`campaignId`) REFERENCES `EmailCampaign`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `EmailTemplate` ADD CONSTRAINT `EmailTemplate_companyId_fkey` FOREIGN KEY (`companyId`) REFERENCES `Company`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `EmailLog` ADD CONSTRAINT `EmailLog_campaignId_fkey` FOREIGN KEY (`campaignId`) REFERENCES `EmailCampaign`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `AppEvent` ADD CONSTRAINT `AppEvent_appId_fkey` FOREIGN KEY (`appId`) REFERENCES `AppList`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -376,4 +449,3 @@ ALTER TABLE `_Task assignment` ADD CONSTRAINT `_Task assignment_A_fkey` FOREIGN 
 
 -- AddForeignKey
 ALTER TABLE `_Task assignment` ADD CONSTRAINT `_Task assignment_B_fkey` FOREIGN KEY (`B`) REFERENCES `UserAuth`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-

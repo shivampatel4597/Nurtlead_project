@@ -22,7 +22,7 @@ import Export_filter from "../components/Export_filter";
 
 import WorkflowSelect from "../components/WorkflowSelect";
 import { createWorkflow, fetchWorkflows } from "../redux/features/Workflow_Slice";
-import { fetchManual_LeadCategory } from "../redux/features/Manual_lead_slice";
+import { fetchManual_LeadCategory } from "../redux/features/ManualLeadCategoryslice";
 import Add_columns from "../components/Add_columns";
 import CreateWorkflow_form from "../components/workflows/CreateWorkflow_form";
 import { toast } from 'react-toastify';
@@ -33,7 +33,7 @@ const columnHelper = createColumnHelper();
 
 const WorkflowLeads = () => {
 
- 
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [showRightSidebar, setShowRightSidebar] = useState(false);
@@ -41,7 +41,7 @@ const WorkflowLeads = () => {
   const user_info = useSelector(state => state.auth.user);
   const workflows = useSelector((state) => state.workflow.workflows);
   const workflowLoading = useSelector((state) => state.workflow.loading);
- 
+
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
   const [showWorkflowForm, setShowWorkflowForm] = useState(false)
   const [rowSelection, setRowSelection] = useState({});
@@ -68,14 +68,15 @@ const WorkflowLeads = () => {
 
   // ✅ Fetch leads for the selected workflow
   useEffect(() => {
-    console.log("inside this select workflow ", selectedWorkflow)
+    // console.log("inside this select workflow ", selectedWorkflow, user_info?.company?.id)
     if (!selectedWorkflow?.id || !user_info?.company?.id) return;
 
     if (selectedWorkflow?.id == "all_leads") {
-
+console.log("hitting inside this fetch all leads")
       dispatch(fetchAllLeads())
     }
     else {
+
       dispatch(
         fetchWorkflow_Leads({
           workflowId: selectedWorkflow.id,
@@ -147,7 +148,6 @@ const WorkflowLeads = () => {
       selectedWorkflow?.id === "all_leads" ? leads : leadsData;
 
     let filteredData = sortByDate(baseData);
-    // filteredData = filterWorkflow(filteredData);
     filteredData = searchFilter(filteredData, debounced);
     return filteredData;
   }, [leadsData, leads, debounced, selectedWorkflow]);
@@ -157,7 +157,15 @@ const WorkflowLeads = () => {
 
     //  const payloadKeys = ["name", "email", "phone"];   
 
-    const payloadKeys = selectedWorkflow?.id === "all_leads" ? ["name", "email", "phone"] : selectedWorkflow?.leadFieldMappingConfig?.fields || [];
+   const extraFields = Array.isArray(selectedWorkflow?.leadFieldMappingConfig?.fields)
+  ? selectedWorkflow.leadFieldMappingConfig.fields
+  : [];
+
+const payloadKeys =
+  selectedWorkflow?.id === "all_leads"
+    ? ["name", "email", "phone"]
+    : ["name", "email", "phone", ...extraFields];
+
 
     const payloadColumns = payloadKeys?.map((key) =>
       columnHelper.accessor(row => row.payload?.[key], {
@@ -296,10 +304,10 @@ const WorkflowLeads = () => {
   });
 
   // const selectedRows = table.getSelectedRowModel().rows.map(row => row.original);
-  if (workflowLoading || leadWorkflowLoading || loading ) {
+  if (workflowLoading || leadWorkflowLoading || loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <span className="leads_loader"></span>   
+        <span className="leads_loader"></span>
       </div>
     );
   }
@@ -312,7 +320,7 @@ const WorkflowLeads = () => {
 
 
 
-      <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Workflow"} onSubmit = {(title)=> dispatch(createWorkflow(title))} />
+      <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Workflow"} onSubmit={(title) => dispatch(createWorkflow(title))} />
       {showImportBox && <CSV_FILE setShowImportBox={setShowImportBox} selectedWorkflow={selectedWorkflow} />}
 
       <Suspense fallback={<p>Loading...</p>}>
@@ -323,7 +331,7 @@ const WorkflowLeads = () => {
         />
       </Suspense>
 
-      {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedWorkflow={selectedWorkflow} onSubmit = {(filters)=> dispatch(leadExport(filters))} />}
+      {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedWorkflow={selectedWorkflow} onSubmit={(filters) => dispatch(leadExport(filters))} />}
 
       <div className="px-3 py-4 border border-gray-700 rounded-t-lg ">
 
@@ -368,9 +376,9 @@ const WorkflowLeads = () => {
             </Button>
           )}
 
-         
+
           {selectedWorkflow?.id !== "all_leads" && (
-            <Add_columns selectedWorkflow={selectedWorkflow} colType={"Workflow Lead"}/>
+            <Add_columns selectedWorkflow={selectedWorkflow} colType={"Workflow Lead"} />
           )
 
           }
