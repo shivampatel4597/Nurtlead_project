@@ -18,7 +18,7 @@ services:
 
   email-sender-worker:
     container_name: email-sender-worker
-    image: backend
+    image: nurtlead-backend
     command: ["node", "workers/emailWorker.js"]
     env_file:
       - ./backend/.env.production
@@ -32,7 +32,7 @@ services:
 
   email-events-worker:
     container_name: email-events-worker
-    image: backend
+    image: nurtlead-backend
     command: ["node", "workers/emailEventWorker.js"]
     env_file:
       - ./backend/.env.production
