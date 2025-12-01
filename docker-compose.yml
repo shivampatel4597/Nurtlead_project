@@ -18,7 +18,7 @@ services:
 
   email-sender-worker:
     container_name: email-sender-worker
-    build: ./backend
+    image: backend
     command: ["node", "workers/emailWorker.js"]
     env_file:
       - ./backend/.env.production
@@ -32,7 +32,7 @@ services:
 
   email-events-worker:
     container_name: email-events-worker
-    build: ./backend
+    image: backend
     command: ["node", "workers/emailEventWorker.js"]
     env_file:
       - ./backend/.env.production
@@ -66,12 +66,11 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
-      -  "3306:3306"
+      - "3306:3306"
     volumes:
-      -  mysql-data:/var/lib/mysql
+      - mysql-data:/var/lib/mysql
     networks:
-      - app-net 
-
+      - app-net
 
   frontend:
     container_name: frontend
@@ -85,7 +84,6 @@ services:
     restart: unless-stopped
     depends_on:
       - backend
-    # Share built dist folder with Caddy
     volumes:
       - frontend-dist:/app/dist
 
@@ -103,18 +101,4 @@ services:
       - backend
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
-      - frontend-dist:/srv
-      - caddy_data:/data
-      - caddy_config:/config
-
-volumes:
-  redis-data:
-  frontend-dist:
-  caddy_data:
-  caddy_config:
-  mysql-data:
-
-
-networks:
-  app-net:
-    driver: bridge
+      - frontend
