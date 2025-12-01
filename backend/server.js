@@ -12,8 +12,8 @@ const passport = require('passport')
 require('dotenv').config({ path: `.env.${process.env.NODE_ENV}` });
 
 require('./config/passport')
-
-
+const sockethandler = require("./config/Sockethandler")
+sockethandler(server)
 
 const axios = require('axios')
 const { connectToDatabase } = require('./config/db');
@@ -36,7 +36,7 @@ const calendar = require('./routes/frontend/calendarRoutes')
 const ticket = require('./routes/frontend/ticketRoutes')
 const admin = require('./routes/frontend/adminRoutes')
 const announcement = require('./routes/frontend/announcementRoutes')
-const sockethandler = require("./config/Sockethandler")
+
 const PORT = process.env.PORT || 3000;
 // console.log("DEBUG: Loaded PORT =", process.env.PORT, process.env.VITE_FRONTEND_URL);
 console.log(process.env.DATABASE_URL)
@@ -73,7 +73,7 @@ app.use(passport.initialize())
 // Connect to mysql database
 connectToDatabase();
 
-sockethandler(server)
+
 // API Routes
 
 app.use("/api/auth", authRoutes);

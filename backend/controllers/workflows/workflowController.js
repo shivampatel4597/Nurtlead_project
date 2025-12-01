@@ -80,13 +80,14 @@ console.log("reaching here")
 
 
     async webhookResponse(req, res) {
-        const userId = parseInt(req.user.id, 10)
         const webhookPayload = req.body
-        const { webhookSecret } = req.params
+
+        // console.log(webhookPayload, "webhook payload")
+        const { webhookSecret, userId } = req.params
         try {
 
 
-            const result = await workflowService.webhookUrlResponse({ webhookPayload, webhookSecret, userId })
+            const result = await workflowService.webhookUrlResponse({ webhookPayload, webhookSecret, userId:Number(userId)})
            return res.status(200).json({
                 success: true,
                 message: "webhook response mapped succesfully",

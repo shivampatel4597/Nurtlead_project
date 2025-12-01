@@ -52,7 +52,7 @@ const workflowService = {
 
 
     const webhookSecret = await generateWebhookSecret()
-    const webhookUrl = `${process.env.VITE_FRONTEND_URL}/api/workflows/webhook_url_trigger/${webhookSecret}`
+    const webhookUrl = `${process.env.BACKEND_URL}/api/workflows/webhook_url_trigger/${userId}/${webhookSecret}`
     try {
       const webHookDetails = {
         eventId, workflowId, eventName, webhookSecret, webhookUrl
@@ -94,74 +94,91 @@ const workflowService = {
   },
 
   async webhookUrlResponse({ webhookPayload, webhookSecret, userId }) {
-    const io = getSocketIo();
-    if (!io) {
-      console.error("❌ Socket.io instance not available. Skipping run.");
-      return;
+  const io = getSocketIo();
+  if (!io) {
+    console.error("❌ Socket.io instance not available. Skipping run.");
+    return;
+  }
+
+  try {
+    // 1️⃣ Find trigger config
+    const triggerConfig = await workflowRepository.findTriggerConfigId(webhookSecret);
+    if (!triggerConfig) {
+      throw new Error("Trigger config not found");
     }
 
-    try {
-      // 1️⃣ Find trigger config
-      const triggerConfig = await workflowRepository.findTriggerConfigId(webhookSecret);
-      console.log(triggerConfig)
-      if (!triggerConfig) {
-        throw new Error("Trigger config not found");
+    const fieldMappings = triggerConfig.fieldMappings?.fields;
+
+    const mappingExists =
+      Array.isArray(fieldMappings) && fieldMappings.length > 0;
+
+    // ---------------------------------------------------------
+    // 2️⃣ IF MAPPING EXISTS => CREATE SUBMISSION
+    // ---------------------------------------------------------
+    if (mappingExists) {
+      const user = await UserAuthRepository.findById(userId);
+
+      if (!webhookPayload || typeof webhookPayload !== "object") {
+        console.log("⚠️ Empty webhook payload. Skipping submission.");
+        return null;
       }
 
-      // 2️⃣ If mapping already exists → directly create submission
-      if (triggerConfig.fieldMappings && triggerConfig.fieldMappings.fields) {
-        const user = await UserAuthRepository.findById(userId);
-        const mappedFields = triggerConfig.fieldMappings.fields;
+      // Map only saved fields
+      const filteredPayload = fieldMappings.reduce((acc, key) => {
+        const lowerKey = key.toLowerCase();
 
+        const foundKeyPayload = Object.keys(webhookPayload).find(
+          (payloadKey) => payloadKey.toLowerCase() === lowerKey
+        );
 
-        if (!webhookPayload || typeof webhookPayload !== "object" || Object.keys(webhookPayload).length === 0) {
-          console.log("⚠️ Webhook payload empty → Not creating submission");
-          return null; // ✅ or handle differently if needed
+        if (foundKeyPayload) {
+          acc[lowerKey] = webhookPayload[foundKeyPayload];
         }
 
-        // Filter only mapped fields from payload
-        const filteredPayload = mappedFields.reduce((acc, key) => {
+        return acc;
+      }, {});
 
-          const lowerKey = key.toLowerCase();
-          const foundKeyPayload = Object.keys(webhookPayload).find((payloadKey) => payloadKey.toLowerCase() === lowerKey)
+      const submissionData = {
+        userId: user.id,
+        companyId: user.companyId,
+        workflowId: triggerConfig.workflowId,
+        payload: filteredPayload,
+      };
 
-          if (foundKeyPayload) {
-            acc[lowerKey] = webhookPayload[foundKeyPayload]
-          }
-
-          // console.log(acc)
-          return acc;
-        }, {});
-
-        const submissionData = {
-          userId: user.id,
-          companyId: user.companyId,
-          workflowId: triggerConfig.workflowId,
-          payload: filteredPayload,
-        };
-
-        const submission = await SubmissionRepository.createSubmission({ data: submissionData });
-        //   console.log("✅ Submission created:", submission.id);
-        return submission;
-      }
-
-      // 3️⃣ If mapping doesn't exist → send payload to frontend for mapping
-      const webhookPayloadMapping = await workflowRepository.wehookPayloadMapping({
-        triggerConfigId: triggerConfig.id,
+      const submission = await SubmissionRepository.createSubmission({
+        data: submissionData,
       });
 
-      io.to(String(userId)).emit("webhook-response-payload", {
-        webhookPayload,
-        fieldMappingsConfigId: webhookPayloadMapping.id,
-      });
-
-      // console.log("⚙️ Sent webhook payload for field mapping");
-      return webhookPayloadMapping;
-    } catch (error) {
-      console.error("❌ Error in webhookUrlResponse:", error.message);
-      throw new Error(error.message || "Failed to process webhook response");
+      console.log("✅ Submission created:", submission.id);
+      return submission;
     }
+
+    // ---------------------------------------------------------
+    // 3️⃣ NO MAPPING => SEND PAYLOAD TO FRONTEND VIA SOCKET
+    // ---------------------------------------------------------
+    const webhookPayloadMapping = await workflowRepository.wehookPayloadMapping({
+      triggerConfigId: triggerConfig.id,
+    });
+
+    io.to(String(userId)).emit("webhook-response-payload", {
+      webhookPayload,
+      fieldMappingsConfigId: webhookPayloadMapping.id,
+    });
+
+    // console.log("📡 Sent webhook payload for mapping via socket.");
+
+    return {
+      success: true,
+      message: "Mapping required.",
+      fieldMappingsConfigId: webhookPayloadMapping.id,
+    };
+
+  } catch (error) {
+    console.error("❌ Error in webhookUrlResponse:", error.message);
+    throw new Error(error.message || "Failed to process webhook response");
   }
+}
+
   ,
 
   async saveMappedFields({ fieldMappingsConfigId, fieldDetails }) {
