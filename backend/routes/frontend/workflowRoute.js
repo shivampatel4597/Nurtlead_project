@@ -1,11 +1,12 @@
 const express = require('express')
 const router = express.Router()
+const autheMiddlware = require("../../middlewares/autheMiddlware")
 const workflowController = require('../../controllers/workflows/workflowController')
-router.post('/create_workflow', workflowController.createWorkflow)
-router.post('/trigger_workflow_event', workflowController.TriggerConfigEvent)
+router.post('/create_workflow',autheMiddlware, workflowController.createWorkflow)
+router.post('/trigger_workflow_event',autheMiddlware, workflowController.TriggerConfigEvent)
 router.post('/webhook_url_trigger/:webhookSecret', workflowController.webhookResponse)
-router.get('/user_workflows', workflowController.fetchWorkflows)
-router.patch('/:fieldMappingsConfigId', workflowController.updateMappedFields)
+router.get('/user_workflows',autheMiddlware, workflowController.fetchWorkflows)
+router.patch('/:fieldMappingsConfigId',autheMiddlware, workflowController.updateMappedFields)
 
 module.exports = router
 
