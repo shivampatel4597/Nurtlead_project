@@ -20,4 +20,4 @@ COPY . .
 EXPOSE 5000
 
 # 6️⃣ Start backend server
-CMD ["npm", "run", "dev"]
+CMD ["npm", "start"]
