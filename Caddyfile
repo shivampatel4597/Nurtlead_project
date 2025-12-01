@@ -1,4 +1,4 @@
-:80 {
+npanel.nurtlead.com {
     root * /srv
 
     # Handle CORS preflight
