@@ -1,26 +1,26 @@
-{
-    debug
-    admin localhost:2019
-}
-
 npanel.nurtlead.com {
-    # Log EVERYTHING
-    log {
-        output stdout
-        level DEBUG
-        format "{time} [{status}] {method} {uri} Host:{host} Origin:{>Origin}"
+    encode gzip
+    
+    # 1. First handle Socket.IO with WebSocket support
+    handle /socket.io/* {
+        reverse_proxy http://backend:5000 {
+            # For WebSocket connections
+            header_up Connection {>Connection}
+            header_up Upgrade {>Upgrade}
+        }
     }
     
-    # Catch-all: log and proxy to backend
-    handle {
-        log {
-            output stdout
-            format "PROXYING: {method} {uri} to backend:5000"
-        }
-        reverse_proxy backend:5000 {
+    # 2. Handle API routes
+    handle /api/* {
+        reverse_proxy http://backend:5000 {
             header_up Host {host}
-            header_up X-Original-Method {method}
-            header_up X-Original-URI {uri}
         }
+    }
+    
+    # 3. Handle everything else as frontend
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
     }
 }
