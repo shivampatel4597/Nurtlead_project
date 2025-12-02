@@ -1,41 +1,19 @@
 npanel.nurtlead.com {
+
     root * /srv
+    file_server
+    encode gzip
 
-    # Enable logging for debugging
-    log {
-        output file /var/log/caddy/npanel.log
-        level INFO
+    # Socket.IO proxy (required for websocket + polling)
+    handle /socket.io/* {
+        reverse_proxy backend:5000
     }
 
-    @options method OPTIONS
-    handle @options {
-        header {
-            Access-Control-Allow-Origin {http.request.header.Origin}
-            Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
-            Access-Control-Allow-Headers "Content-Type, Authorization, Cookie"
-            Access-Control-Allow-Credentials true
-        }
-        respond 204
+    # API proxy (keeps /api prefix)
+    handle /api/* {
+        reverse_proxy backend:5000
     }
 
-    # Socket.IO proxy - keeps full path
-    reverse_proxy /socket.io/* backend:5000
-
-    # API proxy - keeps full path including /api
-    reverse_proxy /api/* backend:5000
-
-    # Frontend fallback - MUST be last
-    handle {
-        try_files {path} /index.html
-        file_server
-    }
-
-    # Global CORS
-    header {
-        Access-Control-Allow-Origin {http.request.header.Origin}
-        Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
-        Access-Control-Allow-Headers "Content-Type, Authorization, Cookie"
-        Access-Control-Allow-Credentials true
-        Vary Origin
-    }
+    # SPA fallback for frontend routes
+    try_files {path} /index.html
 }
