@@ -1,6 +1,6 @@
 import { io } from "socket.io-client";
 
-export const socket = io("https://npanel.nurtlead.com", {
+ const socket = io("https://npanel.nurtlead.com", {
   withCredentials: true,
   transports: ["websocket", "polling"],
   secure: true,
@@ -13,3 +13,6 @@ socket.on("connect", () => {
 socket.on("connect_error", (err) => {
   console.log("❌ SOCKET CONNECT ERROR:", err.message);
 });
+
+
+export default socket
