@@ -47,20 +47,17 @@ blockedAt((time, stack) => {
 
                          
 // Middleware
-app.use(cors({
-  origin: process.env.VITE_FRONTEND_URL, // ✅ specify the exact origin
-  credentials: true                // ✅ allow cookies to be sent
-}));
-app.use((req, res, next) => {
-  if (req.method === "OPTIONS") {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,PATCH,OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-    return res.sendStatus(200);
-  }
-  next();
-});
+app.use(
+  cors({
+    origin: process.env.VITE_FRONTEND_URL,  // e.g. https://npanel.nurtlead.com
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
+// IMPORTANT: allow preflight for all routes
+app.options("*", cors());
 
 // app.use(express.json());
 app.use(express.json({ type: ['application/json', 'text/plain'] }));
