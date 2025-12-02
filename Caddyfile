@@ -13,13 +13,21 @@ npanel.nurtlead.com {
         respond 204
     }
 
+    # Proxy Socket.IO with WebSocket support
+    handle /socket.io/* {
+        reverse_proxy backend:5000 {
+            # Critical WebSocket headers
+            header_up Host {host}
+            header_up Upgrade {>Upgrade}
+            header_up Connection {>Connection}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
     # Proxy API requests to backend
     handle /api/* {
-        reverse_proxy backend:5000
-    }
-    
-    # Proxy Socket.IO
-    handle /socket.io/* {
         reverse_proxy backend:5000
     }
 
