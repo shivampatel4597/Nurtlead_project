@@ -33,26 +33,35 @@ const WebhookResponse = ({ setWebhookResponseLoader, setHasMappedFields }) => {
   }, []);
 
   // Join room and listen for webhook responses
-  useEffect(() => {
-    if (!socket.connected || !userId) return;
-    
+useEffect(() => {
+  if (!userId) return;
+
+  const joinRoom = () => {
     socket.emit("webhook-response-room", String(userId));
+    console.log("🔗 Joined webhook room:", userId);
+  };
 
-    const onWebhookPayload = (data) => {
-      console.log("Webhook payload received");
-      setWebhookResponseLoader(false);
-      setResponse(data.webhookPayload);
-      setFieldMappingsConfigId(data.fieldMappingsConfigId);
-    };
+  if (socket.connected) {
+    joinRoom();
+  } else {
+    socket.on("connect", joinRoom);
+  }
 
-    socket.on("room-joined", (data) => console.log("Room joined:", data));
-    socket.on("webhook-response-payload", onWebhookPayload);
+  const onWebhookPayload = (data) => {
+    console.log("Webhook payload received");
+    setWebhookResponseLoader(false);
+    setResponse(data.webhookPayload);
+    setFieldMappingsConfigId(data.fieldMappingsConfigId);
+  };
 
-    return () => {
-      socket.off("room-joined");
-      socket.off("webhook-response-payload", onWebhookPayload);
-    };
-  }, [socket.connected, userId, setWebhookResponseLoader]);
+  socket.on("webhook-response-payload", onWebhookPayload);
+
+  return () => {
+    socket.off("connect", joinRoom);
+    socket.off("webhook-response-payload", onWebhookPayload);
+  };
+}, [userId]);
+
 
   // Format response into mapped fields
   useEffect(() => {
