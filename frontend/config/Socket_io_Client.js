@@ -1,4 +1,15 @@
-// socket.js
-import { io } from 'socket.io-client';
-const socket = io(`${import.meta.env.VITE_API_BASE_URL}`, { withCredentials: true });
-export default socket;
+import { io } from "socket.io-client";
+
+export const socket = io("https://npanel.nurtlead.com", {
+  withCredentials: true,
+  transports: ["websocket", "polling"],
+  secure: true,
+});
+
+socket.on("connect", () => {
+  console.log("🔥 SOCKET CONNECTED:", socket.id);
+});
+
+socket.on("connect_error", (err) => {
+  console.log("❌ SOCKET CONNECT ERROR:", err.message);
+});
