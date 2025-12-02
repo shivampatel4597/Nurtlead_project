@@ -1,18 +1,20 @@
 npanel.nurtlead.com {
-
-    root * /srv
-    file_server
     encode gzip
-
+    
+    # Socket.IO - handle first
     @socket {
         path /socket.io/*
     }
     reverse_proxy @socket backend:5000
 
+    # API requests - handle second
     @api {
         path /api/*
     }
     reverse_proxy @api backend:5000
 
+    # Frontend files - handle last (fallback)
+    root * /srv
     try_files {path} /index.html
+    file_server
 }
