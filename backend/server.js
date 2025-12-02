@@ -55,7 +55,7 @@ app.use(cors({
 }));
 
 // IMPORTANT: allow preflight for all routes
-app.options("*", cors());
+app.options("/*", cors());
 
 // app.use(express.json());
 app.use(express.json({ type: ['application/json', 'text/plain'] }));
