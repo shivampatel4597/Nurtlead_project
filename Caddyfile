@@ -1,28 +1,26 @@
 npanel.nurtlead.com {
     root * /srv
 
-    # Enable logging for debugging (optional, can remove later)
-    log {
-        output file /var/log/caddy/npanel.log
-        level INFO
-    }
-
     @options method OPTIONS
     handle @options {
         header {
-            Access-Control-Allow-Origin {http.request.header.Origin}
+            Access-Control-Allow-Origin *
             Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
-            Access-Control-Allow-Headers "Content-Type, Authorization, Cookie"
+            Access-Control-Allow-Headers *
             Access-Control-Allow-Credentials true
         }
         respond 204
     }
 
-    # Socket.IO proxy - Caddy handles WebSocket upgrades automatically
-    reverse_proxy /socket.io/* backend:5000
-
     # API proxy
-    reverse_proxy /api/* backend:5000
+    handle_path /api/* {
+        reverse_proxy backend:5000
+    }
+
+    # Socket.IO proxy
+    handle_path /socket.io/* {
+        reverse_proxy backend:5000
+    }
 
     # Frontend fallback
     handle {
@@ -30,12 +28,11 @@ npanel.nurtlead.com {
         file_server
     }
 
-    # Global CORS headers
+    # Global CORS
     header {
-        Access-Control-Allow-Origin {http.request.header.Origin}
+        Access-Control-Allow-Origin *
         Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
-        Access-Control-Allow-Headers "Content-Type, Authorization, Cookie"
+        Access-Control-Allow-Headers *
         Access-Control-Allow-Credentials true
-        Vary Origin
     }
 }
