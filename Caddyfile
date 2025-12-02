@@ -5,8 +5,12 @@ npanel.nurtlead.com {
     handle /socket.io/* {
         reverse_proxy http://backend:5000 {
             # WebSocket upgrade
-            header_up Connection {>Connection}
-            header_up Upgrade {>Upgrade}
+            transport http {
+                versions h1 h2c
+            }
+            header_up Connection "upgrade"
+            header_up Upgrade "websocket"
+
             header_up Host {host}
             
             # Socket.IO specific
