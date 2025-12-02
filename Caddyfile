@@ -1,39 +1,40 @@
 npanel.nurtlead.com {
+    root * /srv
 
-    encode gzip
-
-    # --- Websockets (Socket.IO) ---
-    @socketio {
-        path /socket.io/*
-    }
-
-    reverse_proxy @socketio backend:5000 {
-        header_up Host {host}
-        header_up Upgrade {>Upgrade}
-        header_up Connection {>Connection}
-        header_up X-Real-IP {remote}
-        header_up X-Forwarded-For {remote}
-        header_up X-Forwarded-Proto {scheme}
-
-        transport http {
-            versions h2c 1.1
+    # Proxy Socket.IO with WebSocket support - MUST come first
+    handle /socket.io/* {
+        reverse_proxy backend:5000 {
+            header_up Host {host}
+            header_up Upgrade {>Upgrade}
+            header_up Connection {>Connection}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+            header_up Origin {>Origin}
         }
     }
 
-    # --- Backend API ---
-    @api {
-        path /api/*
+    # Proxy API requests to backend
+    handle /api/* {
+        reverse_proxy backend:5000 {
+            header_up Host {host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
     }
 
-    reverse_proxy @api backend:5000 {
-        header_up Host {host}
-        header_up X-Real-IP {remote}
-        header_up X-Forwarded-For {remote}
-        header_up X-Forwarded-Proto {scheme}
+    # Serve static files for everything else
+    handle {
+        try_files {path} /index.html
+        file_server
     }
 
-    # --- Frontend ---
-    root * /srv
-    try_files {path} /index.html
-    file_server
+    # CORS headers for static files only
+    @static {
+        path *.js *.css *.html *.png *.jpg *.svg *.ico
+    }
+    header @static {
+        Access-Control-Allow-Origin *
+    }
 }
