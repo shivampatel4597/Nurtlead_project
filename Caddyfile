@@ -1,7 +1,6 @@
 npanel.nurtlead.com {
     root * /srv
 
-    # Handle CORS preflight
     @options method OPTIONS
     handle @options {
         header {
@@ -13,23 +12,23 @@ npanel.nurtlead.com {
         respond 204
     }
 
-    # Proxy API requests to backend
-    handle /api/* {
-        reverse_proxy backend:5000
-    }
-    
-    # Proxy Socket.IO
-    handle /socket.io/* {
+    # API proxy
+    handle_path /api/* {
         reverse_proxy backend:5000
     }
 
-    # Serve static files for everything else
+    # Socket.IO proxy
+    handle_path /socket.io/* {
+        reverse_proxy backend:5000
+    }
+
+    # Frontend fallback
     handle {
         try_files {path} /index.html
         file_server
     }
 
-    # Apply CORS headers to all responses
+    # Global CORS
     header {
         Access-Control-Allow-Origin *
         Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
