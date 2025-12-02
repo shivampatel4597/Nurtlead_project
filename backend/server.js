@@ -47,14 +47,12 @@ blockedAt((time, stack) => {
 
                          
 // Middleware
-app.use(
-  cors({
-    origin: process.env.VITE_FRONTEND_URL,  // e.g. https://npanel.nurtlead.com
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
+app.use(cors({
+  origin: "https://npanel.nurtlead.com",
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+}));
 
 // IMPORTANT: allow preflight for all routes
 app.options("*", cors());
