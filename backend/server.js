@@ -77,7 +77,7 @@ connectToDatabase();
 // API Routes
 
 app.use("/api/auth", authRoutes);
-app.use("/api/auth", googleRoute)
+// app.use("/api/auth", googleRoute)
 
 app.use("/api/submission", submissionRoute);
 app.use("/api/email", emails)
