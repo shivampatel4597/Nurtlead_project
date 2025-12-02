@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { socket } from "../../../config/Socket_io_Client"
+import socket from '../../../config/Socket_io_Client'
 import { useSelector } from "react-redux";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
