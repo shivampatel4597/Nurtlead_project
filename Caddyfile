@@ -1,27 +1,26 @@
 npanel.nurtlead.com {
     root * /srv
 
-    # Proxy Socket.IO with WebSocket support - MUST come first
-    handle /socket.io/* {
-        reverse_proxy backend:5000 {
-            header_up Host {host}
-            header_up Upgrade {>Upgrade}
-            header_up Connection {>Connection}
-            header_up X-Real-IP {remote}
-            header_up X-Forwarded-For {remote}
-            header_up X-Forwarded-Proto {scheme}
-            header_up Origin {>Origin}
+    # Handle CORS preflight
+    @options method OPTIONS
+    handle @options {
+        header {
+            Access-Control-Allow-Origin *
+            Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+            Access-Control-Allow-Headers *
+            Access-Control-Allow-Credentials true
         }
+        respond 204
     }
 
     # Proxy API requests to backend
     handle /api/* {
-        reverse_proxy backend:5000 {
-            header_up Host {host}
-            header_up X-Real-IP {remote}
-            header_up X-Forwarded-For {remote}
-            header_up X-Forwarded-Proto {scheme}
-        }
+        reverse_proxy backend:5000
+    }
+    
+    # Proxy Socket.IO
+    handle /socket.io/* {
+        reverse_proxy backend:5000
     }
 
     # Serve static files for everything else
@@ -30,11 +29,11 @@ npanel.nurtlead.com {
         file_server
     }
 
-    # CORS headers for static files only
-    @static {
-        path *.js *.css *.html *.png *.jpg *.svg *.ico
-    }
-    header @static {
+    # Apply CORS headers to all responses
+    header {
         Access-Control-Allow-Origin *
+        Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+        Access-Control-Allow-Headers *
+        Access-Control-Allow-Credentials true
     }
 }
