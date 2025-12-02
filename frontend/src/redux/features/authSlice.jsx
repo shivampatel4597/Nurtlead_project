@@ -10,7 +10,7 @@
     async ({ login_details }, { rejectWithValue }) => {
       try {
       
-        const res = await axiosInstance.post("auth/user_login", login_details);
+        const res = await axiosInstance.post("/auth/user_login", login_details);
   
         return res.data
       } catch (err) {
