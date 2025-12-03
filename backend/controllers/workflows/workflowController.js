@@ -9,7 +9,7 @@ const workflowController = {
 
             const { workflowName } = req.body
 
-console.log("reaching here")
+            console.log("reaching here")
             const result = await workflowService.createWorkflow(userId, workflowName)
             res.status(200).json({
                 success: true,
@@ -83,12 +83,14 @@ console.log("reaching here")
         const webhookPayload = req.body
 
         // console.log(webhookPayload, "webhook payload")
-        const { webhookSecret, userId } = req.params
+        const userId = req.query.userId;
+        const webhookSecret = req.query.secret;
+
         try {
 
 
-            const result = await workflowService.webhookUrlResponse({ webhookPayload, webhookSecret, userId:Number(userId)})
-           return res.status(200).json({
+            const result = await workflowService.webhookUrlResponse({ webhookPayload, webhookSecret, userId: Number(userId) })
+            return res.status(200).json({
                 success: true,
                 message: "webhook response mapped succesfully",
                 result

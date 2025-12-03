@@ -13,7 +13,7 @@ const WebhookResponse = ({ setWebhookResponseLoader, setHasMappedFields }) => {
   const dispatch = useDispatch();
   const user_info = useSelector((state) => state.auth.user);
   const userId = user_info?.id;
-  
+
   const [isConnected, setIsConnected] = useState(socket.connected);
   const [response, setResponse] = useState(null);
   const [fieldMappingsConfigId, setFieldMappingsConfigId] = useState(null);
@@ -33,43 +33,45 @@ const WebhookResponse = ({ setWebhookResponseLoader, setHasMappedFields }) => {
   }, []);
 
   // Join room and listen for webhook responses
-useEffect(() => {
-  if (!userId) return;
+  useEffect(() => {
+    if (!userId) return;
 
-  const joinRoom = () => {
-    socket.emit("webhook-response-room", String(userId));
-    console.log("🔗 Joined webhook room:", userId);
-  };
+    const joinRoom = () => {
+      socket.emit("webhook-response-room", String(userId));
+      console.log("🔗 Joined webhook room:", userId);
+    };
 
-  if (socket.connected) {
-    joinRoom();
-  } else {
+    // Join room on mount or when already connected
+    if (socket.connected) {
+      joinRoom();
+    }
+
+    // Rejoin room on reconnection
     socket.on("connect", joinRoom);
-  }
 
-  const onWebhookPayload = (data) => {
-    console.log("Webhook payload received");
-    setWebhookResponseLoader(false);
-    setResponse(data.webhookPayload);
-    setFieldMappingsConfigId(data.fieldMappingsConfigId);
-  };
+    const onWebhookPayload = (data) => {
+      console.log("✅ Webhook payload received:", data);
+      setWebhookResponseLoader(false);
+      setResponse(data.webhookPayload);
+      setFieldMappingsConfigId(data.fieldMappingsConfigId);
+    };
 
-  socket.on("webhook-response-payload", onWebhookPayload);
+    socket.on("webhook-response-payload", onWebhookPayload);
 
-  return () => {
-    socket.off("connect", joinRoom);
-    socket.off("webhook-response-payload", onWebhookPayload);
-  };
-}, [userId]);
+    return () => {
+      socket.off("connect", joinRoom);
+      socket.off("webhook-response-payload", onWebhookPayload);
+    };
+  }, [userId, setWebhookResponseLoader]);
 
 
   // Format response into mapped fields
   useEffect(() => {
     if (response) {
-      const formatted = Object.entries(response).map(([key, value]) => ({ 
-        key, 
-        value, 
-        selected: false 
+      const formatted = Object.entries(response).map(([key, value]) => ({
+        key,
+        value,
+        selected: false
       }));
       setMappedFields(formatted);
     }
@@ -90,7 +92,7 @@ useEffect(() => {
   const handleSubmit = async () => {
     const selectedFields = mappedFields.filter((field) => field.selected === true);
     const fields = selectedFields.map((item) => item.key.toLowerCase());
-    
+
     const res = await dispatch(
       updatedWebhook_fields({ fieldMappingsConfigId, fieldDetails: fields })
     ).unwrap();
@@ -147,8 +149,8 @@ useEffect(() => {
             <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-center justify-center gap-2">
               <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
               <span className="font-medium text-blue-600">
-                {isConnected 
-                  ? "Waiting for Webhook Response..." 
+                {isConnected
+                  ? "Waiting for Webhook Response..."
                   : "Connecting to server..."}
               </span>
             </div>

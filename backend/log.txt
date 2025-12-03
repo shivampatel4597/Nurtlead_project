@@ -1,0 +1,38 @@
+Starting tests
+START: ./routes/frontend/authRoutes
+PASS: ./routes/frontend/authRoutes
+START: ./routes/frontend/submissionRoute
+PASS: ./routes/frontend/submissionRoute
+START: ./routes/frontend/emailRoutes
+PASS: ./routes/frontend/emailRoutes
+START: ./routes/frontend/lead
+PASS: ./routes/frontend/lead
+START: ./routes/frontend/adminRoutes
+PASS: ./routes/frontend/adminRoutes
+START: ./routes/frontend/customer
+PASS: ./routes/frontend/customer
+START: ./routes/frontend/user
+PASS: ./routes/frontend/user
+START: ./routes/frontend/thirdpartyappRoutes
+PASS: ./routes/frontend/thirdpartyappRoutes
+START: ./routes/frontend/workflowRoute
+PASS: ./routes/frontend/workflowRoute
+START: ./routes/frontend/manualLeadRoutes
+PASS: ./routes/frontend/manualLeadRoutes
+START: ./routes/frontend/task
+PASS: ./routes/frontend/task
+START: ./routes/frontend/todoRoute
+FAIL: ./routes/frontend/todoRoute
+TodoSchema.index is not a function
+START: ./routes/frontend/calendarRoutes
+PASS: ./routes/frontend/calendarRoutes
+START: ./routes/frontend/company
+PASS: ./routes/frontend/company
+START: ./routes/frontend/ticketRoutes
+FAIL: ./routes/frontend/ticketRoutes
+ticket_schema.index is not a function
+START: ./routes/frontend/announcementRoutes
+FAIL: ./routes/frontend/announcementRoutes
+announcementSchema.index is not a function
+START: ./routes/frontend/googelAuthRoute
+PASS: ./routes/frontend/googelAuthRoute

@@ -17,6 +17,8 @@ sockethandler(server)
 
 const axios = require('axios')
 const { connectToDatabase } = require('./config/db');
+
+// Route imports
 const submissionRoute = require('./routes/frontend/submissionRoute');
 const leads = require('./routes/frontend/lead');
 const thirdpartyapps = require('./routes/frontend/thirdpartyappRoutes')
@@ -38,154 +40,88 @@ const admin = require('./routes/frontend/adminRoutes')
 const announcement = require('./routes/frontend/announcementRoutes')
 
 const PORT = process.env.PORT || 3000;
-// console.log("DEBUG: Loaded PORT =", process.env.PORT, process.env.VITE_FRONTEND_URL);
-console.log(process.env.DATABASE_URL)
-blockedAt((time, stack) => {
-  console.log(`⚠ Event loop blocked for ${time}ms`);
-  console.log('Stack trace of blocking code:\n', stack.join('\n'));
-}, { threshold: 200 }); // threshold in ms
 
-                         
+// DEBUG helper to identify which route file is crashing
+function loadRoute(prefix, router, name) {
+  try {
+    console.log(`📌 Loading route file -> ${name}`);
+    app.use(prefix, router);
+  } catch (err) {
+    console.error(`❌ ERROR in route file: ${name}`);
+    console.error(err);
+    throw err;
+  }
+}
+
+// ------------------------
 // Middleware
+// ------------------------
 app.use(cors({
-  origin: "https://npanel.nurtlead.com",
+  origin: [
+    "https://npanel.nurtlead.com",
+    "http://localhost",
+    "http://127.0.0.1"
+  ],
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
-}));
+}))
 
-// IMPORTANT: allow preflight for all routes
+
 app.options("/*", cors());
 
-// app.use(express.json());
 app.use(express.json({ type: ['application/json', 'text/plain'] }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser())
-
 app.use(passport.initialize())
 
-
-// Connect to mysql database
+// ------------------------
+// Database Connection
+// ------------------------
 connectToDatabase();
 
+// ------------------------
+// API Routes with DEBUG
+// ------------------------
+loadRoute("/api/auth", authRoutes, "authRoutes");
 
-// API Routes
+loadRoute("/api/submission", submissionRoute, "submissionRoute");
 
-app.use("/api/auth", authRoutes);
-// app.use("/api/auth", googleRoute)
+loadRoute("/api/email", emails, "emails");
 
-app.use("/api/submission", submissionRoute);
-app.use("/api/email", emails)
-app.use("/api/leads", authMiddleware, leads);
+loadRoute("/api/leads", leads, "leads");
 
-app.use("/api/adminDashboard", authMiddleware, admin);
-app.use("/api/customers", authMiddleware, customers);
+loadRoute("/api/adminDashboard", admin, "adminRoutes");
 
-app.use("/api/users", authMiddleware, user);
+loadRoute("/api/customers", customers, "customerRoutes");
 
-app.use("/api/third_party_apps", thirdpartyapps)
-app.use("/api/workflows", workflowRoutes)
-app.use("/api/manual_leads", authMiddleware, manualLeadRoutes)
-app.use("/api/task", authMiddleware, task);
-// app.use("/api/todo", authMiddleware, todo)
-app.use("/api/calendar", authMiddleware, calendar)
+loadRoute("/api/users", user, "userRoutes");
 
-app.use("/api/company", company)
-// app.use("/api/announcement", authMiddleware, announcement)
-app.use("/api/ticket", authMiddleware, ticket)
+loadRoute("/api/third_party_apps", thirdpartyapps, "thirdpartyapps");
 
+loadRoute("/api/workflows", workflowRoutes, "workflowRoutes");
+
+loadRoute("/api/manual_leads", manualLeadRoutes, "manualLeadRoutes");
+
+loadRoute("/api/task", task, "taskRoutes");
+
+loadRoute("/api/calendar", calendar, "calendarRoutes");
+
+loadRoute("/api/company", company, "companyRoutes");
+
+loadRoute("/api/ticket", ticket, "ticketRoutes");
+
+loadRoute("/api/announcement", announcement, "announcementRoutes");
+
+// ------------------------
+// Testing Route
+// ------------------------
 app.get("/api/testing", (req, res) => {
   console.log("server is working fine...")
   res.send("server is working fine...chill")
-})
-
-
-// // ---------------- SNS WEBHOOK FOR SES EVENTS ---------------- //
-// app.post(
-//   "/api/email/ses/notifications",
-//   express.json({ type: "*/*" }), // important: SNS sends text/plain sometimes
-//   async (req, res) => {
-//     console.log("hitting this ")
-//     try {
-//       const messageType = req.headers["x-amz-sns-message-type"];
-//       const payload = req.body;
-//       console.log("payload is", payload)
-
-//       // console.log("📩 SNS MESSAGE TYPE:", messageType);
-
-    
-//   // -------- SUBSCRIPTION CONFIRMATION -------- //
-//       if (messageType === "SubscriptionConfirmation") {
-//         console.log("📍 SNS SubscriptionConfirmation Received");
-//         console.log("➡️ Confirm URL:", payload.SubscribeURL);
-
-//         // auto confirm subscription
-//         await axios.get(payload.SubscribeURL);
-
-//         console.log("✅ SNS Subscription Confirmed");
-//         return res.sendStatus(200);
-//       }
-//       // -------- REAL SES NOTIFICATIONS -------- //
-//       if (messageType === "Notification") {
-//         // console.log("📨 RAW SNS MESSAGE:", payload);
-
-//         let event;
-        
-//         // Check if this is a nested SNS message (with Message field) or direct SES event
-//         if (payload.Message) {
-//           // Traditional SNS -> SES flow: Message contains SES event as JSON string
-//           event = JSON.parse(payload.Message);
-//         } else {
-//           // Direct SES event (no Message wrapper)
-//           event = payload;
-//         }
-
-//         // console.log("📌 SES EVENT RECEIVED:", event);
-
-//         const { eventType, mail, bounce, complaint, delivery } = event;
-
-//         const to = mail?.destination?.[0];
-
-//         switch (eventType) {
-//           case "Delivery":
-//             console.log(`📬 Delivered to: ${to} at ${delivery.timestamp}`);
-//             break;
-
-//           case "Bounce":
-//             console.log(`❌ Bounced email: ${to}`);
-//             console.log("Bounce Reason:", bounce.bounceType);
-//             break;
-
-//           case "Complaint":
-//             console.log(`⚠️ Complaint from: ${to}`);
-//             break;
-
-//           case "Open":
-//             console.log(`👁 Opened by: ${to}`);
-//             break;
-
-//           case "Click":
-//             console.log(`🖱 Clicked by: ${to}`);
-//             console.log("Clicked link:", event.click?.link);
-//             break;
-
-//           default:
-//             console.log("ℹ️ Other SES event:", eventType);
-//         }
-
-//         return res.sendStatus(200);
-//       }
-
-//       res.sendStatus(200);
-//     } catch (err) {
-//       console.error("❌ SNS ERROR:", err);
-//       console.error("📨 RAW PAYLOAD THAT FAILED:", req.body);
-//       return res.sendStatus(500);
-//     }
-//   }
-// );
-
-
-server.listen(PORT, '0.0.0.0', () => {
-
 });
+
+// ------------------------
+// Start Server
+// ------------------------
+server.listen(PORT, '0.0.0.0', () => {});

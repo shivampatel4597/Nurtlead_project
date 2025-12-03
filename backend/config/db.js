@@ -7,7 +7,7 @@ const prisma = new PrismaClient()
 async function connectToDatabase() {
   try {
     await prisma.$connect()
-    console.log('✅ Successfully connected to Hostinger MySQL database!');
+    console.log('✅ Successfully connected to MySQL database!');
   } catch (err) {
     console.log(err)
     console.error('❌ Database connection failed. Check DATABASE_URL and Hostinger firewall/credentials.');

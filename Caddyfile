@@ -1,35 +1,30 @@
-npanel.nurtlead.com {
+{
+    auto_https off
+}
+
+http://localhost:80 {
     encode gzip
     
-    # Socket.IO needs WebSocket OR long-polling
     handle /socket.io/* {
         reverse_proxy http://backend:5000 {
-            # WebSocket upgrade
             transport http {
                 versions h1 h2c
             }
             header_up Connection "upgrade"
             header_up Upgrade "websocket"
-
             header_up Host {host}
-            
-            # Socket.IO specific
             header_up X-Forwarded-For {remote_host}
             header_up X-Forwarded-Proto {scheme}
-            
-            # Important: Disable response buffering for real-time
             flush_interval -1
         }
     }
-    
-    # API routes
+
     handle /api/* {
         reverse_proxy http://backend:5000 {
             header_up Host {host}
         }
     }
-    
-    # Frontend SPA
+
     handle {
         root * /srv
         try_files {path} /index.html

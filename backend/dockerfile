@@ -1,3 +1,4 @@
+# Development Dockerfile for Backend with Prisma
 FROM node:20-alpine
 
 WORKDIR /app
@@ -5,19 +6,19 @@ WORKDIR /app
 # 1️⃣ Install system dependencies
 RUN apk add --no-cache openssl
 
-# 2️⃣ Install dependencies
+# 2️⃣ Copy package files and install ALL dependencies (including dev)
 COPY package*.json ./
 RUN npm install
 
-# 3️⃣ Copy Prisma schema + migrations
+# 3️⃣ Copy Prisma schema and generate client
 COPY prisma ./prisma
 RUN npx prisma generate
 
-# 4️⃣ Copy the rest of the backend
+# 4️⃣ Copy the rest of the backend code
 COPY . .
 
 # 5️⃣ Expose API port
 EXPOSE 5000
 
-# 6️⃣ Run prisma migrate automatically, then start server
-CMD ["sh", "-c", "npx prisma migrate deploy && npm start"]
+# 6️⃣ Run migrations and start server in development mode with nodemon
+CMD ["sh", "-c", "npx prisma migrate deploy && npm run dev"]
