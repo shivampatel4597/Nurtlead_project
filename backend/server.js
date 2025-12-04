@@ -80,7 +80,7 @@ app.use("/api/leads", authMiddleware, leads);
 app.use("/api/adminDashboard", authMiddleware, admin);
 app.use("/api/customers", authMiddleware, customers);
 app.use("/api/users", authMiddleware, user);
-app.use("/api/third_party_apps", authMiddleware, thirdpartyapps);
+app.use("/api/third_party_apps", thirdpartyapps);
 app.use("/api/workflows", workflowRoutes);
 app.use("/api/manual_leads", authMiddleware, manualLeadRoutes);
 app.use("/api/task", authMiddleware, task);
