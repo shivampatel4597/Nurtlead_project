@@ -22,9 +22,7 @@ services:
   email-sender-worker:
     container_name: email-sender-worker
     image: nurtlead-backend
-    build:
-      context: ./backend
-      dockerfile: Dockerfile.prod
+
     command: ["node", "workers/emailWorker.js"]
     env_file:
       - ./backend/.env.production
@@ -42,9 +40,7 @@ services:
   email-events-worker:
     container_name: email-events-worker
     image: nurtlead-backend
-    build:
-      context: ./backend
-      dockerfile: Dockerfile.prod
+   
     command: ["node", "workers/emailEventWorker.js"]
     env_file:
       - ./backend/.env.production
