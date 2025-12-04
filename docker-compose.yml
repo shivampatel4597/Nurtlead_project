@@ -3,7 +3,9 @@ services:
   backend:
     container_name: backend
     image: nurtlead-backend
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
     env_file:
       - ./backend/.env.production
     ports:
@@ -12,37 +14,49 @@ services:
       - app-net
     restart: unless-stopped
     depends_on:
-      - redis
-      - mysql
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
   email-sender-worker:
     container_name: email-sender-worker
     image: nurtlead-backend
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
     command: ["node", "workers/emailWorker.js"]
     env_file:
       - ./backend/.env.production
     networks:
       - app-net
     depends_on:
-      - backend
-      - redis
-      - mysql
+      backend:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
     restart: unless-stopped
 
   email-events-worker:
     container_name: email-events-worker
     image: nurtlead-backend
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
     command: ["node", "workers/emailEventWorker.js"]
     env_file:
       - ./backend/.env.production
     networks:
       - app-net
     depends_on:
-      - backend
-      - redis
-      - mysql
+      backend:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
     restart: unless-stopped
 
   redis:
@@ -63,6 +77,11 @@ services:
     container_name: mysql
     image: mysql:8.0
     restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     env_file:
       - ./backend/.env.production
     ports:
@@ -71,8 +90,12 @@ services:
       - mysql-data:/var/lib/mysql
     networks:
       - app-net
-
- 
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
 volumes:
   redis-data:
@@ -81,3 +104,4 @@ volumes:
 networks:
   app-net:
     driver: bridge
+
