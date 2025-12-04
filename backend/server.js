@@ -46,6 +46,7 @@ const PORT = process.env.PORT || 3000;
 app.use(cors({
   origin: [
     "https://npanel.nurtlead.com",
+    "https://www.npanel.nurtlead.com",
     "http://localhost:5173",
     "http://127.0.0.1"
   ],
