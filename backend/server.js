@@ -81,11 +81,11 @@ app.use("/api/adminDashboard", authMiddleware, admin);
 app.use("/api/customers", authMiddleware, customers);
 app.use("/api/users", authMiddleware, user);
 app.use("/api/third_party_apps", authMiddleware, thirdpartyapps);
-app.use("/api/workflows", authMiddleware, workflowRoutes);
+app.use("/api/workflows", workflowRoutes);
 app.use("/api/manual_leads", authMiddleware, manualLeadRoutes);
 app.use("/api/task", authMiddleware, task);
 app.use("/api/calendar", authMiddleware, calendar);
-app.use("/api/company", authMiddleware, company);
+app.use("/api/company", company);
 app.use("/api/ticket", authMiddleware, ticket);
 app.use("/api/announcement", authMiddleware, announcement);
 
