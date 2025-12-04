@@ -25,7 +25,6 @@ const thirdpartyapps = require('./routes/frontend/thirdpartyappRoutes')
 const workflowRoutes = require('./routes/frontend/workflowRoute')
 const manualLeadRoutes = require('./routes/frontend/manualLeadRoutes')
 const authRoutes = require('./routes/frontend/authRoutes');
-
 const googleRoute = require('./routes/frontend/googelAuthRoute')
 const authMiddleware = require('./middlewares/autheMiddlware');
 const user = require('./routes/frontend/user');
@@ -41,32 +40,19 @@ const announcement = require('./routes/frontend/announcementRoutes')
 
 const PORT = process.env.PORT || 3000;
 
-// DEBUG helper to identify which route file is crashing
-function loadRoute(prefix, router, name) {
-  try {
-    console.log(`📌 Loading route file -> ${name}`);
-    app.use(prefix, router);
-  } catch (err) {
-    console.error(`❌ ERROR in route file: ${name}`);
-    console.error(err);
-    throw err;
-  }
-}
-
 // ------------------------
 // Middleware
 // ------------------------
 app.use(cors({
   origin: [
     "https://npanel.nurtlead.com",
-    "http://localhost",
+    "http://localhost:5173",
     "http://127.0.0.1"
   ],
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
 }))
-
 
 app.options("/*", cors());
 
@@ -81,47 +67,38 @@ app.use(passport.initialize())
 connectToDatabase();
 
 // ------------------------
-// API Routes with DEBUG
+// API Routes
 // ------------------------
-loadRoute("/api/auth", authRoutes, "authRoutes");
+// Public routes (no auth required)
+app.use("/api/auth", authRoutes);
 
-loadRoute("/api/submission", submissionRoute, "submissionRoute");
-
-loadRoute("/api/email", emails, "emails");
-
-loadRoute("/api/leads", leads, "leads");
-
-loadRoute("/api/adminDashboard", admin, "adminRoutes");
-
-loadRoute("/api/customers", customers, "customerRoutes");
-
-loadRoute("/api/users", user, "userRoutes");
-
-loadRoute("/api/third_party_apps", thirdpartyapps, "thirdpartyapps");
-
-loadRoute("/api/workflows", workflowRoutes, "workflowRoutes");
-
-loadRoute("/api/manual_leads", manualLeadRoutes, "manualLeadRoutes");
-
-loadRoute("/api/task", task, "taskRoutes");
-
-loadRoute("/api/calendar", calendar, "calendarRoutes");
-
-loadRoute("/api/company", company, "companyRoutes");
-
-loadRoute("/api/ticket", ticket, "ticketRoutes");
-
-loadRoute("/api/announcement", announcement, "announcementRoutes");
+// Protected routes (auth required)
+app.use("/api/submission", authMiddleware, submissionRoute);
+app.use("/api/email", authMiddleware, emails);
+app.use("/api/leads", authMiddleware, leads);
+app.use("/api/adminDashboard", authMiddleware, admin);
+app.use("/api/customers", authMiddleware, customers);
+app.use("/api/users", authMiddleware, user);
+app.use("/api/third_party_apps", authMiddleware, thirdpartyapps);
+app.use("/api/workflows", authMiddleware, workflowRoutes);
+app.use("/api/manual_leads", authMiddleware, manualLeadRoutes);
+app.use("/api/task", authMiddleware, task);
+app.use("/api/calendar", authMiddleware, calendar);
+app.use("/api/company", authMiddleware, company);
+app.use("/api/ticket", authMiddleware, ticket);
+app.use("/api/announcement", authMiddleware, announcement);
 
 // ------------------------
 // Testing Route
 // ------------------------
 app.get("/api/testing", (req, res) => {
   console.log("server is working fine...")
-  res.send("server is working fine...chill")
+  res.send("server is working fine")
 });
 
 // ------------------------
 // Start Server
 // ------------------------
-server.listen(PORT, '0.0.0.0', () => {});
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});

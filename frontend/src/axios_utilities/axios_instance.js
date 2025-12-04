@@ -1,10 +1,10 @@
 import axios from 'axios';
 
 // Support runtime env first, fallback to build-time env
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 const axiosInstance = axios.create({
-  baseURL: `${API_BASE_URL}`,
+  baseURL: `${API_BASE_URL}/api`,
   withCredentials: true, // Needed for sending HttpOnly cookies
 });
 

@@ -2,54 +2,74 @@ services:
 
   backend:
     container_name: backend
-    image: nurtlead-backend
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     env_file:
       - ./backend/.env.development
     ports:
       - "5000:5000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./backend/prisma:/app/prisma
     networks:
       - app-net
     restart: unless-stopped
     depends_on:
-      - redis
-      - mysql
+      mysql:
+        condition: service_healthy  # 👈 Wait for MySQL to be HEALTHY
+      redis:
+        condition: service_started
 
   email-sender-worker:
     container_name: email-sender-worker
-    image: nurtlead-backend
-    build: ./backend  # Added this line
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     command: ["node", "workers/emailWorker.js"]
     env_file:
       - ./backend/.env.development
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
     networks:
       - app-net
     depends_on:
-      - backend
-      - redis
-      - mysql
+      backend:
+        condition: service_started
+      mysql:
+        condition: service_healthy  # 👈 Wait for MySQL to be HEALTHY
+      redis:
+        condition: service_started
     restart: unless-stopped
 
   email-events-worker:
     container_name: email-events-worker
-    image: nurtlead-backend
-    build: ./backend  # Added this line
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     command: ["node", "workers/emailEventWorker.js"]
     env_file:
       - ./backend/.env.development
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
     networks:
       - app-net
     depends_on:
-      - backend
-      - redis
-      - mysql
+      backend:
+        condition: service_started
+      mysql:
+        condition: service_healthy  # 👈 Wait for MySQL to be HEALTHY
+      redis:
+        condition: service_started
     restart: unless-stopped
 
   redis:
     container_name: redis
     image: redis
     command: redis-server --requirepass "YourS3cureP@ssw0rd"
-    
     expose:
       - "6379"
     volumes:
@@ -70,45 +90,15 @@ services:
       - mysql-data:/var/lib/mysql
     networks:
       - app-net
-
-  frontend:
-    container_name: frontend
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        VITE_API_BASE_URL: /api
-    networks:
-      - app-net
-    restart: unless-stopped
-    depends_on:
-      - backend
-    volumes:
-      - frontend-dist:/app/dist
-
-  caddy:
-    container_name: caddy-service
-    image: caddy:2.7.5-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    networks:
-      - app-net
-    depends_on:
-      - frontend
-      - backend
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
-      - frontend-dist:/srv
-      - caddy_data:/data
-      - caddy_config:/config
+    healthcheck:  # 👈 ADD THIS SECTION
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
 volumes:
   redis-data:
-  frontend-dist:
-  caddy_data:
-  caddy_config:
   mysql-data:
 
 networks:

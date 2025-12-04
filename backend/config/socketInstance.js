@@ -8,12 +8,12 @@ function socketInstance(httpServer) {
   if (!ioInstance) {
     ioInstance = new Server(httpServer, {
       cors: {
-        origin: process.env.VITE_FRONTEND_URL,
+        origin: process.env.BACKEND_URL,
         methods: ["GET", "POST"],
         credentials: true
       },
       path: "/socket.io",
-      transports: ["websocket", "polling"],
+      transports: ["websocket"],
       pingTimeout: 60000,
       pingInterval: 25000,
     });

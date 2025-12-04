@@ -72,44 +72,10 @@ services:
     networks:
       - app-net
 
-  frontend:
-    container_name: frontend
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        VITE_API_BASE_URL: /api
-    networks:
-      - app-net
-    restart: unless-stopped
-    depends_on:
-      - backend
-    volumes:
-      - frontend-dist:/app/dist
-
-  caddy:
-    container_name: caddy-service
-    image: caddy:2.7.5-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    networks:
-      - app-net
-    depends_on:
-      - frontend
-      - backend
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
-      - frontend-dist:/srv
-      - caddy_data:/data
-      - caddy_config:/config
+ 
 
 volumes:
   redis-data:
-  frontend-dist:
-  caddy_data:
-  caddy_config:
   mysql-data:
 
 networks:

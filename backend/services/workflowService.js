@@ -52,7 +52,7 @@ const workflowService = {
 
 
     const webhookSecret = await generateWebhookSecret()
-    const webhookUrl = `${process.env.VITE_FRONTEND_URL}/api/workflows/webhook_url_trigger?userId=${userId}&secret=${webhookSecret}`;
+    const webhookUrl = `${process.env.BACKEND_URL}/api/workflows/webhook_url_trigger?userId=${userId}&secret=${webhookSecret}`;
 
     try {
       const webHookDetails = {
@@ -95,6 +95,7 @@ const workflowService = {
   },
 
   async webhookUrlResponse({ webhookPayload, webhookSecret, userId }) {
+    console.log("hitting this webhook service file")
     const io = getSocketIo();
     if (!io) {
       console.error("❌ Socket.io instance not available. Skipping run.");

@@ -16,7 +16,7 @@ const Protected_Layout = () => {
 
   const dispatch = useDispatch();
   const { user, loading } = useSelector((state) => state.auth);
-  console.log(user)
+  console.log(user, loading)
 
 
   useEffect(() => {
@@ -30,13 +30,13 @@ const Protected_Layout = () => {
   },[])
 
 
-  if (loading || !user_info) {
-    return (
-     <div className="flex items-center justify-center min-h-screen">
-        <span className="leads_loader"></span>
-      </div>
-    );
-  }
+  // if (!user_info) {
+  //   return (
+  //    <div className="flex items-center justify-center min-h-screen">
+  //       <span className="leads_loader"></span>
+  //     </div>
+  //   );
+  // }
 
   // 🧠 Don’t redirect until we’re sure loading finished AND user is confirmed null
   if (!user) {
