@@ -95,7 +95,7 @@ const workflowService = {
   },
 
   async webhookUrlResponse({ webhookPayload, webhookSecret, userId }) {
-    console.log("hitting this webhook service file")
+    // console.log("hitting this webhook service file", webhookPayload)
     const io = getSocketIo();
     if (!io) {
       console.error("❌ Socket.io instance not available. Skipping run.");
@@ -105,6 +105,7 @@ const workflowService = {
     try {
       // 1️⃣ Find trigger config
       const triggerConfig = await workflowRepository.findTriggerConfigId(webhookSecret);
+      // console.log( "trigger config look like",triggerConfig)
       if (!triggerConfig) {
         throw new Error("Trigger config not found");
       }
@@ -114,6 +115,7 @@ const workflowService = {
       const mappingExists =
         Array.isArray(fieldMappings) && fieldMappings.length > 0;
 
+        console.log("check mapping", mappingExists);
       // ---------------------------------------------------------
       // 2️⃣ IF MAPPING EXISTS => CREATE SUBMISSION
       // ---------------------------------------------------------
@@ -159,8 +161,8 @@ const workflowService = {
       // 3️⃣ NO MAPPING => SEND PAYLOAD TO FRONTEND VIA SOCKET
       // ---------------------------------------------------------
       const webhookPayloadMapping = await workflowRepository.wehookPayloadMapping({
-        triggerConfigId: triggerConfig.id,
-      });
+        triggerConfigId: triggerConfig.id, 
+      }); 
 
       io.to(String(userId)).emit("webhook-response-payload", {
         webhookPayload,

@@ -19,11 +19,11 @@ const Protected_Layout = () => {
   console.log(user, loading)
 
 
-  useEffect(() => {
-    if (user) {
-      dispatch(receiveAnnouncement());
-    }
-  }, [user, dispatch]);
+  // useEffect(() => {
+  //   if (user) {
+  //     dispatch(receiveAnnouncement());
+  //   }
+  // }, [user, dispatch]);
 
   useEffect(()=>{
     dispatch(fetchUser())

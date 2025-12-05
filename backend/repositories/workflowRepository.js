@@ -83,12 +83,23 @@ const workflowRepository = {
         })
     },
 
-    async wehookPayloadMapping({ triggerConfigId }) {
-        return prisma.fieldMappingsConfig.create({
-            data: { triggerConfigId },
+async wehookPayloadMapping({ triggerConfigId }) {
+  // 1️⃣ Check if mapping already exists
+  const existing = await prisma.fieldMappingsConfig.findUnique({
+    where: { triggerConfigId }
+  });
 
-        })
+  if (existing) return existing;
+
+  // 2️⃣ Create new mapping if not found
+  return prisma.fieldMappingsConfig.create({
+    data: {
+      triggerConfigId,
+      fields: null,   // ← important if field is required or needed later
     }
+  });
+}
+
     ,
 
     async updateWebhookPayloadMapping({ fieldMappingsConfigId, mappedFields }) {

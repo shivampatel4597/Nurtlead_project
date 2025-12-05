@@ -1,26 +1,26 @@
 services:
 
-  backend:
-    container_name: backend
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    env_file:
-      - ./backend/.env.development
-    ports:
-      - "5000:5000"
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
-      - ./backend/prisma:/app/prisma
-    networks:
-      - app-net
-    restart: unless-stopped
-    depends_on:
-      mysql:
-        condition: service_healthy  # 👈 Wait for MySQL to be HEALTHY
-      redis:
-        condition: service_started
+  # backend:
+  #   container_name: backend
+  #   build:
+  #     context: ./backend
+  #     dockerfile: Dockerfile
+  #   env_file:
+  #     - ./backend/.env.development
+  #   ports:
+  #     - "5000:5000"
+  #   volumes:
+  #     - ./backend:/app
+  #     - /app/node_modules
+  #     - ./backend/prisma:/app/prisma
+  #   networks:
+  #     - app-net
+  #   restart: unless-stopped
+  #   depends_on:
+  #     mysql:
+  #       condition: service_healthy  # 👈 Wait for MySQL to be HEALTHY
+  #     redis:
+  #       condition: service_started
 
   email-sender-worker:
     container_name: email-sender-worker
@@ -36,8 +36,8 @@ services:
     networks:
       - app-net
     depends_on:
-      backend:
-        condition: service_started
+      # backend:
+      #   condition: service_started
       mysql:
         condition: service_healthy  # 👈 Wait for MySQL to be HEALTHY
       redis:
@@ -58,8 +58,8 @@ services:
     networks:
       - app-net
     depends_on:
-      backend:
-        condition: service_started
+      # backend:
+      #   condition: service_started
       mysql:
         condition: service_healthy  # 👈 Wait for MySQL to be HEALTHY
       redis:
@@ -70,8 +70,9 @@ services:
     container_name: redis
     image: redis
     command: redis-server --requirepass "YourS3cureP@ssw0rd"
-    expose:
-      - "6379"
+    ports:
+      - "6379:6379"
+
     volumes:
       - redis-data:/data
     networks:

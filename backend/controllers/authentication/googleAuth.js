@@ -2,8 +2,14 @@ const jwt = require('jsonwebtoken')
 const UserAuthRepository = require('../../repositories/userAuthRepository')
 
 const googleCallbackHandler = async (req, res) => {
+
   try {
     const user = req.user
+
+    if (!user) {
+      // User not found in DB (passport returned false)
+      return res.redirect(`${process.env.VITE_FRONTEND_URL}/notauthorized`);
+    }
     const access_token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "15m" })
     const refresh_token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_REFRESH_TOKEN, { expiresIn: "7d" })
 

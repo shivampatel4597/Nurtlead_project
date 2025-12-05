@@ -8,7 +8,7 @@ router.get('/google', passport.authenticate('google', {
 }));
 
 router.get('/google/callback',
-  passport.authenticate('google', { session: false, failureRedirect: '/unauthorized' }),
+  passport.authenticate('google', { session: false, failureRedirect: `${process.env.VITE_FRONTEND_URL}/notauthorized` }),
   googleCallbackHandler
 );
 

@@ -72,7 +72,9 @@ connectToDatabase();
 // ------------------------
 // Public routes (no auth required)
 app.use("/api/auth", authRoutes);
-
+app.use("/api/auth", googleRoute);
+app.use("/api/todo", authMiddleware, todo);
+app
 // Protected routes (auth required)
 app.use("/api/submission", authMiddleware, submissionRoute);
 app.use("/api/email", authMiddleware, emails);
