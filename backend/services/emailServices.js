@@ -72,6 +72,28 @@ const EmailServices = {
     }
 
   },
+   async updateEmailTemplate(userId, html, design, templateId) {
+
+
+
+    try {
+
+      const User = await UserAuthRepository.findById(userId);
+      if (!User) throw new Error("User not found");
+
+      const templateDetails = {
+       html, design, 
+      }
+
+      const template = await emailRepository.updateEmailTemplate(templateDetails, templateId)
+      return template
+
+    } catch (error) {
+      console.error("Error editing email template:", error.message);
+      throw new Error(error.message || "Failed to edit template");
+    }
+
+  },
 
   async getAllCampaigns({ userId }) {
     try {

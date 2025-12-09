@@ -62,7 +62,26 @@ const EmailController = {
       res.status(500).json({ error: "Template creation failed" });
     }
   },
+  async updateEmailTemplate(req, res) {
+    try {
+      const userId = parseInt(req.user.id, 10)
 
+      const { html, design, templateId } = req.body;
+
+
+
+      if (!html && !design && !templateId) {
+        return res.status(400).json({ error: "Missing fields" });
+      }
+
+      const result = await EmailService.updateEmailTemplate(userId, html, design, templateId);
+      res.json({ success: true, result });
+
+    } catch (err) {
+      console.error("Error editing email template:", err);
+      res.status(500).json({ error: "Template editing failed" });
+    }
+  },
 
   async fetchCampaigns(req, res) {
 

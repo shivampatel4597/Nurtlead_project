@@ -66,6 +66,13 @@ export const createEmailTemplate = createAsyncThunk("email/create_email_template
     return res.data
 })
 
+export const updateEmailTemplate = createAsyncThunk("email/update_email_template", async ({ html, design, templateId }) => {
+
+    const res = await axiosInstance.post("email/update_email_template", { html, design, templateId })
+    console.log(res.data)
+    return res.data
+})
+
 
 const emailSlice = createSlice({
     name: "email",
@@ -150,17 +157,38 @@ const emailSlice = createSlice({
 
 
             //    for email template creation
-            // .addCase(createEmailTemplate.pending, (state) => {
-            //     state.loading = true
-            // })
-            // .addCase(createEmailTemplate.fulfilled, (state, action) => {
-            //     state.loading = false
-            //     state.emailTemplates.push(action.payload.result)
-            // })
-            // .addCase(createEmailTemplate.rejected, (state, action) => {
-            //     state.loading = false
-            //     state.error = action.error.message
-            // })
+            .addCase(createEmailTemplate.pending, (state) => {
+                state.loading = true
+            })
+            .addCase(createEmailTemplate.fulfilled, (state, action) => {
+                state.loading = false
+                console.log(action.payload)
+                state.emailTemplates.companyTemplates.push(action.payload.result)
+            })
+            .addCase(createEmailTemplate.rejected, (state, action) => {
+                state.loading = false
+                state.error = action.error.message
+            })
+
+            //    for email template edit
+            .addCase(updateEmailTemplate.pending, (state) => {
+                state.loading = true
+            })
+            .addCase(updateEmailTemplate.fulfilled, (state, action) => {
+                state.loading = false
+                const updateTemplate = action.payload.result
+
+                const index = state.emailTemplates.companyTemplates.findIndex(template => template.id === updateTemplate.id);
+
+
+                if (index != -1) {
+                    state.emailTemplates.companyTemplates[index] = updateTemplate;
+                }
+            })
+            .addCase(updateEmailTemplate.rejected, (state, action) => {
+                state.loading = false
+                state.error = action.error.message
+            })
 
     }
 })

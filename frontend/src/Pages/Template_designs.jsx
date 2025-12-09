@@ -15,6 +15,7 @@ const Template_designs = () => {
     const loading = useSelector(state => state.email.loading)
     const [selectTemplateLoader, setSelectTemplateLoader] = useState(false)
    const [loadingCardId, setLoadingCardId] = useState(null);
+   console.log(templates)
 
 
 
@@ -91,7 +92,17 @@ const TemplateCard = ({ htmlContent, title, id }) => {
 
     return (
         <div className="p-10 w-full max-w-screen-xl mx-auto ">
-            <h1 className="text-3xl font-bold mb-10">Choose a template for your broadcast</h1>
+            <div className="flex items-center justify-between ">
+       <h1 className="text-3xl font-bold mb-10">Choose a template for your broadcast</h1>
+                    <button
+              className="px-2 py-2 rounded-md border border-gray-300 cursor-pointer text-white bg-blue-500 hover:bg-blue-300 "
+
+              onClick={() => navigate(`/design_email_template`)}
+            >
+              Create Template
+            </button>
+            </div>
+     
 
             {/* COMPANY TEMPLATES */}
             <section className="mb-12">

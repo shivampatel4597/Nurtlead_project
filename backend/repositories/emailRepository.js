@@ -57,6 +57,13 @@ async updateCampaign({campaignId, data}) {
         })
     },
 
+       async updateEmailTemplate(templateDetails, templateId) {
+        return prisma.emailTemplate.update({
+            where: { id: templateId },
+            data: templateDetails
+        })
+    },
+
     async findEmailTemplate_ById({templateId}) {
         return prisma.emailTemplate.findUnique({
             where: { id: templateId }
