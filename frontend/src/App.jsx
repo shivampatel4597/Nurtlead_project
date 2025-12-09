@@ -16,7 +16,7 @@ import CreateManualLead from "./Pages/CreateManual_lead";
 // Lazy-loaded Pages (Code Splitting)
 const Home = lazy(() => import("./Pages/Home"));
 const Leads = lazy(() => import("./Pages/Leads"));
-const CreateLead = lazy(() => import("./Pages/CreateLead"));
+// const CreateLead = lazy(() => import("./Pages/CreateLead"));
 const Support = lazy(() => import("./Pages/Support"));
 const Manage_user = lazy(() => import("./Pages/Manage_user"));
 const EditLead = lazy(() => import("./Pages/EditLead"));
@@ -103,14 +103,14 @@ function App() {
                 </Role_protectedroute>
               }
             />
-            <Route
+            {/* <Route
               path="/createLeads/:workflowId"
               element={
                 <Role_protectedroute allowedRoles={["admin", "manager"]}>
                   <CreateLead />
                 </Role_protectedroute>
               }
-            />
+            /> */}
 
                 <Route
               path="/create_manual_leads/:manualLeadCategoryId"
