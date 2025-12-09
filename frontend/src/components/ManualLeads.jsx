@@ -7,13 +7,13 @@ import {
   getPaginationRowModel
 } from '@tanstack/react-table';
 import { Button } from "@/components/ui/button";
-import { fetchAllLeads, fetchWorkflow_Leads, deleteLeads } from "../redux/features/leadSlice";
+
 import { useDispatch, useSelector } from "react-redux";
 import { EyeIcon, PenBox, Beer, Plus, ArrowDownToLine, MoveDown, FileDown } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
 import CSV_FILE from "../components/CSV_FILE";
 // import View_lead from "../components/View_lead";
-const View_lead = lazy(() => import('../components/View_lead'))
+import View_Manual_lead from "./View_Manual_lead";
 
 import { rolePermissions } from "../config/permissions";
 import { format } from "date-fns";
@@ -21,8 +21,8 @@ import Export_filter from "../components/Export_filter";
 
 import WorkflowSelect from "../components/WorkflowSelect";
 
-import { createManual_LeadCategory, fetchManual_LeadCategory } from "../redux/features/ManualLeadCategoryslice";
-import {fetch_AllManualLeads, fetch_SpecificManualLeads } from "../redux/features/ManualLeadSlice";
+import { createManual_LeadCategory, fetchManual_LeadCategory} from "../redux/features/ManualLeadCategoryslice";
+import {fetch_AllManualLeads, fetch_SpecificManualLeads, deleteLeads   } from "../redux/features/ManualLeadSlice";
 import Add_columns from "../components/Add_columns";
 import CreateWorkflow_form from "../components/workflows/CreateWorkflow_form";
 import { toast } from 'react-toastify';
@@ -32,7 +32,7 @@ import { toast } from 'react-toastify';
 
 const columnHelper = createColumnHelper();
 
-const ManualLeads = () => {
+const ManualLeads = ({onEdit}) => {
 
 
   const navigate = useNavigate();
@@ -50,12 +50,14 @@ const ManualLeads = () => {
   const [selectedColumns, setSelectedColumns] = useState([]);
   const [showImportBox, setShowImportBox] = useState(false);
   const All_Manualleads = useSelector((state) => state.manuallead.manualleads)
+  
   const loading = useSelector((state) => state.manuallead.loading)
   const Manual_CategoryWise_Lead = useSelector((state) => state.manuallead.manualCategoryLeads);
   const Manual_CategoryWiseLead_Loader = useSelector(state => state.manuallead.manualCategoryLeadsLoading)
   const [showExportFilter, setShowExportFilter] = useState(false)
   const [selectedManualCategory, setSelectedManualCategory] = useState({ id: "all_leads", name: "All Leads" });
   const permissions = rolePermissions[user_info?.role.toLowerCase()];
+
 
 
 
@@ -68,11 +70,11 @@ const ManualLeads = () => {
 
   // ✅ Fetch manual leads for the selected manual category/type
   useEffect(() => {
-    console.log("inside this select manual categort ", selectedManualCategory)
+    // console.log("inside this select manual categort ", selectedManualCategory)
     if (!selectedManualCategory?.id || !user_info?.company?.id) return;
 
     if (selectedManualCategory?.id == "all_leads") {
-  console.log("hitting inside manual lead controlelr")
+  // console.log("hitting inside manual lead controlelr")
        dispatch(fetch_AllManualLeads())
     }
     else {
@@ -144,8 +146,8 @@ const ManualLeads = () => {
   }, []);
 
   const handleEditLead = useCallback((id) => {
-    navigate(`/editLeads/${id}`);
-  }, [navigate]);
+ onEdit(id);
+  }, []);
 
   const data = useMemo(() => {
     const baseData =
@@ -160,9 +162,12 @@ const ManualLeads = () => {
   const allColumns = useMemo(() => {
 
     //  const payloadKeys = ["name", "email", "phone"];   
-
-    const payloadKeys = selectedManualCategory?.id === "all_leads" ? ["name", "email", "phone"] : selectedManualCategory?.
-      manualLeadsFieldMappingConfig?.fields || [];
+ const extraFields = Array.isArray( selectedManualCategory?.
+      manualLeadsFieldMappingConfig?.fields)
+  ?  selectedManualCategory.
+      manualLeadsFieldMappingConfig.fields
+  : [];
+    const payloadKeys = selectedManualCategory?.id === "all_leads" ? ["name", "email", "phone"] : ["name", "email", "phone", ...extraFields];
 
     const payloadColumns = payloadKeys?.map((key) =>
       columnHelper.accessor(row => row.payload?.[key], {
@@ -320,13 +325,13 @@ const ManualLeads = () => {
       <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Lead Category Name"} onSubmit={(title) => dispatch(createManual_LeadCategory(title))} />
       {/* {showImportBox && <CSV_FILE setShowImportBox={setShowImportBox} selectedWorkflow={selectedWorkflow} />} */}
 
-      <Suspense fallback={<p>Loading...</p>}>
-        <View_lead
+
+        <View_Manual_lead
           showRightSidebar={showRightSidebar}
           setShowRightSidebar={setShowRightSidebar}
           selectedUser={selectedUser}
         />
-      </Suspense>
+   
 
       {/* {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedWorkflow={selectedWorkflow} />} */}
 

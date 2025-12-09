@@ -21,6 +21,7 @@ model Company {
   users                 UserAuth[]           @relation("CompanyUsers")
   leads                 Leads[]
   customers             Customers[]
+  manualCustomers ManualCustomers[]
   submission            Submission[]
   manualLeads           ManualLeads[]
   workflow              Workflow[]
@@ -43,9 +44,11 @@ model UserAuth {
   company      Company?      @relation("CompanyUsers", fields: [companyId], references: [id])
   details      UserDetails?
   leads        Leads[]
-  customers    Customers[]
-  submission   Submission[]
   manualLeads  ManualLeads[]
+  customers    Customers[]
+  manualCustomers ManualCustomers[]
+  submission   Submission[]
+ 
   calender     Calender[]
   assignedTask Task[]        @relation("Task assignment")
   createdTask  Task[]        @relation("createdTask")
@@ -111,7 +114,6 @@ model ManualLeads {
   tag                  Json?
   priority             Priority?
   note                 String?
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -124,6 +126,25 @@ model Customers {
   company      Company           @relation(fields: [companyId], references: [id])
   workflowId   Int
   workflow     Workflow          @relation(fields: [workflowId], references: [id])
+  payload      Json
+  status       CustomerStatus?
+  requirements Json?
+  tag          Json?
+  priority     CustomerPriority?
+  note         String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ManualCustomers {
+  id           Int               @id @default(autoincrement())
+  userId       Int
+  user         UserAuth          @relation(fields: [userId], references: [id])
+  companyId    Int
+  company      Company           @relation(fields: [companyId], references: [id])
+  manualLeadCategoryId Int
+  manualLeadCategory   ManualLeadCategory @relation(fields: [manualLeadCategoryId], references: [id])
   payload      Json
   status       CustomerStatus?
   requirements Json?
@@ -316,6 +337,7 @@ model ManualLeadCategory {
   companyId                     Int
   company                       Company                         @relation(fields: [companyId], references: [id])
   manualLeads                   ManualLeads[]
+  manualCustomers               ManualCustomers[]
   manualLeadsFieldMappingConfig ManualLeadsFieldMappingsConfig?
   isActive                      Boolean                         @default(true)
   createdAt                     DateTime                        @default(now())

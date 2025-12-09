@@ -31,7 +31,9 @@ export const createManualLeads = createAsyncThunk("manual_leads/create_manual_le
 export const updateLeads = createAsyncThunk("manual_leads/update", async ({ id, update }, { rejectWithValue }) => {
 
     try {
+
         const res = await axiosInstance.put(`/manual_leads/${id}`, update)
+        console.log(res.data)
 
         return res.data
     }
@@ -137,7 +139,7 @@ const ManualLeadSlice = createSlice({
             .addCase(fetch_SpecificManualLeads.fulfilled, (state, action) => {
                 state.manualCategoryLeadsLoading = false
 
-                state.manualCategoryLeads = action.payload.result.companyLeads
+                state.manualCategoryLeads = action.payload.result.companyManualLeads
 
             })
             .addCase(fetch_SpecificManualLeads.rejected, (state, action) => {
@@ -155,20 +157,27 @@ const ManualLeadSlice = createSlice({
 
             //   lead update 
             .addCase(updateLeads.fulfilled, (state, action) => {
-                const updateLeads = action.payload
-                console.log("slice", updateLeads)
-                const index = state.leads.findIndex(lead => lead.id === updateLeads.id);
+                const updated = action.payload.data.lead;
 
+                // Update ALL manual leads
+                const allIndex = state.manualleads.findIndex(lead => lead.id === updated.id);
+                if (allIndex !== -1) {
+                    state.manualleads[allIndex] = updated;
+                }
 
-                if (index != -1) {
-                    state.leads[index] = updateLeads;
+                // Update CATEGORY specific leads
+                const catIndex = state.manualCategoryLeads.findIndex(lead => lead.id === updated.id);
+                if (catIndex !== -1) {
+                    state.manualCategoryLeads[catIndex] = updated;
                 }
             })
+
 
             //      lead delete
             .addCase(deleteLeads.fulfilled, (state, action) => {
                 const deletedLead = action.payload.lead
-                state.leads = state.leads.filter((lead) => lead.id !== deletedLead.id)
+
+                state.manualleads = state.manualleads.filter((lead) => lead.id !== deletedLead.id)
             })
 
 

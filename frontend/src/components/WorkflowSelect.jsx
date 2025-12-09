@@ -31,7 +31,7 @@ const WorkflowSelect = ({ options, selected, setSelected }) => {
                             {options.map((option) => (
                                 <CommandItem
                                 className="text-sm"
-                                    key={option.createdAt}
+                                    key={option.id}
                                     onSelect={() => {
                                         setSelected(option);
                                         setOpen(false); // close popover

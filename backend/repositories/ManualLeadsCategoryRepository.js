@@ -4,44 +4,38 @@ const prisma = require("../config/prisma")
 
 const ManualLeadsCategory_Repository = {
 
-    async findById(manualLeadCategoryId) {
-        return prisma.manualLeadCategory.findUnique({
-            where: { id: manualLeadCategoryId },
-            include: {
-                manualLeadsFieldMappingConfig: true,
 
-            }
-
-
-        }
-        )
-    },
-
-    async createManualLead_Category(manualLeadcategory_Details) {
-        // console.log(manualLeadcategory_Details)
-      return prisma.manualLeadCategory.create({
-    data: manualLeadcategory_Details
-});
-
-
-
-    },
-
-
-
-    // for adding and updating manual lead category column
- async Create_manualLeadsFieldMap_addColumn({ manualLeadCategoryId, fields }) {
+    async Manual_leadCategory_addColumn({ manualLeadCategoryId, fields }) {
         return prisma.manualLeadsFieldMappingsConfig.create({
             data: { manualLeadCategoryId, fields }
         })
     },
 
-        async Update_manualLeadsFieldMap_columns({manualLeadCategoryId, fields }) {
+        async Update_manualLeadsFieldMap_columns({ manualLeadCategoryId, fields }) {
         return prisma.manualLeadsFieldMappingsConfig.update({
-            where:{id:manualLeadCategoryId},
+            where: { id: manualLeadCategoryId },
             data: { fields }
         })
     },
+
+    async findById(manualLeadCategoryId) {
+        return prisma.manualLeadCategory.findUnique({
+            where: { id: manualLeadCategoryId },
+            include: {
+                manualLeadsFieldMappingConfig: true,
+            }
+        })
+    },
+
+    async createManualLead_Category(manualLeadcategory_Details) {
+        // console.log(manualLeadcategory_Details)
+        return prisma.manualLeadCategory.create({
+            data: manualLeadcategory_Details
+        });
+    },
+
+
+
 
 
     // async updateWorkflow({ workflowId, appConnectionId }) {
@@ -88,7 +82,7 @@ const ManualLeadsCategory_Repository = {
     //     })
     // },
 
-  
+
 
     // async ManualLeadCategory_PayloadMapping({ triggerConfigId }) {
     //     return prisma.manualleadsfieldmappingsconfig.create({

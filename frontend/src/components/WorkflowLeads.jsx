@@ -17,7 +17,7 @@ import { leadExport } from "../redux/features/leadSlice";
 const View_lead = lazy(() => import('../components/View_lead'))
 
 import { rolePermissions } from "../config/permissions";
-import { format } from "date-fns";
+import { format, set } from "date-fns";
 import Export_filter from "../components/Export_filter";
 
 import WorkflowSelect from "../components/WorkflowSelect";
@@ -26,12 +26,13 @@ import { fetchManual_LeadCategory } from "../redux/features/ManualLeadCategorysl
 import Add_columns from "../components/Add_columns";
 import CreateWorkflow_form from "../components/workflows/CreateWorkflow_form";
 import { toast } from 'react-toastify';
+import EditLead from "./EditLead";
 
 
 
 const columnHelper = createColumnHelper();
 
-const WorkflowLeads = () => {
+const WorkflowLeads = ({onEdit, onAddLead}) => {
 
 
   const navigate = useNavigate();
@@ -43,6 +44,7 @@ const WorkflowLeads = () => {
   const workflowLoading = useSelector((state) => state.workflow.loading);
 
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  // const [openEditModal, setOpenEditModal] = useState(false);
   const [showWorkflowForm, setShowWorkflowForm] = useState(false)
   const [rowSelection, setRowSelection] = useState({});
   const [search, setSearch] = useState("");
@@ -72,7 +74,7 @@ const WorkflowLeads = () => {
     if (!selectedWorkflow?.id || !user_info?.company?.id) return;
 
     if (selectedWorkflow?.id == "all_leads") {
-console.log("hitting inside this fetch all leads")
+      // console.log("hitting inside this fetch all leads")
       dispatch(fetchAllLeads())
     }
     else {
@@ -140,8 +142,8 @@ console.log("hitting inside this fetch all leads")
   }, []);
 
   const handleEditLead = useCallback((id) => {
-    navigate(`/editLeads/${id}`);
-  }, [navigate]);
+    onEdit(id);
+  }, []);
 
   const data = useMemo(() => {
     const baseData =
@@ -157,14 +159,14 @@ console.log("hitting inside this fetch all leads")
 
     //  const payloadKeys = ["name", "email", "phone"];   
 
-   const extraFields = Array.isArray(selectedWorkflow?.leadFieldMappingConfig?.fields)
-  ? selectedWorkflow.leadFieldMappingConfig.fields
-  : [];
+    const extraFields = Array.isArray(selectedWorkflow?.leadFieldMappingConfig?.fields)
+      ? selectedWorkflow.leadFieldMappingConfig.fields
+      : [];
 
-const payloadKeys =
-  selectedWorkflow?.id === "all_leads"
-    ? ["name", "email", "phone"]
-    : ["name", "email", "phone", ...extraFields];
+    const payloadKeys =
+      selectedWorkflow?.id === "all_leads"
+        ? ["name", "email", "phone"]
+        : ["name", "email", "phone", ...extraFields];
 
 
     const payloadColumns = payloadKeys?.map((key) =>
@@ -319,10 +321,11 @@ const payloadKeys =
 
 
 
-
+      {/* create workflow form */}
       <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Workflow"} onSubmit={(title) => dispatch(createWorkflow(title))} />
       {showImportBox && <CSV_FILE setShowImportBox={setShowImportBox} selectedWorkflow={selectedWorkflow} />}
 
+      {/* view lead details */}
       <Suspense fallback={<p>Loading...</p>}>
         <View_lead
           showRightSidebar={showRightSidebar}
@@ -331,7 +334,10 @@ const payloadKeys =
         />
       </Suspense>
 
+      {/* lead export filter */}
       {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedWorkflow={selectedWorkflow} onSubmit={(filters) => dispatch(leadExport(filters))} />}
+
+
 
       <div className="px-3 py-4 border border-gray-700 rounded-t-lg ">
 
@@ -368,7 +374,7 @@ const payloadKeys =
           {permissions.canAddLead && selectedWorkflow?.id !== "all_leads" && (
             <Button
               variant="none"
-              onClick={() => navigate(`/createLeads/${selectedWorkflow.id}`)}
+              onClick={() => onAddLead(selectedWorkflow.id)}
               className=" w-[100%] flex items-center justify-center bg-green-500 text-white rounded-sm shadow-md shadow-gray-500 "
             >
               <Plus className="w-5 h-5 mr-2" />

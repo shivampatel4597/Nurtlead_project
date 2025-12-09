@@ -4,7 +4,9 @@ const emailRepository = require('../repositories/emailRepository')
 const LeadsService = require("../services/leadsService")
 const ManualLeadsService = require("../services/manualLeadsService")
 const SubmissionService = require("../services/submissionService")
+const ManualCustomer_Service = require("../services/manualCustomerService") 
 const { htmlToText } = require("html-to-text");
+const CustomerService = require('./customerService');
 const EmailServices = {
   async createEmailCampaign(userId, title) {
 
@@ -110,101 +112,192 @@ console.log(campaignList)
 
   },
 
-  async sendBulkEmails(payload) {
+async sendBulkEmails(payload) {
+  console.log("PAYLOAD =>", payload)
 
-    try {
-      // ----------------- PREPARE TEMPLATE -----------------
-      const template = await emailRepository.findEmailTemplate_ById({
-        templateId: Number(payload.templateId),
+  try {
+    // ----------------- TEMPLATE -----------------
+    const template = await emailRepository.findEmailTemplate_ById({
+      templateId: Number(payload.templateId),
+    });
+
+    if (!template) throw new Error("Email template not found");
+
+    const emailFormat = {
+      subject: payload.subject,
+      htmlTemplate: template.html,
+      plainText: htmlToText(template.html),
+    };
+
+    // ----------------- EXTRACT EMAILS -----------------
+    let emails = [];
+    const category = payload.data;
+
+    switch (payload.categoryType) {
+
+      // ---------------- SUBMISSIONS ----------------
+      case "Workflow_Submission_Category": {
+        if (category.id === "all") {
+          const { submission } =
+            await SubmissionService.GetAllWorkflow_Submissions({
+              companyId: payload.companyId,
+            });
+
+          emails = submission?.map(s => s.payload.email).filter(Boolean);
+        } else {
+          const { companySubmission } =
+            await SubmissionService.getWorkflowSubmissions({
+              workflowId: Number(category.id),
+              companyId: Number(payload.companyId),
+            });
+
+          emails = companySubmission?.map(s => s.payload.email).filter(Boolean);
+        }
+        break;
+      }
+
+      // ---------------- WORKFLOW LEADS ----------------
+      case "Workflow_Lead_Category": {
+        if (category.id === "all") {
+          const {leads} = await LeadsService.GetAllWorkflow_Leads({
+            companyId: payload.companyId,
+          });
+
+          emails = leads?.map(l => l.payload.email).filter(Boolean);
+        } else {
+          const { companyLeads } =
+            await LeadsService.getWorkflowLeads({
+              workflowId: Number(category.id),
+              companyId: Number(payload.companyId),
+            });
+
+          emails = companyLeads?.map(l => l.payload.email).filter(Boolean);
+        }
+        break;
+      }
+
+      // ---------------- MANUAL LEADS ----------------
+      case "Manual_Lead_Category": {
+        if (category.id === "all") {
+          const {manualLeads} = await ManualLeadsService.GetAllManual_Leads({
+            companyId: payload.companyId,
+          });
+
+          emails = manualLeads?.map(l => l.payload.email).filter(Boolean);
+        } else {
+          const {companyManualLeads} =
+            await ManualLeadsService.getManualCategory_Leads({
+              manualLeadCategoryId: Number(category.id),
+              companyId: Number(payload.companyId),
+            });
+
+          emails = companyManualLeads?.map(l => l.payload.email).filter(Boolean);
+        }
+        break;
+      }
+
+      // ---------------- WORKFLOW CUSTOMERS ----------------
+      case "Workflow_Customer_Category": {
+        if (category.id === "all") {
+          const { customers } =
+            await CustomerService.GetAllWorkflow_Customers({
+              companyId: payload.companyId, 
+            });
+
+          emails = customers.map(c => c.payload.email).filter(Boolean);
+        } else {
+          const { companyCustomers } =
+            await CustomerService.getWorkflowCustomers({
+              workflowId: Number(category.id),
+              companyId: Number(payload.companyId),
+            });
+
+          emails = companyCustomers.map(c => c.payload.email).filter(Boolean);
+        }
+        break;
+      }
+
+      // ---------------- MANUAL CUSTOMERS ----------------
+      case "Manual_Customer_Category": {
+        if (category.id === "all") {
+          const {manualCustomers} = await ManualCustomer_Service.GetAllManual_Customers ({
+            companyId: payload.companyId,
+          });
+
+          emails = manualCustomers?.map(c => c.payload.email).filter(Boolean);
+        } else {
+          const {Manual_Customers} =
+            await ManualCustomer_Service.getManualCustomers({
+              manualLeadCategoryId: Number(category.id),
+              companyId: Number(payload.companyId),
+            });
+
+          emails = Manual_Customers?.map(c => c.payload.email).filter(Boolean);
+        }
+        break;
+      }
+
+      default:
+        throw new Error(`Invalid categoryType: ${payload.categoryType}`);
+    }
+
+    console.log("EMAILS =>", emails);
+
+    // ----------------- VALIDATION -----------------
+    if (!emails || emails.length === 0) {
+      throw new Error("No emails found to send.");
+    }
+
+    // ----------------- CAMPAIGN STATUS -----------------
+    await emailRepository.updateCampaign({
+      campaignId: payload.campaignId,
+      data: { status: "RUNNING" }
+    });
+
+    // ----------------- QUEUE EMAILS -----------------
+    for (const email of emails) {
+      await emailRepository.CampaignEmail({
+        campaignId: payload.campaignId,
+        email,
+        status: "queued"
       });
 
-      if (!template) throw new Error("Email template not found");
-
-      const emailFormat = {
-        subject: payload.subject,
-        htmlTemplate: template.html,
-        plainText: htmlToText(template.html)
-      };
-
-      // ----------------- EXTRACT EMAILS FROM CATEGORY -----------------
-      let emails = [];
-
-      switch (payload.categoryType) {
-        case "Workflow_Lead_Category": {
-          const { workflowLeadCategroy } = payload;
-
-          const { companyLeads } = await LeadsService.getWorkflowLeads({
-            workflowId: workflowLeadCategroy.id,
-            companyId: workflowLeadCategroy.companyId,
-          });
-
-          emails = companyLeads.map((l) => l.payload.email).filter(Boolean);
-          // console.log(emails)
-          break;
+      await emailQueue.add(
+        "sendEmail",
+        {
+          campaignId: payload.campaignId,
+          companyId: payload.companyId,
+          email,
+          subject: emailFormat.subject,
+          htmlTemplate: emailFormat.htmlTemplate,
+          plainText: emailFormat.plainText,
+        },
+        {
+          attempts: 5,
+          backoff: { type: "exponential", delay: 5000 },
+          removeOnComplete: true,
+          removeOnFail: false,
         }
-
-        case "Workflow_Submission_Category": {
-          const { workflowSubmissionCategroy } = payload;
-
-          const submissions = await SubmissionService.getWorkflowSubmissions({
-            workflowId: workflowSubmissionCategroy.id,
-            companyId: workflowSubmissionCategroy.companyId,
-          });
-
-          emails = submissions.map((s) => s.email).filter(Boolean);
-          break;
-        }
-
-        // You can easily re-enable and clean these later
-        // case "Manual_Lead_Category": { ... }
-        // case "Workflow_Customer_Category": { ... }
-        // case "Manual_Customer_Category": { ... }
-
-        default:
-          throw new Error(`Invalid categoryType: ${payload.categoryType}`);
-      }
-
-      // ----------------- VALIDATION -----------------
-      if (!emails || emails.length === 0) {
-        throw new Error("No emails found to send.");
-      }
-
-      // console.log(`[EMAIL BROADCAST] Category: ${payload.categoryType}`);
-      // console.log(`[EMAIL BROADCAST] Total Emails: ${emails.length}`);
-
-      await emailRepository.updateCampaign({ campaignId: payload.campaignId, data: { status: "RUNNING" } })
-      // ----------------- QUEUE EMAILS -----------------
-      for (const email of emails) {
-        await emailRepository.CampaignEmail({campaignId:payload.campaignId, email, status:"queued"})
-        await emailQueue.add(
-          "sendEmail",
-          {
-            campaignId: payload.campaignId, companyId: payload.companyId,
-            email,
-            subject: payload.subject,
-            htmlTemplate: emailFormat.htmlTemplate,
-            plainText: emailFormat.plainText,
-          },
-          {
-            attempts: 5,
-            backoff: { type: "exponential", delay: 5000 },
-            removeOnComplete: true,
-            removeOnFail: false,
-          }
-        );
-      }
-
-        await emailRepository.updateCampaign({ campaignId: payload.campaignId, data: { totalMails: emails.length } })
-
-      return {
-        success: true,
-        message: `${emails.length} emails added to queue.`,
-      };
-    } catch (error) {
-      console.error("Error in sendBulkEmails():", error);
-      throw error;
+      );
     }
-  },
+
+    await emailRepository.updateCampaign({
+      campaignId: payload.campaignId,
+      data: { totalMails: emails.length }
+    });
+
+    return {
+      success: true,
+      message: `${emails.length} emails added to queue.`,
+    };
+
+  } catch (error) {
+    console.error("Error in sendBulkEmails():", error);
+    throw error;
+  }
+}
+
+,
 
 
 

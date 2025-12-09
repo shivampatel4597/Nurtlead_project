@@ -68,10 +68,10 @@
 
   // ------------------ FETCH USER (/auth/me) ------------------
   export const fetchUser = createAsyncThunk("auth/me", async (_, { rejectWithValue }) => {
-    console.log("hitting this auth me")
+    // console.log("hitting this auth me")
     try {   
       const res = await axiosInstance.get("/auth/me"); // ✅ Relies on HttpOnly cookie
-      console.log(res.data)
+      // console.log(res.data)
       return res.data;     
     } catch (err) {
       return rejectWithValue("Not authenticated");

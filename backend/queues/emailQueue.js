@@ -5,8 +5,8 @@ const IORedis = require("ioredis");
 // for running backend with docker-compose
 const connection = new IORedis({
   host: process.env.REDIS_HOST ,
-  port: process.env.REDIS_PORT,
-  password: process.env.REDIS_PASSWORD,
+  port: process.env.REDIS_PORT ,
+  password: process.env.REDIS_PASSWORD ,
 });
 
 // for running backend locally without docker

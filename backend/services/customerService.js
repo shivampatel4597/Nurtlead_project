@@ -47,6 +47,20 @@ const CustomerService = {
         }
     },
 
+      async GetAllWorkflow_Customers({ companyId }) {
+
+        try {
+
+            const {customers} = await CompanyRepository.companyCustomers({ companyId})
+            return {
+                success: true,
+                message: "All workflow customers fetched",
+                customers
+            }
+        } catch (error) {
+            throw new Error(error.message || "Failed to fetch company customers");
+        }
+    },
 
     async getWorkflowCustomers({ workflowId, companyId }) {
 

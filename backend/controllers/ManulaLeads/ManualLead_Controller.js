@@ -10,11 +10,11 @@ const ManualLeads_Controller = {
       const adminUserId = req.user.id;
 
 
-      const { workflowId, columnDetails } = req.body
-    
+      const { manualLeadCategoryId, columnDetails } = req.body
 
 
-      const result = await LeadService.AddLeadColumns({ adminUserId, workflowId: Number(workflowId), columnDetails });
+
+      const result = await ManualLeadService.AddLeadColumns({ adminUserId, manualLeadCategoryId: Number(manualLeadCategoryId), columnDetails });
 
       return res.status(201).json({
         success: result.success,
@@ -58,13 +58,13 @@ const ManualLeads_Controller = {
   },
 
   // export leads
-  async exportLeads(req, res) {
+  async Export_ManualLeads(req, res) {
     try {
       const UserId = req.user.id;
-      const { status, priority, startDate, endDate, workflowId } = req.body
+      const { status, priority, startDate, endDate, manualLeadCategoryId } = req.body
 
 
-      const csv = await LeadService.Export_csv({ status, priority, startDate, endDate, workflowId });
+      const csv = await ManualLeadService.Export_csv({ status, priority, startDate, endDate, manualLeadCategoryId });
 
       res.setHeader('Content-Type', 'text/csv')
       res.setHeader('Content-Disposition', 'attachment; filename=leads.csv')
@@ -72,7 +72,7 @@ const ManualLeads_Controller = {
     } catch (error) {
       return res.status(500).json({
         success: false,
-        message: "Something went wrong while exporting the lead",
+        message: "Something went wrong while exporting the manual leads",
         error: error.message,
       });
     }
@@ -82,13 +82,13 @@ const ManualLeads_Controller = {
   async bulkUpload_Csv(req, res) {
     try {
       const userId = req.user.id;
-      const workflowId = Number(req.body.workflowId)
+      const manualLeadCategoryId = Number(req.body.manualLeadCategoryId)
       const filePath = req.file.path
 
 
 
 
-      const result = await LeadService.bulkUploadLead({ userId, workflowId, filePath });
+      const result = await ManualLeadService.bulkUpload_ManualLead({ userId, manualLeadCategoryId, filePath });
 
       return res.status(201).json({
         result
@@ -96,21 +96,21 @@ const ManualLeads_Controller = {
     } catch (error) {
       return res.status(500).json({
         success: false,
-        message: "Something went wrong while creating the lead",
+        message: "Something went wrong while uploading the manual leads",
         error: error.message,
       });
     }
   },
 
   // ✅ Update Lead
-  async updateLead(req, res) {
+  async Update_ManualLead(req, res) {
     try {
 
       const { id } = req.params;
       const idNumber = parseInt(id, 10)
       const updatedData = req.body;
 
-      const result = await LeadService.updateLead({ leadId: idNumber, updatedData });
+      const result = await ManualLeadService.UpdateManual_Lead({ manualLeadId: idNumber, updatedData });
 
       return res.status(200).json({
         success: true,
@@ -127,14 +127,14 @@ const ManualLeads_Controller = {
   },
 
   // ✅ Delete Lead
-  async deleteLead(req, res) {
+  async Delete_ManualLead(req, res) {
 
     try {
       const { id } = req.params;
       const idInt = parseInt(id, 10)
 
 
-      const result = await LeadService.deleteLead({ leadId: idInt });
+      const result = await ManualLeadService.Delete_ManualLead({ manualLeadId: idInt });
 
       return res.status(200).json(result);
     } catch (error) {
@@ -145,14 +145,14 @@ const ManualLeads_Controller = {
       });
     }
   },
-  
-async Company_ManualLeads(req, res) {
+
+  async Company_ManualLeads(req, res) {
 
     try {
 
       const UserId = Number(req.user.id);
       const result = await ManualLeadService.GetCompany_ManualLeads({ UserId })
-console.log(result)
+      // console.log(result)
       return res.status(200).json({
 
         data: result,
@@ -168,13 +168,13 @@ console.log(result)
   },
 
   // get workflow customers
-  async getWorkflowLeads(req, res) {
+  async GetManualCategory_Leads(req, res) {
 
     try {
       const companyId = Number(req.query.companyId)
-      const workflowId = Number(req.query.workflowId)
+      const manualLeadCategoryId = Number(req.query.manualLeadCategoryId)
 
-      const result = await LeadService.getWorkflowLeads({ workflowId, companyId })
+      const result = await ManualLeadService.getManualCategory_Leads({ manualLeadCategoryId, companyId })
 
       return res.status(200).json({
 
@@ -183,7 +183,7 @@ console.log(result)
     } catch (error) {
       return res.status(500).json({
         success: false,
-        message: "Something went wrong while fetching workflow leads",
+        message: "Something went wrong while fetching manual category leads",
         error: error.message,
       });
     }

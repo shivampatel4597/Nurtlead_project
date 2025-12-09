@@ -13,9 +13,9 @@ import { useParams } from 'react-router-dom';
 
 
 
-const CreateLead = () => {
+const CreateLead = ({selectedWorkflowId,openAddLeadModal, setOpenAddLeadModal }) => {
 
-  const { workflowId } = useParams()
+let workflowId = selectedWorkflowId;
 
 
   const leads = useSelector(state => state.lead.leads || []);
@@ -61,16 +61,17 @@ const CreateLead = () => {
 
 
     const leadsDetails = {
-   payload: {...fields, name:leads.name, email:leads.email, phone:leads.phone},    status: leads.status || null,
+   payload: {...fields, name:leads.name, email:leads.email, phone:leads.phone},    status: leads.status || null, note: leads.note || null,
       priority: leads.priority || null, requirements: leads.requirements?.map((item) => item.value), workflowId: Number(workflowId)
     }
   console.log(leadsDetails)
     setLoading(true)
     await dispatch(createLeads(leadsDetails))
     // you can send `data` to backend here
+    reset()
     setLoading(false)
 
-    navigate('/Leads')
+    setOpenAddLeadModal(false)
   };
 
   // if (!columns) {
@@ -84,17 +85,16 @@ const CreateLead = () => {
 
 
   return (
-    <div className="flex md:items-center md:justify-center min-h-screen  p-4 ">
-      <div className="w-full max-w-2xl   shadow-md border-1 rounded-sm md:flex-row overflow-hidden">
-
-        {/* Left Image Section */}
-
+     <div
+            className={`fixed top-0 right-0 h-full w-1/2 bg-white border shadow-md overflow-y-auto p-6 transform ${openAddLeadModal ? 'translate-x-0' : 'translate-x-full'
+                } transition-transform duration-300 ease-in-out z-50`}
+        >
 
         {/* Right Form Section */}
         <div className=" w-full p-8">
           <div className='flex  items-center justify-between mb-4'>
             <h1 className="text-2xl font-semibold text-black   ">{filterWorkflow?.name}</h1>
-            <button className='bg-red-500 text-white rounded-sm cursor-pointer' onClick={() => navigate(-1)}><X /></button>
+            <button className='bg-red-500 text-white rounded-sm cursor-pointer' onClick={() => setOpenAddLeadModal(!openAddLeadModal)}><X /></button>
 
           </div>
 
@@ -334,7 +334,7 @@ const CreateLead = () => {
           </form>
         </div>
       </div>
-    </div>
+    
   );
 };
 

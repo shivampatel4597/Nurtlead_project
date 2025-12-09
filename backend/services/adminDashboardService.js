@@ -154,7 +154,7 @@ const AdminDashboard_Service = {
           const leads = await LeadsRepository.getAllLeadCount(dayStart, dayEnd, user.companyId);
           const submissions = await SubmissionRepository.getAllSubmissionsCount(dayStart, dayEnd, user.companyId);
           const customers = await CustomerRepository.getAllCustomersCount(dayStart, dayEnd, user.companyId);
-
+          console.log("data are ",leads, submissions, customers)
           return {
             label: format(day, "dd MMM"),
             leads,
@@ -244,22 +244,22 @@ const AdminDashboard_Service = {
   ,
 
   async adminDashboardCards({ userId }) {
-    try{
+    try {
 
-    const user = await UserAuthRepository.findById(userId);
-    // console.log(user)
+      const user = await UserAuthRepository.findById(userId);
+      // console.log(user)
 
-    const company = await CompanyRepository.findCompanyById({ companyId: user.companyId })
-      
-     const leadsCount = company.leads.length
-     const submissionsCount = company.submission.length
-     const customersCount = company.customers.length
-     const createdTask  = user.createdTask
-     const allottedTask = user.assignedTask
-console.log(createdTask)
-      
-return {leadsCount, submissionsCount, customersCount, createdTask, allottedTask}
-    }catch(error){
+      const company = await CompanyRepository.findCompanyById({ companyId: user.companyId })
+
+      const leadsCount = company.leads.length
+      const submissionsCount = company.submission.length
+      const customersCount = company.customers.length
+      const createdTask = user.createdTask
+      const allottedTask = user.assignedTask
+      console.log(createdTask)
+
+      return { leadsCount, submissionsCount, customersCount, createdTask, allottedTask }
+    } catch (error) {
       throw new Error("getting error while fetching cards data" || error)
     }
 

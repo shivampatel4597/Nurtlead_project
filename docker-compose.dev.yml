@@ -29,7 +29,9 @@ services:
       dockerfile: Dockerfile
     command: ["node", "workers/emailWorker.js"]
     env_file:
-      - ./backend/.env.development
+      - ./backend/.env
+    environment:
+      DATABASE_URL: ${DATABASE_URL_DOCKER}
     volumes:
       - ./backend:/app
       - /app/node_modules
@@ -51,7 +53,9 @@ services:
       dockerfile: Dockerfile
     command: ["node", "workers/emailEventWorker.js"]
     env_file:
-      - ./backend/.env.development
+      - ./backend/.env
+    environment:
+      DATABASE_URL: ${DATABASE_URL_DOCKER}
     volumes:
       - ./backend:/app
       - /app/node_modules
@@ -84,7 +88,7 @@ services:
     image: mysql:8.0
     restart: unless-stopped
     env_file:
-      - ./backend/.env.development
+      - ./backend/.env
     ports:
       - "3306:3306"
     volumes:

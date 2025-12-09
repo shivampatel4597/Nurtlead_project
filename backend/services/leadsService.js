@@ -106,7 +106,6 @@ const LeadsService = {
 
     async updateLead({ leadId, updatedData }) {
 
-
         try {
 
 
@@ -182,6 +181,20 @@ const LeadsService = {
         }
     },
 
+        async GetAllWorkflow_Leads({ companyId }) {
+
+        try {
+
+            const {leads} = await CompanyRepository.companyLeads({ companyId})
+            return {
+                success: true,
+                message: "All workflow leads fetched",
+                leads
+            }
+        } catch (error) {
+            throw new Error(error.message || "Failed to fetch company customers");
+        }
+    },
     async getWorkflowLeads({ workflowId, companyId }) {
   console.log("hitting workerlow lead cont", workflowId, companyId)
         if (!workflowId && !companyId) {

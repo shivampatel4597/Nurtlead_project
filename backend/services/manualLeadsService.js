@@ -2,8 +2,10 @@ const LeadsRepository = require("../repositories/leadsRepository");
 const UserAuthRepository = require("../repositories/userAuthRepository");
 const leadsRepository = require("../repositories/leadsRepository")
 const CustomerRepository = require('../repositories/customersRepository')
+const ManualCustomerRepository = require('../repositories/ManualCustomersRepository')
 const CompanyRepository = require('../repositories/companyRepository')
 const ManualLeadsRepository = require('../repositories/ManualLeadsRepository')
+const ManualLeadsCategory_Repository= require('../repositories/ManualLeadsCategoryRepository')
 
 const { Parser } = require('json2csv')
 const { format, startOfDay, endOfDay } = require('date-fns')
@@ -11,7 +13,63 @@ const fs = require('fs')
 const csv = require('csv-parser')
 const ManualLeadsService = {
 
-   
+      async AddLeadColumns({ adminUserId, manualLeadCategoryId, columnDetails }) {
+        try {
+            // 1️⃣ Validate admin user
+            let adminUser;
+            try {
+                adminUser = await UserAuthRepository.findById(adminUserId);
+                if (!adminUser) throw new Error("Admin user not found");
+            } catch (error) {
+                throw new Error("Failed to fetch admin user: " + error.message);
+            }
+
+            // 2️⃣ Fetch workflow
+            let manualLeadCategory;
+            try {
+                manualLeadCategory = await ManualLeadsCategory_Repository.findById(manualLeadCategoryId);
+                if (!workflow) throw new Error("manual lead category not found");
+            } catch (error) {
+                throw new Error("Failed to fetch lead category: " + error.message);
+            }
+
+
+            // 3️⃣ Merge existing fields with new columns
+            const existingFields = manualLeadCategory.manualLeadsFieldMappingConfig?.fields || [];
+
+            const updatedFields = [...existingFields, ...columnDetails];
+
+
+            // 4️⃣ Update or create lead field mapping
+            let columns
+            try {
+                if (manualLeadCategory.manualLeadsFieldMappingConfig) {
+                    columns = await ManualLeadsCategory_Repository.Update_manualLeadsFieldMap_columns({
+                        leadFieldMapId:manualLeadCategory.manualLeadsFieldMappingConfig.id,
+                        fields: updatedFields,
+                    });
+                } else {
+                    columns = await ManualLeadsCategory_Repository.Manual_leadCategory_addColumn({
+                        manualLeadCategoryId,
+                        fields: columnDetails,
+                    });
+                }
+            } catch (error) {
+                throw new Error("Failed to update or create lead field mapping: " + error.message);
+            }
+
+            // 5️⃣ Return success response
+            return {
+                success: true,
+                message: "Columns added successfully",
+                columns
+            };
+
+        } catch (error) {
+            console.error("❌ AddLeadColumns Error:", error.message);
+            throw new Error(error.message || "Failed to add columns");
+        }
+    },
 
     async create_ManualLead({ UserId, leadsDetails }) {
         try {
@@ -48,33 +106,33 @@ const ManualLeadsService = {
         }
     },
 
-    async updateLead({ leadId, updatedData }) {
+    async UpdateManual_Lead({ manualLeadId, updatedData }) {
 
 
         try {
 
 
-            const lead = await leadsRepository.findLeadById({ leadId })
+            const lead = await ManualLeadsRepository.findManualLead_ById({ manualLeadId})
 
             if (!lead) throw new Error("lead not found");
 
-            const updatedLead = await leadsRepository.updateLead({ leadId, updatedData })
+            const updatedLead = await ManualLeadsRepository.update_ManualLead({ manualLeadId, updatedData })
 
             if (!updatedLead) throw new Error("failed to update lead")
 
             // convert to customer
             if (lead.status !== "CONVERTED" && updatedLead.status === "CONVERTED") {
-                let customer = await CustomerRepository.findCustomerByEmail({ email: updatedLead.payload.email, workflowId: updatedLead.workflowId })
+                let customer = await ManualCustomerRepository.Find_ManualCustomer_ByEmail({ email: updatedLead.payload.email, manualLeadCategoryId: updatedLead.manualLeadCategoryId})
 
                 // check customer exist or not
                 if (!customer) {
-                    await CustomerRepository.createCustomer({
+                    await ManualCustomerRepository.Create_ManualCustomer({
                         data: {
                             userId: updatedLead.userId,
                             companyId: updatedLead.companyId,
-                            workflowId: updatedLead.workflowId,
+                            manualLeadCategoryId: updatedLead.manualLeadCategoryId,
                             payload: updatedLead.payload,
-                            requirements: updatedLead.requirement,
+                            requirements: updatedLead.requirements,
                             note: updatedLead.note
                         }
                     })
@@ -92,12 +150,12 @@ const ManualLeadsService = {
 
     }
     ,
-    async deleteLead({ leadId }) {
+    async Delete_ManualLead({ manualLeadId }) {
         try {
-            const lead = await leadsRepository.findLeadById({ leadId })
+            const lead = await ManualLeadsRepository.findManualLead_ById({ manualLeadId })
             if (!lead) throw new Error("Lead not found")
 
-            const deletedLead = await leadsRepository.deleteLead({ leadId })
+            const deletedLead = await ManualLeadsRepository.delete_ManualLead({ manualLeadId })
 
             return {
                 success: true,
@@ -109,6 +167,7 @@ const ManualLeadsService = {
         }
 
     },
+
 
 
 
@@ -128,25 +187,40 @@ const ManualLeadsService = {
         }
     },
 
-    async getWorkflowLeads({ workflowId, companyId }) {
+   async GetAllManual_Leads({ companyId }) {
 
-        if (!workflowId && !companyId) {
-            throw new Error("workflow or company details are missing")
-        }
         try {
-            const companyLeads = await LeadsRepository.getWorkflowLeads({ workflowId, companyId })
+
+            const {manualLeads} = await CompanyRepository.Company_ManualLeads({ companyId})
             return {
                 success: true,
-                message: "All workflow leads fetched",
-                companyLeads
+                message: "All manual leads fetched",
+                manualLeads
             }
         } catch (error) {
-            throw new Error(error.message || "Failed to fetch workflow leads");
+            throw new Error(error.message || "Failed to fetch company manual leads");
+        }
+    },
+
+    async getManualCategory_Leads({ manualLeadCategoryId, companyId }) {
+
+        if (!manualLeadCategoryId && !companyId) {
+            throw new Error("manual categoryId  or companyId is  missing")
+        }
+        try {
+            const companyManualLeads = await ManualLeadsRepository.getManualCategory_Leads({ manualLeadCategoryId, companyId })
+            return {
+                success: true,
+                message: "All manual category leads fetched",
+                companyManualLeads
+            }
+        } catch (error) {
+            throw new Error(error.message || "Failed to fetch manual category leads");
         }
     }
     ,
-    async bulkUploadLead({ userId, workflowId, filePath }) {
-        console.log("hitting this")
+    async bulkUpload_ManualLead({ userId, manualLeadCategoryId, filePath }) {
+        // console.log("hitting this")
         const User = await UserAuthRepository.findById(userId);
 
         if (!User) throw new Error("User not found");
@@ -165,7 +239,7 @@ const ManualLeadsService = {
 
         console.log(results)
         // get existing leads to check for duplicates
-        const existingLeads = await leadsRepository.CheckDuplicates_Csv(results, workflowId);
+        const existingLeads = await ManualLeadsRepository.CheckDuplicates_Csv(results, manualLeadCategoryId);
         console.log("existingleads", existingLeads)
 
         const existingEmails = new Set(existingLeads.map((lead) => lead.email?.toLowerCase()));
@@ -190,14 +264,14 @@ const ManualLeadsService = {
         // prepare data for Prisma
         const leadData = newLeads.map((lead) => ({
             payload: lead,
-            workflowId,
+            manualLeadCategoryId,
             companyId,
             userId
         }));
 
         // console.log(leadData)
         // create new leads in DB
-        const createdLeads = await leadsRepository.createBulkLead_Csv({ data: leadData });
+        const createdLeads = await ManualLeadsRepository.createBulkManualLead_Csv({ data: leadData });
 
         // return response with both new and duplicate leads
         return {
@@ -207,7 +281,7 @@ const ManualLeadsService = {
             duplicateLeads
         };
     },
-    async Export_csv({ status, priority, startDate, endDate, workflowId }) {
+    async Export_csv({ status, priority, startDate, endDate, manualLeadCategoryId }) {
         try {
 
 
@@ -221,11 +295,11 @@ const ManualLeadsService = {
             }
 
 
-            const leads = await leadsRepository.ExportWorkflow_Specific_CsvLeads({ where, workflowId })
+            const leads = await ManualLeadsRepository.ExportLeadCategory_Specific_CsvLeads({ where, manualLeadCategoryId })
             console.log(leads)
             // If no workflow or no leads found, handle accordingly
             if (!leads) {
-                throw new Error(`leads having workflowid ${workflowId} not found`);
+                throw new Error(`leads having manualcategoryId ${manualLeadCategoryId} not found`);
             }
 
 

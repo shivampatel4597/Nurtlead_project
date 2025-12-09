@@ -141,6 +141,7 @@ const emailSlice = createSlice({
             })
             .addCase(sendBulkEmails.fulfilled, (state, action) => {
                 state.loading = false
+                console.log(action.payload)
             })
             .addCase(sendBulkEmails.rejected, (state, action) => {
                 state.loading = false

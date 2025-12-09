@@ -22,6 +22,22 @@ const SubmissionService = {
         }
     },
 
+       async GetAllWorkflow_Submissions({ companyId }) {
+
+        try {
+
+            const {submission} = await CompanyRepository.companySubmissions({ companyId})
+            return {
+                success: true,
+                message: "All workflow submissions fetched",
+                submission
+            }
+        } catch (error) {
+            throw new Error(error.message || "Failed to fetch company customers");
+        }
+    },
+
+
        async getWorkflowSubmissions({ workflowId, companyId }) {
     
             if (!workflowId && !companyId) {

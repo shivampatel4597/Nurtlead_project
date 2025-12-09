@@ -10,7 +10,7 @@ export const fetchAllLeads = createAsyncThunk("leads/company_leads", async () =>
 })
 
 export const fetchWorkflow_Leads = createAsyncThunk("leads/workflow_leads", async ({ workflowId, companyId }) => {
-console.log("hitting this cotroller")
+    console.log("hitting this cotroller")
     const res = await axiosInstance.get(`/leads/workflow_leads?companyId=${companyId}&workflowId=${workflowId}`)
 
     return res.data;
@@ -150,7 +150,7 @@ const leadSlice = createSlice({
 
             //   lead update 
             .addCase(updateLeads.fulfilled, (state, action) => {
-                const updateLeads = action.payload
+                const updateLeads = action.payload.data.lead
                 console.log("slice", updateLeads)
                 const index = state.leads.findIndex(lead => lead.id === updateLeads.id);
 
@@ -158,12 +158,42 @@ const leadSlice = createSlice({
                 if (index != -1) {
                     state.leads[index] = updateLeads;
                 }
+
+
+                // Update workflow CATEGORY specific leads
+                const catIndex = state.workflowLeads.findIndex(lead => lead.id === updateLeads.id);
+                if (catIndex !== -1) {
+                    state.workflowLeads[catIndex] = updateLeads;
+                }
             })
+
+
+            //   lead add
+            .addCase(createLeads.fulfilled, (state, action) => {
+                const newLead = action.payload.data.lead;
+
+                // 1. Always push to ALL leads
+                state.leads.push(newLead);
+
+                // 2. If workflow leads list is currently active, push there too
+                const existsInWorkflow = state.workflowLeads.some(
+                    (lead) => lead.workflowId === newLead.workflowId
+                );
+
+                // Only push if current workflow matches
+                if (existsInWorkflow) {
+                    state.workflowLeads.push(newLead);
+                }
+            })
+
+
+
 
             //      lead delete
             .addCase(deleteLeads.fulfilled, (state, action) => {
                 const deletedLead = action.payload.lead
                 state.leads = state.leads.filter((lead) => lead.id !== deletedLead.id)
+                state.workflowLeads = state.workflowLeads.filter((lead) => lead.id !== deletedLead.id)  
             })
 
 

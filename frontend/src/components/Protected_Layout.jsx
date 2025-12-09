@@ -16,7 +16,7 @@ const Protected_Layout = () => {
 
   const dispatch = useDispatch();
   const { user, loading } = useSelector((state) => state.auth);
-  console.log(user, loading)
+  // console.log(user, loading)
 
 
   // useEffect(() => {

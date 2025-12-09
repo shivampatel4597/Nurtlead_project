@@ -129,10 +129,11 @@ const Submission = () => {
   console.log(selectedWorkflow)
   // Dynamic columns
   const allColumns = useMemo(() => {
-    const payloadKeys = submissions.length ? selectedWorkflow?.
-      triggerConfig?.fieldMappings?.fields
+ const payloadKeys =
+  Array.isArray(selectedWorkflow?.triggerConfig?.fieldMappings?.fields)
+    ? selectedWorkflow.triggerConfig.fieldMappings.fields
+    : [];
 
-      : [];
     console.log(payloadKeys)
     const payloadColumns = payloadKeys?.map((key) =>
       columnHelper.accessor((row) => row.payload?.[key], {

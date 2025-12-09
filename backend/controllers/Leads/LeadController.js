@@ -10,7 +10,7 @@ const LeadsController = {
 
 
       const { workflowId, columnDetails } = req.body
-    
+
 
 
       const result = await LeadService.AddLeadColumns({ adminUserId, workflowId: Number(workflowId), columnDetails });
@@ -29,6 +29,8 @@ const LeadsController = {
       });
     }
   },
+
+   
 
   // ✅ Create Lead
   async createLead(req, res) {

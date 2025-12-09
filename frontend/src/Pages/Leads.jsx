@@ -1,6 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useState, Suspense, lazy } from "react";
+import React, { useState } from "react";
 
-
+import WorkflowLeads from "../components/WorkflowLeads";
+import ManualLeads from "../components/ManualLeads";
+import EditLead from "../components/EditLead";
 
 import {
   Select,
@@ -11,93 +13,90 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import EditManual_Lead from "../components/EditManual_Lead";
+import CreateLead from "../components/CreateLead";
 
-import WorkflowLeads from "../components/WorkflowLeads";
-import ManualLeads from "../components/ManualLeads";
 const LeadsTable = () => {
 
-  const [selectedLeadType, setSelectedLeadType] = useState("Workflow Leads")
+  const [selectedLeadType, setSelectedLeadType] = useState("Workflow Leads");
+  // to add lead 
+const [selectedWorkflowId, setSelectedWorkflowId] = useState(null);
+const [selectedManualCategoryId, setSelectedManualCategoryId] = useState(null); 
+const [openAddLeadModal, setOpenAddLeadModal] = useState(false);
+const [openAddManualLeadModal, setOpenAddManualLeadModal] = useState(false);
+  // 🔥 Top-level control for editing any type of lead
+  const [selectedLeadId, setSelectedLeadId] = useState(null);
+  const [selectedManualLeadId, setSelectedManualLeadId] = useState(null);
+  const [openLead_EditModal, setOpenEditModal] = useState(false);
+  const [openManualLead_EditModal, setOpenManualLeadEditModal] = useState(false);
+
+  // 🔥 Reusable edit handler 
+  const handleEditLead = (id) => {
+    setSelectedLeadId(id);
+    setOpenEditModal(true);
+  };
+
+  const handleEdit_ManualLead = (id) => {
+    setSelectedManualLeadId(id);
+    setOpenManualLeadEditModal(true);
+  }
 
 
+  const handleAddLead = (workflowId) => {
+    setSelectedWorkflowId(workflowId);
+    setOpenAddLeadModal(true);
+  }
 
-
-
-
-
-
+  const handleAddManualLead = (manualCategoryId) => {
+    setSelectedManualCategoryId(manualCategoryId);
+    setOpenAddManualLeadModal(true);
+  } 
   return (
     <>
+      {/* 🔥 Edit Lead modal placed ONCE here => Never re-renders unnecessarily */}
+      <EditLead
+        selectedUser={selectedLeadId}
+        openEditModal={openLead_EditModal}
+        setOpenEditModal={setOpenEditModal}
+      />
+      <EditManual_Lead  
+        selectedUser={selectedManualLeadId}
+        openEditModal={openManualLead_EditModal}
+        setOpenEditModal={setOpenManualLeadEditModal}
+      />
+      <CreateLead
+      selectedWorkflowId={selectedWorkflowId}
+      openAddLeadModal={openAddLeadModal}
+      setOpenAddLeadModal={setOpenAddLeadModal} 
+      />
 
-      <div className="mb-2 mt-2 flex  items-center justify-between">
-         <p className="font-medium text-xl italic text-gray-600 ml-10">{`${selectedLeadType} selected.`}</p>
-          <Select onValueChange={(value) => setSelectedLeadType(value)}>
-          <SelectTrigger
-            className="
-      w-[200px]
-      border border-gray-300
-      rounded-md
-      bg-transparent
-      shadow-none
-      text-gray-700
-      outline-none
-      ring-0
-      focus:ring-0
-      focus:outline-none
-    "
-          >
+      {/* Select Lead Category */}
+      <div className="mb-2 mt-2 flex items-center justify-between">
+        <p className="font-medium text-xl italic text-gray-600 ml-10">
+          {`${selectedLeadType} selected.`}
+        </p>
+
+        <Select onValueChange={(value) => setSelectedLeadType(value)}>
+          <SelectTrigger className="w-[200px] border rounded-md text-gray-700">
             <SelectValue placeholder="Lead Category" />
           </SelectTrigger>
-
-          <SelectContent
-            className="
-      bg-white
-      border border-gray-200
-      shadow-md
-      rounded-md
-      ring-0
-      focus:ring-0
-      outline-none
-    "
-          >
+          <SelectContent>
             <SelectGroup>
-              <SelectItem
-                className="
-          px-3 py-2
-          cursor-pointer
-          hover:bg-gray-100
-          focus:bg-gray-100
-          outline-none
-        "
-                value="Workflow Leads"
-              >
-                Workflow Leads
-              </SelectItem>
-
-              <SelectItem
-                className="
-          px-3 py-2
-          cursor-pointer
-          hover:bg-gray-100
-          focus:bg-gray-100
-          outline-none
-        "
-                value="Manual Category Leads"
-              >
-                Manual Category Leads
-              </SelectItem>
+              <SelectItem value="Workflow Leads">Workflow Leads</SelectItem>
+              <SelectItem value="Manual Category Leads">Manual Category Leads</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
-
       </div>
 
-      {
-        selectedLeadType === "Workflow Leads" ? (<WorkflowLeads />) : (<ManualLeads />)
-      }
+      {/* 🔥 Pass handleEditLead to BOTH components */}
+      {selectedLeadType === "Workflow Leads" ? (
+        <WorkflowLeads onEdit={handleEditLead} onAddLead = {handleAddLead} />
+      ) : (
+        <ManualLeads onEdit={handleEdit_ManualLead} />
+      )}
     </>
-
-
-  )
+  );
 };
 
 export default LeadsTable;

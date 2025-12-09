@@ -3,11 +3,11 @@ import { useSelector } from 'react-redux';
 
 const View_lead = ({ showRightSidebar, setShowRightSidebar, selectedUser }) => {
   const leads = useSelector(state => state.lead.leads);
-  console.log(selectedUser)
-console.log(leads)
+  // console.log(selectedUser)
+// console.log(leads)
   // Use find to get a single user object
   const user = leads.find(lead => lead.id == selectedUser);
-console.log(user)
+// console.log(user)
   if (!user) return null; // handle case if user not found
 
   return (

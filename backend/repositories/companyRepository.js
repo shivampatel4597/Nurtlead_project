@@ -12,10 +12,10 @@ const CompanyRepository = {
 
         return prisma.company.findUnique({
             where: { id: companyId },
-            select:{
-                leads:true,
-                submission:true,
-                customers:true
+            select: {
+                leads: true,
+                submission: true,
+                customers: true
             }
         })
     },
@@ -27,7 +27,7 @@ const CompanyRepository = {
         })
 
     },
-
+// ------------company workflow leads and manual leads ----------------
     async companyLeads({ companyId }) {
 
         return prisma.company.findUnique({
@@ -36,63 +36,70 @@ const CompanyRepository = {
     },
 
 
-        async Company_ManualLeads({ companyId }) {
+    async Company_ManualLeads({ companyId }) {
 
         return prisma.company.findUnique({
             where: { id: companyId }, include: { manualLeads: true }
         })
     },
 
-async companyWorkflows({companyId}){
-   return prisma.company.findUnique({
-            where: { id: companyId }, include: { workflow: {
-                 include: {
-        leadFieldMappingConfig: true,
-        AppConnection:{
-              select: {
-                        id: true,
-                        isActive: true,
-                        app: {
+    //-------------- company workflow category and manual lead categories------------------
+    async companyWorkflows({ companyId }) {
+        return prisma.company.findUnique({
+            where: { id: companyId }, include: {
+                workflow: {
+                    include: {
+                        leadFieldMappingConfig: true,
+                        AppConnection: {
                             select: {
                                 id: true,
-                                name: true,
-                                iconUrl: true,
-                                category: true,
-                                appEvent: true
+                                isActive: true,
+                                app: {
+                                    select: {
+                                        id: true,
+                                        name: true,
+                                        iconUrl: true,
+                                        category: true,
+                                        appEvent: true
+                                    }
+                                }
                             }
-                        }
+                        },
+                        triggerConfig: {
+                            include: {
+                                fieldMappings: true
+                            }
+                        },
                     }
-        },
-        triggerConfig: {
-                    include: {
-                        fieldMappings: true
-                    }
-                },
-      }
-            }
-                
-             }
-        })
-},
+                }
 
-async companyManualLeadCategory({companyId}){
-   
-   return prisma.company.findUnique({
-            where: { id: companyId }, include: { manual_leads_category: {
-                 include: {
-        manualLeadsFieldMappingConfig: true
-      }
             }
-                
-             }
         })
-},
+    },
+
+    async companyManualLeadCategory({ companyId }) {
+
+        return prisma.company.findUnique({
+            where: { id: companyId }, include: {
+                manual_leads_category: {
+                    include: {
+                        manualLeadsFieldMappingConfig: true
+                    }
+                }
+
+            }
+        })
+    },
+
+    // -------------company workflow submissions ----------------
     async companySubmissions({ companyId }) {
 
         return prisma.company.findUnique({
             where: { id: companyId }, include: { submission: true }
         })
     },
+
+// ----------company workflow customers and manual customers--------------
     async companyCustomers({ companyId }) {
 
         return prisma.company.findUnique({
@@ -100,6 +107,16 @@ async companyManualLeadCategory({companyId}){
             include: { customers: true }
         })
     },
+     async company_ManualCustomers({ companyId }) {
+
+        return prisma.company.findUnique({
+            where: { id: companyId },
+            include: { manualCustomers: true }
+        })
+    },
+
+
+    // -------------company employees  ----------------
     async getCompanyEmployees(companyId) {
         return prisma.company.findUnique({
             where: { id: companyId },
