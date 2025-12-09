@@ -19,7 +19,7 @@ const Leads = lazy(() => import("./Pages/Leads"));
 // const CreateLead = lazy(() => import("./Pages/CreateLead"));
 const Support = lazy(() => import("./Pages/Support"));
 const Manage_user = lazy(() => import("./Pages/Manage_user"));
-const EditLead = lazy(() => import("./Pages/EditLead"));
+// const EditLead = lazy(() => import("./Pages/EditLead"));
 const Settings = lazy(() => import("./Pages/Settings"));
 const EditUser = lazy(() => import("./Pages/EditUser"));
 const Customer = lazy(() => import("./Pages/Customer"));
@@ -138,14 +138,14 @@ function App() {
                 </Role_protectedroute>
               }
             />
-            <Route
+            {/* <Route
               path="editUsers/:id"
               element={
                 <Role_protectedroute allowedRoles={["admin"]}>
                   <EditUser />
                 </Role_protectedroute>
               }
-            />
+            /> */}
             <Route
               path="/create_employee"
               element={
