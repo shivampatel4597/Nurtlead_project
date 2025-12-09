@@ -120,14 +120,14 @@ function App() {
                 </Role_protectedroute>
               }
             />
-            <Route
+            {/* <Route
               path="/editLeads/:id"
               element={
                 <Role_protectedroute allowedRoles={["admin", "manager"]}>
                   <EditLead />
                 </Role_protectedroute>
               }
-            />
+            /> */}
 
             {/* Users */}
             <Route
@@ -138,14 +138,14 @@ function App() {
                 </Role_protectedroute>
               }
             />
-            {/* <Route
+            <Route
               path="editUsers/:id"
               element={
                 <Role_protectedroute allowedRoles={["admin"]}>
                   <EditUser />
                 </Role_protectedroute>
               }
-            /> */}
+            />
             <Route
               path="/create_employee"
               element={
