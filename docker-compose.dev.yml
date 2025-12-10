@@ -1,27 +1,4 @@
 services:
-
-  # backend:
-  #   container_name: backend
-  #   build:
-  #     context: ./backend
-  #     dockerfile: Dockerfile
-  #   env_file:
-  #     - ./backend/.env.development
-  #   ports:
-  #     - "5000:5000"
-  #   volumes:
-  #     - ./backend:/app
-  #     - /app/node_modules
-  #     - ./backend/prisma:/app/prisma
-  #   networks:
-  #     - app-net
-  #   restart: unless-stopped
-  #   depends_on:
-  #     mysql:
-  #       condition: service_healthy  # 👈 Wait for MySQL to be HEALTHY
-  #     redis:
-  #       condition: service_started
-
   email-sender-worker:
     container_name: email-sender-worker
     build:
@@ -29,19 +6,15 @@ services:
       dockerfile: Dockerfile
     command: ["node", "workers/emailWorker.js"]
     env_file:
-      - ./backend/.env
-    environment:
-      DATABASE_URL: ${DATABASE_URL_DOCKER}
+      - ./backend/.env.docker
     volumes:
       - ./backend:/app
       - /app/node_modules
     networks:
       - app-net
     depends_on:
-      # backend:
-      #   condition: service_started
       mysql:
-        condition: service_healthy  # 👈 Wait for MySQL to be HEALTHY
+        condition: service_healthy
       redis:
         condition: service_started
     restart: unless-stopped
@@ -53,19 +26,15 @@ services:
       dockerfile: Dockerfile
     command: ["node", "workers/emailEventWorker.js"]
     env_file:
-      - ./backend/.env
-    environment:
-      DATABASE_URL: ${DATABASE_URL_DOCKER}
+      - ./backend/.env.docker
     volumes:
       - ./backend:/app
       - /app/node_modules
     networks:
       - app-net
     depends_on:
-      # backend:
-      #   condition: service_started
       mysql:
-        condition: service_healthy  # 👈 Wait for MySQL to be HEALTHY
+        condition: service_healthy
       redis:
         condition: service_started
     restart: unless-stopped
@@ -76,7 +45,6 @@ services:
     command: redis-server --requirepass "YourS3cureP@ssw0rd"
     ports:
       - "6379:6379"
-
     volumes:
       - redis-data:/data
     networks:
@@ -88,14 +56,14 @@ services:
     image: mysql:8.0
     restart: unless-stopped
     env_file:
-      - ./backend/.env
+      - ./backend/.env.docker
     ports:
       - "3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     networks:
       - app-net
-    healthcheck:  # 👈 ADD THIS SECTION
+    healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
       timeout: 5s

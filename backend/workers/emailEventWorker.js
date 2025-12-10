@@ -2,6 +2,11 @@ const { Worker } = require('bullmq');
 const IORedis = require('ioredis');
 const prisma = require('../config/prisma');
 
+
+
+console.log('DATABASE_URL:', process.env.DATABASE_URL ? '✅ Loaded' : '❌ Missing');
+console.log('DATABASE_URL:', process.env.DATABASE_URL )
+
 // Redis connection
 const connection = new IORedis({
   host: process.env.REDIS_HOST,
