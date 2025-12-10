@@ -38,7 +38,7 @@ services:
     restart: unless-stopped
 
   email-events-worker:
-    container_name: email-events-worker
+    container_name: email-events-worker 
     image: nurtlead-backend
    
     command: ["node", "workers/emailEventWorker.js"]

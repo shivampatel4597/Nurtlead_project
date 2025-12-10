@@ -2,8 +2,9 @@ const { Worker } = require('bullmq');
 const IORedis = require('ioredis');
 const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 const prisma = require('../config/prisma'); // 👈 ADD THIS
-require('dotenv').config({ path: `.env.${process.env.NODE_ENV}` });
 
+console.log('DATABASE_URL:', process.env.DATABASE_URL ? '✅ Loaded' : '❌ Missing');
+console.log('DATABASE_URL:', process.env.DATABASE_URL )
 // Redis connection
 const connection = new IORedis({
   host: process.env.REDIS_HOST,
