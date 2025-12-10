@@ -77,7 +77,7 @@ app.use("/api/todo", authMiddleware, todo);
 app
 // Protected routes (auth required)
 app.use("/api/submission", authMiddleware, submissionRoute);
-app.use("/api/email", authMiddleware, emails);
+app.use("/api/email",  emails);
 app.use("/api/leads", authMiddleware, leads);
 app.use("/api/adminDashboard", authMiddleware, admin);
 app.use("/api/customers", authMiddleware, customers);
