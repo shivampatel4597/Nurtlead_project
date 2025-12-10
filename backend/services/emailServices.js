@@ -325,7 +325,7 @@ async sendBulkEmails(payload) {
 
   async handleBulkEmail_logs({ messageType, payload }) {
     try {
-
+console.log(messageType, payload)
       // ---------- SUBSCRIPTION CONFIRM ---------- //
       if (messageType === "SubscriptionConfirmation") {
         console.log("SNS SubscriptionConfirmation received");
