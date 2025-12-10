@@ -7,6 +7,7 @@ const SubmissionService = require("../services/submissionService")
 const ManualCustomer_Service = require("../services/manualCustomerService") 
 const { htmlToText } = require("html-to-text");
 const CustomerService = require('./customerService');
+const axios = require('axios');
 const EmailServices = {
   async createEmailCampaign(userId, title) {
 
