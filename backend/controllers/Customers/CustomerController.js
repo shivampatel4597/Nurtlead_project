@@ -22,6 +22,29 @@ const CustomerController ={
       });
     }
   },
+
+
+    // export customers
+  async exportCustomers(req, res) {
+
+    try {
+      const UserId = req.user.id;
+      const { status, priority, startDate, endDate, selectedId:workflowId} = req.body
+// console.log(workflowId)
+
+      const csv = await CustomerService.Export_csv({ status, priority, startDate, endDate, workflowId });
+
+      res.setHeader('Content-Type', 'text/csv')
+      res.setHeader('Content-Disposition', 'attachment; filename=customers.csv')
+      res.send(csv)
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Something went wrong while exporting the customer",
+        error: error.message,
+      });
+    }
+  },
   //  async getAllCustomers(req, res) {
   //   try {
 

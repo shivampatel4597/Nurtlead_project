@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { leadExport } from "../redux/features/leadSlice";
 
-const Export_filter = ({ setShowExportFilter, showExportFilter, selectedWorkflow, onSubmit }) => {
+const Export_filter = ({ setShowExportFilter, showExportFilter,selectedId, onSubmit }) => {
   const dispatch = useDispatch();
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("");
@@ -26,15 +26,18 @@ const Export_filter = ({ setShowExportFilter, showExportFilter, selectedWorkflow
   
 
 
- const handleFetchData = async () => { console.log(status, priority, startDate, endDate);
+ const handleFetchData = async () => {
+  //  console.log(status, priority, startDate, endDate, selectedId);
+
      let filters = {
     status: status !== "All" ? status : undefined,
     priority: priority !== "All" ? priority : undefined,
    startDate: startDate ? format(startDate, "yyyy-MM-dd") : undefined,
     endDate: endDate ? format(endDate, "yyyy-MM-dd") : undefined,
-    workflowId:Number(selectedWorkflow.id)
+    selectedId
   };
-  console.log("hitting ex[ort")
+
+    // console.log(filters)
   onSubmit(filters)
   setShowExportFilter(!showExportFilter)
   };

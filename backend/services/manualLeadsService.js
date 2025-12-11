@@ -5,7 +5,7 @@ const CustomerRepository = require('../repositories/customersRepository')
 const ManualCustomerRepository = require('../repositories/ManualCustomersRepository')
 const CompanyRepository = require('../repositories/companyRepository')
 const ManualLeadsRepository = require('../repositories/ManualLeadsRepository')
-const ManualLeadsCategory_Repository= require('../repositories/ManualLeadsCategoryRepository')
+const ManualLeadsCategory_Repository = require('../repositories/ManualLeadsCategoryRepository')
 
 const { Parser } = require('json2csv')
 const { format, startOfDay, endOfDay } = require('date-fns')
@@ -13,7 +13,7 @@ const fs = require('fs')
 const csv = require('csv-parser')
 const ManualLeadsService = {
 
-      async AddLeadColumns({ adminUserId, manualLeadCategoryId, columnDetails }) {
+    async AddLeadColumns({ adminUserId, manualLeadCategoryId, columnDetails }) {
         try {
             // 1️⃣ Validate admin user
             let adminUser;
@@ -45,7 +45,7 @@ const ManualLeadsService = {
             try {
                 if (manualLeadCategory.manualLeadsFieldMappingConfig) {
                     columns = await ManualLeadsCategory_Repository.Update_manualLeadsFieldMap_columns({
-                        leadFieldMapId:manualLeadCategory.manualLeadsFieldMappingConfig.id,
+                        leadFieldMapId: manualLeadCategory.manualLeadsFieldMappingConfig.id,
                         fields: updatedFields,
                     });
                 } else {
@@ -86,12 +86,12 @@ const ManualLeadsService = {
                 companyId: User.companyId
             };
 
-            
+
 
 
             // call repository
             const createdLead = await ManualLeadsRepository.Create_ManualLead({ data: leadData });
-          
+
             if (!createdLead) {
                 throw new Error("Failed to create manual lead");
             }
@@ -112,7 +112,7 @@ const ManualLeadsService = {
         try {
 
 
-            const lead = await ManualLeadsRepository.findManualLead_ById({ manualLeadId})
+            const lead = await ManualLeadsRepository.findManualLead_ById({ manualLeadId })
 
             if (!lead) throw new Error("lead not found");
 
@@ -122,7 +122,7 @@ const ManualLeadsService = {
 
             // convert to customer
             if (lead.status !== "CONVERTED" && updatedLead.status === "CONVERTED") {
-                let customer = await ManualCustomerRepository.Find_ManualCustomer_ByEmail({ email: updatedLead.payload.email, manualLeadCategoryId: updatedLead.manualLeadCategoryId})
+                let customer = await ManualCustomerRepository.Find_ManualCustomer_ByEmail({ email: updatedLead.payload.email, manualLeadCategoryId: updatedLead.manualLeadCategoryId })
 
                 // check customer exist or not
                 if (!customer) {
@@ -187,11 +187,11 @@ const ManualLeadsService = {
         }
     },
 
-   async GetAllManual_Leads({ companyId }) {
+    async GetAllManual_Leads({ companyId }) {
 
         try {
 
-            const {manualLeads} = await CompanyRepository.Company_ManualLeads({ companyId})
+            const { manualLeads } = await CompanyRepository.Company_ManualLeads({ companyId })
             return {
                 success: true,
                 message: "All manual leads fetched",
@@ -237,10 +237,10 @@ const ManualLeadsService = {
                 .on('error', (err) => reject(err));
         });
 
-        console.log(results)
+        // console.log(results)
         // get existing leads to check for duplicates
         const existingLeads = await ManualLeadsRepository.CheckDuplicates_Csv(results, manualLeadCategoryId);
-        console.log("existingleads", existingLeads)
+        // console.log("existingleads", existingLeads)
 
         const existingEmails = new Set(existingLeads.map((lead) => lead.email?.toLowerCase()));
         const existingPhones = new Set(existingLeads.map((lead) => lead.phone?.toLowerCase()));
@@ -281,65 +281,98 @@ const ManualLeadsService = {
             duplicateLeads
         };
     },
-    async Export_csv({ status, priority, startDate, endDate, manualLeadCategoryId }) {
+    async Export_csv({
+        status,
+        priority,
+        startDate,
+        endDate,
+        manualLeadCategoryId,
+    }) {
         try {
+            let leads = [];
 
+            const where = {};
 
-            const where = {}
-            if (status) where.status = status
-            if (priority) where.priority = priority
+            if (status) where.status = status;
+            if (priority) where.priority = priority;
+
             if (startDate && endDate) {
                 where.createdAt = {
-                    gte: startOfDay(new Date(startDate)), lte: endOfDay(new Date(endDate))
-                }
+                    gte: startOfDay(new Date(startDate)),
+                    lte: endOfDay(new Date(endDate)),
+                };
+            }
+
+            if (manualLeadCategoryId == "all_leads") {
+                // ✅ Fetch all leads safely
+                leads =
+                    await ManualLeadsRepository.ExportAll_Manual_CsvLeads({
+                        where,
+                    });
+            } else {
+                // ✅ Fetch manual leads safely
+                leads =
+                    await ManualLeadsRepository.ExportLeadCategory_Specific_CsvLeads({
+                        where,
+                        manualLeadCategoryId,
+                    });
             }
 
 
-            const leads = await ManualLeadsRepository.ExportLeadCategory_Specific_CsvLeads({ where, manualLeadCategoryId })
-            console.log(leads)
-            // If no workflow or no leads found, handle accordingly
-            if (!leads) {
-                throw new Error(`leads having manualcategoryId ${manualLeadCategoryId} not found`);
+
+            // ✅ No leads found
+            if (!leads || leads.length === 0) {
+                throw new Error(
+                    `No leads found for manual category ${manualLeadCategoryId}`
+                );
             }
 
+            // ✅ Collect all unique payload keys (SAME AS WORKFLOW)
+            const payloadKeys = [
+                ...new Set(
+                    leads.flatMap((lead) =>
+                        lead.payload ? Object.keys(lead.payload) : []
+                    )
+                ),
+            ];
+
+            const dynamicFields = payloadKeys.map((key) => ({
+                label: key.toUpperCase(),
+                value: key,
+            }));
 
             const staticFields = [
-                // { label: "date", value: "date" },
-                // { label: "Time", value: "time" },
                 { label: "Requirement", value: "requirement" },
                 { label: "Status", value: "status" },
                 { label: "Priority", value: "priority" },
                 { label: "Note", value: "note" },
-            ]
+            ];
 
-            const dynamicFields = Object.keys(leads[0].payload).map((field) => ({ label: field.toUpperCase(), value: field }))
-            const fields = [...dynamicFields, ...staticFields]
+            const fields = [...dynamicFields, ...staticFields];
 
-            console.log(fields)
+            // ✅ Normalize data for CSV (IMPORTANT)
+            const formattedLeads = leads.map(
+                ({ payload = {}, requirement, status, priority, note }) => ({
+                    ...payload,
+                    requirement: requirement?.join(", ") || "",
+                    status,
+                    priority,
+                    note,
+                })
+            );
 
+            const parser = new Parser({ fields });
+            const csv = parser.parse(formattedLeads);
 
-            //   formatted fields
-            const formattedLeads = leads.map(({ payload, requirement, status, priority, note, }) => ({
-
-                ...payload,
-                requirement: requirement?.join(", "), status, priority, note
-
-            }));
-
-
-
-
-            const parser = new Parser({ fields })
-            const csv = parser.parse(formattedLeads)
-            console.log('✅ CSV export completed')
-            return csv
-
+            console.log("✅ Manual leads CSV export completed");
+            return csv;
 
         } catch (error) {
-            throw new Error(error.message || "Failed to export leads");
+            console.error("❌ Manual CSV Export Error:", error);
+            throw new Error("Failed to export manual leads");
         }
-
     }
+
 
 };
 

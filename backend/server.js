@@ -31,6 +31,7 @@ const user = require('./routes/frontend/user');
 const task = require('./routes/frontend/task');
 const todo = require('./routes/frontend/todoRoute')
 const customers = require('./routes/frontend/customer');
+const manualCustomerRoutes = require('./routes/frontend/manualCustomerRoutes')
 const emails = require('./routes/frontend/emailRoutes')
 const company = require('./routes/frontend/company')
 const calendar = require('./routes/frontend/calendarRoutes')
@@ -81,6 +82,7 @@ app.use("/api/email",  emails);
 app.use("/api/leads", authMiddleware, leads);
 app.use("/api/adminDashboard", authMiddleware, admin);
 app.use("/api/customers", authMiddleware, customers);
+app.use("/api/manual_customers", authMiddleware, manualCustomerRoutes);
 app.use("/api/users", authMiddleware, user);
 app.use("/api/third_party_apps", thirdpartyapps);
 app.use("/api/workflows", workflowRoutes);

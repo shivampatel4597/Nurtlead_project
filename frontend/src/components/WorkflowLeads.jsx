@@ -323,7 +323,7 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
 
       {/* create workflow form */}
       <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Workflow"} onSubmit={(title) => dispatch(createWorkflow(title))} />
-      {showImportBox && <CSV_FILE setShowImportBox={setShowImportBox} selectedWorkflow={selectedWorkflow} />}
+      {showImportBox && <CSV_FILE setShowImportBox={setShowImportBox} selectedCategory={selectedWorkflow} idType="workflow" />}
 
       {/* view lead details */}
       <Suspense fallback={<p>Loading...</p>}>
@@ -335,7 +335,7 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
       </Suspense>
 
       {/* lead export filter */}
-      {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedWorkflow={selectedWorkflow} onSubmit={(filters) => dispatch(leadExport(filters))} />}
+      {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedId={selectedWorkflow.id}   onSubmit={(filters) => dispatch(leadExport(filters))} />}
 
 
 

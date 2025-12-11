@@ -42,7 +42,8 @@ const persistConfig = {
     "announcement",
     "thirdpartyapp",
     "workflow",
-    "manualLeadCategory"
+    "manualLeadCategory",
+  
   ]
   // 👉 Add slices you want to persist
   // DO NOT persist everything — only store things that must survive refresh

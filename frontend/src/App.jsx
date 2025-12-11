@@ -27,7 +27,6 @@ const Sign = lazy(() => import("./Pages/Sign"));
 const Task_page = lazy(() => import("./Pages/Task_page"));
 const Register_companies = lazy(() => import("./Pages/Register_companies"));
 const Submission = lazy(() => import("./Pages/Submission"));
-const EditCustomer = lazy(() => import("./Pages/Editcustomer"));
 const EditSubmission = lazy(() => import("./Pages/EditSubmission"));
 const Dashboard = lazy(() => import("./Pages/Dashboard"));
 const Create_Employee = lazy(() => import("./Pages/Create_Employee"));
@@ -156,8 +155,12 @@ function App() {
             />
 
             {/* Customers */}
-            <Route path="/customers" element={<Customer />} />
-            <Route path="/editCustomers/:id" element={<EditCustomer />} />
+            <Route path="/customers" element={
+                    <Role_protectedroute allowedRoles={["admin", "manager", "employee"]}>
+                  <Customer/>
+                </Role_protectedroute>
+            } />
+        
 
             {/* Submissions */}
             <Route

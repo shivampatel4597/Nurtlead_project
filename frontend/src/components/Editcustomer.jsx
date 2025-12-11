@@ -1,43 +1,26 @@
 import React, { useEffect, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { updateLeads } from '../redux/features/leadSlice';
 import { toast } from 'react-toastify';
 import { useForm, Controller } from 'react-hook-form';
 import CreatableSelect from 'react-select/creatable';
 import { LoaderCircle, X } from 'lucide-react';
 import { updateCustomers } from '../redux/features/customerSlice';
 
-const EditCustomer = () => {
-    const { id } = useParams();
+const EditCustomer = ({setOpenEditModal, openEditModal, selectedUser}) => {
+    const id = selectedUser
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
     const customersData = useSelector((state) => state.customer.customers);
     const user = customersData.find(customer => customer.id == Number(id));
-
-    const columns = Object.keys(user.payload)
     
+    // ----------------------------------------------------------------------
+    // ✅ HOOKS MUST BE CALLED UNCONDITIONALLY AT THE TOP LEVEL OF THE FUNCTION
+    // All hooks are moved up here, before the conditional 'if (!user) return null;'
+    // ----------------------------------------------------------------------
 
-
-    // Prevent rendering if user is not found
-    if (!user) {
-        toast.error('Lead not found');
-        navigate(-1);
-        return null;
-    }
-
-
-    // Compute requirementOptions safely
-    const requirementOptions = useMemo(() => {
-        return user.requirements && Array.isArray(user.requirements)
-            ? user.requirements.map((req) => ({ value: req, label: req }))
-            : [];
-    }, [user]);
-
-    console.log(requirementOptions)
-
-    const [loading, setLoading] = React.useState(false);
+    // 1. useForm (This needs to run every render)
     const {
         register,
         handleSubmit,
@@ -45,8 +28,21 @@ const EditCustomer = () => {
         control,
         formState: { errors },
     } = useForm();
+    
+    // 2. useState (This needs to run every render)
+    const [loading, setLoading] = React.useState(false);
 
+    // 3. useMemo (This needs to run every render)
+    // Use optional chaining (user?) since 'user' might be undefined on first render
+    const requirementOptions = useMemo(() => {
+        return user?.requirements && Array.isArray(user.requirements)
+            ? user.requirements.map((req) => ({ value: req, label: req }))
+            : [];
+    }, [user]);
+    
+    // 4. useEffect (This needs to run every render)
     useEffect(() => {
+        // Only call reset if 'user' is actually defined
         if (user) {
             reset({
                 ...user.payload,
@@ -60,6 +56,20 @@ const EditCustomer = () => {
         }
     }, [user, reset]);
 
+
+    // ----------------------------------------------------------------------
+    // 🛑 CONDITIONAL EARLY EXIT (Must come AFTER all hooks)
+    // ----------------------------------------------------------------------
+    if(!user){
+        return null;
+    }
+    
+    // ----------------------------------------------------------------------
+    // ✅ LOGIC THAT DEPENDS ON 'user' (Must come AFTER conditional check)
+    // ----------------------------------------------------------------------
+    const columns = user?.payload ? Object.keys(user.payload):[]
+   
+    
     const onSubmit = async (formData) => {
 
         const payload = {}
@@ -83,7 +93,7 @@ const EditCustomer = () => {
                 payload
             };
 
-            console.log(submitData)
+      
             const result = await dispatch(updateCustomers({ id, update: submitData }));
             if (updateCustomers.fulfilled.match(result)) {
                 toast.success(result.payload?.message || 'Customer updated successfully');
@@ -94,20 +104,22 @@ const EditCustomer = () => {
             toast.error('An error occurred while updating the customer');
         }
         setLoading(false);
-        navigate(-1);
+        setOpenEditModal(!openEditModal);
     };
 
     return (
-        <div className="flex md:items-center md:justify-center min-h-screen p-4">
-            <div className="w-full max-w-2xl shadow-md border rounded-sm md:flex-row overflow-hidden">
+           <div
+            className={`fixed top-0 right-0 h-full w-1/2 bg-white border shadow-md overflow-y-auto p-6 transform ${openEditModal ? 'translate-x-0' : 'translate-x-full'
+                } transition-transform duration-300 ease-in-out z-50`}
+        >
                 <div className="w-full p-8">
                     <div className="flex items-center justify-between mb-4">
                         <h1 className="text-2xl font-semibold text-black">Edit Customer</h1>
                         <button
                             aria-label="Close form"
                             className="bg-red-500 text-white rounded-sm cursor-pointer"
-                            onClick={() => navigate(-1)}
-                        >
+                            onClick={() => setOpenEditModal(false)}
+                        >   
                             <X />
                         </button>
                     </div>
@@ -255,11 +267,11 @@ const EditCustomer = () => {
                         <div className="flex items-center justify-center gap-4">
                             <div className="text-center">
                                 <button
-                                    type="button" // Changed to type="button" to prevent form submission
+                                    type="button" 
                                     className="hover:bg-red-300 text-red-600 font-semibold px-10 py-4 rounded-md transition border border-red-300"
                                     onClick={() => {
                                         reset();
-                                        navigate(-1);
+                                        // setOpenEditModal(!openEditModal);   
                                     }}
                                 >
                                     Cancel
@@ -277,7 +289,7 @@ const EditCustomer = () => {
                         </div>
                     </form>
                 </div>
-            </div>
+          
         </div>
     );
 };

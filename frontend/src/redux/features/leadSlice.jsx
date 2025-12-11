@@ -59,7 +59,7 @@ export const csvUpload = createAsyncThunk("leads/csv_upload", async ({ csvfile, 
     const res = await axiosInstance.post('leads/csv_upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
     })
-
+console.log(res.data)
     return res.data
 })
 

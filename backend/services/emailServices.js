@@ -104,7 +104,7 @@ const EmailServices = {
       if (!User) throw new Error("User not found");
 
       const campaignList = await emailRepository.companyCampaigns({ companyId: User.companyId })
-console.log(campaignList)
+
       return campaignList
 
     } catch (error) {
@@ -136,7 +136,7 @@ console.log(campaignList)
   },
 
 async sendBulkEmails(payload) {
-  console.log("PAYLOAD =>", payload)
+  // console.log("PAYLOAD =>", payload)
 
   try {
     // ----------------- TEMPLATE -----------------
@@ -264,7 +264,7 @@ async sendBulkEmails(payload) {
         throw new Error(`Invalid categoryType: ${payload.categoryType}`);
     }
 
-    console.log("EMAILS =>", emails);
+    // console.log("EMAILS =>", emails);
 
     // ----------------- VALIDATION -----------------
     if (!emails || emails.length === 0) {
@@ -326,7 +326,7 @@ async sendBulkEmails(payload) {
 
   async handleBulkEmail_logs({ messageType, payload }) {
     try {
-console.log(messageType, payload)
+
       // ---------- SUBSCRIPTION CONFIRM ---------- //
       if (messageType === "SubscriptionConfirmation") {
         console.log("SNS SubscriptionConfirmation received");

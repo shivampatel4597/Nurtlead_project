@@ -57,24 +57,24 @@ export const deleteLeads = createAsyncThunk("manual_leads/delete", async ({ id }
     return res.data
 })
 
-export const csvUpload = createAsyncThunk("manual_leads/csv_upload", async ({ csvfile, workflowId }) => {
-
+export const Manual_csvUpload = createAsyncThunk("manual_leads/csv_upload", async ({ csvfile, manualLeadCategoryId }) => {
+console.log("hitting this manual l ead csv upload")
     const formData = new FormData()
     formData.append("file", csvfile)
-    formData.append("workflowId", workflowId)
+    formData.append("manualLeadCategoryId", manualLeadCategoryId)
 
-    const res = await axiosInstance.post('leads/csv_upload', formData, {
+    const res = await axiosInstance.post('manual_leads/csv_upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
     })
 
     return res.data
 })
 
-export const leadExport = createAsyncThunk(
-    "leads/csv_export",
+export const Manual_leadExport = createAsyncThunk(
+    "manual_leads/csv_export",
     async (filters, { rejectWithValue }) => {
         try {
-            const res = await axiosInstance.post("leads/csv_export", filters, {
+            const res = await axiosInstance.post("manual_leads/csv_export", filters, {
                 responseType: "blob", // important for CSV
             });
 
@@ -85,7 +85,7 @@ export const leadExport = createAsyncThunk(
             // Download file
             const link = document.createElement("a");
             link.href = url;
-            link.setAttribute("download", "leads.csv");
+            link.setAttribute("download", "manual_leads.csv");
             document.body.appendChild(link);
             link.click();
             link.remove();
@@ -183,14 +183,14 @@ const ManualLeadSlice = createSlice({
 
 
             // for csv upload case
-            .addCase(csvUpload.pending, (state, action) => {
+            .addCase(Manual_csvUpload.pending, (state, action) => {
                 state.csvUploadStatus = "pending"
             })
-            .addCase(csvUpload.fulfilled, (state, action) => {
+            .addCase(Manual_csvUpload.fulfilled, (state, action) => {
                 state.csvUploadStatus = "succeeded"
             })
 
-            .addCase(csvUpload.rejected, (state, action) => {
+            .addCase(Manual_csvUpload.rejected, (state, action) => {
                 state.csvUploadStatus = "rejected"
             })
     }

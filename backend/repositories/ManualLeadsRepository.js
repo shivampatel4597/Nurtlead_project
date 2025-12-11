@@ -76,6 +76,16 @@ return prisma.manualLeads.findMany({
 
     },
 
+  
+
+         async ExportAll_Manual_CsvLeads({ where}) {
+        return prisma.manualLeads.findMany({
+            where: { ...where },
+           
+        })
+
+    },
+
 }
 
 module.exports = ManualLeadsRepository

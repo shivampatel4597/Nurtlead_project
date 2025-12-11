@@ -72,6 +72,15 @@ return prisma.leads.findMany({
 
     },
 
+
+     async ExportAll_Workflow_CsvLeads({ where}) {
+        return prisma.leads.findMany({
+            where: { ...where },
+           
+        })
+
+    },
+
 }
 
 module.exports = LeadsRepository

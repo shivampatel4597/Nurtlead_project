@@ -68,7 +68,7 @@ console.log("inside update submission", req.body)
    async exportSubmissions(req, res) {
     try {
       
-      const { status, priority, startDate, endDate, workflowId } = req.body
+      const { status, priority, startDate, endDate, selectedId:workflowId } = req.body
 
 
       const csv = await SubmissionService.Export_csv({ status, priority, startDate, endDate, workflowId });

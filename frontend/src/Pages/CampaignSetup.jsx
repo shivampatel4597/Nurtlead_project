@@ -10,7 +10,8 @@ const CampaignSetup = () => {
   const { search } = useLocation();
   const query = new URLSearchParams(search);
   const campaignId = query.get("campaignId");
-  const templateId = query.get("templateId")
+  const rawTemplateId = query.get("templateId")
+  const templateId = rawTemplateId && rawTemplateId !=="null" ? Number(rawTemplateId) : null;
   const templates = useSelector(state => state.email.emailTemplates || {});
   const emailCampaign = useSelector(state => state.email.campaign || []);
 
@@ -63,7 +64,7 @@ const CampaignSetup = () => {
 
 
         {/* RIGHT SIDE — DETAILS PANEL */}
-{campaign?.status === "DRAFT" &&  (<div className="w-[320px] border-l bg-white p-6 overflow-y-auto">
+{campaign?.status === "DRAFT" && templateId &&  (<div className="w-[320px] border-l bg-white p-6 overflow-y-auto">
 
         
 

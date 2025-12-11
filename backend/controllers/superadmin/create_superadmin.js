@@ -1,55 +1,55 @@
-const mongoose = require('mongoose')
+const { PrismaClient } = require('@prisma/client')
 const bcrypt = require('bcrypt')
+require('dotenv').config({ path: `.env.${process.env.NODE_ENV}` })
+const prisma = new PrismaClient();
 
-require('dotenv').config({path:`.env.${process.env.NODE_ENV}`})
 
-
-const userAuth = require('../../models/user_Auth_Model')
-const user = require('../../models/user_Model')
-
-const createSuperAdmin = async()=>{
-    try{
-    await mongoose.connect(process.env.MONGO_URI)
-    console.log("superadmin mongodb connected")
+const createSuperAdmin = async () => {
+  try {
     // check superadmin presence
-    const existingUser = await userAuth.findOne({role:process.env.ROLE})
-    if(existingUser){
-        console.log("superadmin already exist")
-        return
+    const existingUser = await prisma.userAuth.findFirst({
+      where: { role: process.env.ROLE }
+    });
+
+    if (existingUser) {
+      console.log("superadmin already exist")
     }
 
     // password hash 
     const hashedPassword = await bcrypt.hash(process.env.SUPERADMIN_PASS, 10)
-   
-    const superadminAuth = new userAuth({
-        userName : process.env.SUPERADMIN_USER_NAME,
-        email :process.env.SUPERADMIN_EMAIL,
-        password: hashedPassword,
-        role:process.env.ROLE
-    })
 
-    const savedAuth = await superadminAuth.save()
+    // Create auth entry
+    const superadminAuth = await prisma.userAuth.create({
+      data: {
+        userName: process.env.SUPERADMIN_USER_NAME,
+        email: process.env.SUPERADMIN_EMAIL,
+        password: hashedPassword,
+        role: process.env.ROLE
+      }
+    });
+
+    console.log("superadmin auth created")
 
     // create super admin details
-  const superAdminDetails = new user({
-  userId: savedAuth._id,
-  name: process.env.SUPERADMIN_NAME,
-  email: process.env.SUPERADMIN_EMAIL,
-  role:process.env.ROLE,
-  gender: 'others',
-  phone: process.env.SUPERADMIN_PHONE,
-  status: 'active',
-  department: 'Admin',
-  position: 'Super Admin',
-  address: process.env.SUPERADMIN_ADDRESS
-});
-console.log("trying to save superadmin details")
-await superAdminDetails.save();
-    }
-    catch(err){
-     console.error("❌ Error creating superadmin:", err);
-    }finally {
-    await mongoose.disconnect();
+ await prisma.user.create({
+      data: {
+        userId: superadminAuth.id,
+        name: process.env.SUPERADMIN_NAME,
+        email: process.env.SUPERADMIN_EMAIL,
+        role: process.env.ROLE,
+        gender: "MALE",
+        phone: process.env.SUPERADMIN_PHONE,
+        status: "ACTIVE", 
+        address: process.env.SUPERADMIN_ADDRESS
+      }
+    });
+    console.log("superadmin details saved successfully");
+   
+  }
+  catch (err) {
+    console.error("❌ Error creating superadmin:", err);
+  } finally {
+    await prisma.$disconnect();
   }
 }
 

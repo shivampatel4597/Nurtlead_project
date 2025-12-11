@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { FileDown, ArrowDownToLine, UploadCloud } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { csvUpload} from "../redux/features/leadSlice";
+import { Manual_csvUpload } from "../redux/features/ManualLeadSlice";
 import { toast } from "react-toastify";
 import { LoaderCircle } from "lucide-react";
 import {
@@ -12,8 +13,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-const CSV_FILE = ({ setShowImportBox, selectedWorkflow }) => {
-  console.log(selectedWorkflow)
+const CSV_FILE = ({ setShowImportBox, selectedCategory , idType }) => {
+ 
   const dispatch = useDispatch();
     const [loading, setLoading] = React.useState(false)
   const fileInputRef = useRef(null);
@@ -37,9 +38,10 @@ const handleSubmit = async (e) => {
    setLoading(true)
   if (!file) return;
 
+  if(idType === "workflow")
   try {
     const res = await dispatch(
-      csvUpload({ csvfile: file, workflowId: selectedWorkflow.id })
+      csvUpload({ csvfile: file, workflowId: selectedCategory.id })
     ).unwrap();
 
     // await dispatch(fetchLeads()).unwrap();
@@ -68,6 +70,39 @@ toast.success(
   } catch (err) {
     console.error(err);
     toast.error("❌ Failed to upload CSV file!");
+  }else{
+     try {
+    const res = await dispatch(
+      Manual_csvUpload({ csvfile: file, manualLeadCategoryId: selectedCategory.id })
+    ).unwrap();
+
+    
+
+    setFile(null);
+    setLoading(false)
+    setShowImportBox(false);
+    setTemplateDownloaded(false);
+
+    // ✅ Success toast with details
+toast.success(
+  <div className="flex flex-col items-center gap-1">
+    <p className="font-bold text-lg">✅ {res.result.message}</p>
+    <p className="text-sm">🟢 New Leads: {res.result.newLeads.count || 0}</p>
+    {res.result.duplicateLeads?.length > 0 && (
+      <p className="text-sm">⚠️ Duplicates: {res.result.duplicateLeads.length}</p>
+    )}
+  </div>,
+  {
+    autoClose: 7000,
+    position: "top-center",
+    icon: false, // we already have icons in content ✅
+  }
+);
+
+  } catch (err) {
+    console.error(err);
+    toast.error("❌ Failed to upload CSV file!");
+  }
   }
 };
 

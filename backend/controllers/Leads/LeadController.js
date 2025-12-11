@@ -60,10 +60,11 @@ const LeadsController = {
 
   // export leads
   async exportLeads(req, res) {
+    // console.log("req.body",req.body)
     try {
       const UserId = req.user.id;
-      const { status, priority, startDate, endDate, workflowId } = req.body
-
+      const { status, priority, startDate, endDate, selectedId:workflowId} = req.body
+// console.log(workflowId)
 
       const csv = await LeadService.Export_csv({ status, priority, startDate, endDate, workflowId });
 

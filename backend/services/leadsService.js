@@ -214,7 +214,7 @@ const LeadsService = {
     }
     ,
     async bulkUploadLead({ userId, workflowId, filePath }) {
-        console.log("hitting this")
+        // console.log("hitting this")
         const User = await UserAuthRepository.findById(userId);
       
         if (!User) throw new Error("User not found");
@@ -231,10 +231,10 @@ const LeadsService = {
                 .on('error', (err) => reject(err));
         });
 
-        console.log(results)
+        // console.log(results)
         // get existing leads to check for duplicates
         const existingLeads = await leadsRepository.CheckDuplicates_Csv(results, workflowId);
-        console.log("existingleads", existingLeads)
+        // console.log("existingleads", existingLeads)
 
         const existingEmails = new Set(existingLeads.map((lead) => lead.email?.toLowerCase()));
         const existingPhones = new Set(existingLeads.map((lead) => lead.phone?.toLowerCase()));
@@ -263,10 +263,11 @@ const LeadsService = {
             userId
         }));
 
-        console.log(leadData)
+        // console.log(leadData)
         // create new leads in DB
         const createdLeads = await leadsRepository.createBulkLead_Csv({ data: leadData });
-
+        
+console.log("createdLeads", createdLeads)
         // return response with both new and duplicate leads
         return {
             success: true,
@@ -275,65 +276,83 @@ const LeadsService = {
             duplicateLeads
         };
     },
-    async Export_csv({ status, priority, startDate, endDate, workflowId }) {
-        try {
+ async Export_csv({ status, priority, startDate, endDate, workflowId }) {
+  try {
+    let leads = [];
 
+    const where = {};
 
-            const where = {}
-            if (status) where.status = status
-            if (priority) where.priority = priority
-            if (startDate && endDate) {
-                where.createdAt = {
-                    gte: startOfDay(new Date(startDate)), lte: endOfDay(new Date(endDate))
-                }
-            }
+    if (status) where.status = status;
+    if (priority) where.priority = priority;
 
-
-            const leads = await leadsRepository.ExportWorkflow_Specific_CsvLeads({ where, workflowId })
-            // console.log(leads)
-            // If no workflow or no leads found, handle accordingly
-            if (!leads) {
-                throw new Error(`leads having workflowid ${workflowId} not found`);
-            }
-
-
-            const staticFields = [
-                // { label: "date", value: "date" },
-                // { label: "Time", value: "time" },
-                { label: "Requirements", value: "requirements" },
-                { label: "Status", value: "status" },
-                { label: "Priority", value: "priority" },
-                { label: "Note", value: "note" },
-            ]
-
-            const dynamicFields = Object.keys(leads[0].payload).map((field) => ({ label: field.toUpperCase(), value: field }))
-            const fields = [...dynamicFields, ...staticFields]
-
-            // console.log(fields)
-
-
-            //   formatted fields
-            const formattedLeads = leads.map(({ payload, requirements, status, priority, note, }) => ({
-
-                ...payload,
-                requirements: requirements?.join(", "), status, priority, note
-
-            }));
-
-
-
-
-            const parser = new Parser({ fields })
-            const csv = parser.parse(formattedLeads)
-            console.log('✅ CSV export completed')
-            return csv
-
-
-        } catch (error) {
-            throw new Error(error.message || "Failed to export leads");
-        }
-
+    if (startDate && endDate) {
+      where.createdAt = {
+        gte: startOfDay(new Date(startDate)),
+        lte: endOfDay(new Date(endDate)),
+      };
     }
+
+    // ✅ Fetch leads safely
+    if (workflowId === "all_leads") {
+      leads = await leadsRepository.ExportAll_Workflow_CsvLeads({ where });
+    } else {
+      leads = await leadsRepository.ExportWorkflow_Specific_CsvLeads({
+        where,
+        workflowId,
+      });
+    }
+
+    // ✅ No leads found
+    if (!leads || leads.length === 0) {
+      throw new Error("No leads found for export");
+    }
+
+    // ✅ Collect all unique payload keys
+    const payloadKeys = [
+      ...new Set(
+        leads.flatMap((lead) =>
+          lead.payload ? Object.keys(lead.payload) : []
+        )
+      ),
+    ];
+
+    const dynamicFields = payloadKeys.map((key) => ({
+      label: key.toUpperCase(),
+      value: key,
+    }));
+
+    const staticFields = [
+      { label: "Requirements", value: "requirements" },
+      { label: "Status", value: "status" },
+      { label: "Priority", value: "priority" },
+      { label: "Note", value: "note" },
+    ];
+
+    const fields = [...dynamicFields, ...staticFields];
+
+    // ✅ Normalize data for CSV
+    const formattedLeads = leads.map(
+      ({ payload = {}, requirements, status, priority, note }) => ({
+        ...payload,
+        requirements: requirements?.join(", ") || "",
+        status,
+        priority,
+        note,
+      })
+    );
+
+    const parser = new Parser({ fields });
+    const csv = parser.parse(formattedLeads);
+
+    console.log("✅ CSV export completed");
+    return csv;
+
+  } catch (error) {
+    console.error("❌ CSV Export Error:", error);
+    throw new Error("Failed to export leads");
+  }
+}
+
 
 };
 

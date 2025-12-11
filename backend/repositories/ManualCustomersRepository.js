@@ -54,6 +54,22 @@ return prisma.manualCustomers.findMany({
 })
     },
 
-}
+    async ExportManualCategory_Specific_CsvCustomers({ where, manualLeadCategoryId }) {
+        return prisma.manualCustomers.findMany({
+            where: { manualLeadCategoryId: manualLeadCategoryId, ...where },
+           
+        })
+
+    },
+
+  
+
+         async ExportAll_Manual_CsvCustomers({ where}) {
+        return prisma.manualCustomers.findMany({
+            where: { ...where },
+           
+        })
+
+}}
 
 module.exports = ManualCustomerRepository

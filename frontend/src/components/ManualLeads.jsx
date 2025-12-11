@@ -22,7 +22,7 @@ import Export_filter from "../components/Export_filter";
 import WorkflowSelect from "../components/WorkflowSelect";
 
 import { createManual_LeadCategory, fetchManual_LeadCategory} from "../redux/features/ManualLeadCategoryslice";
-import {fetch_AllManualLeads, fetch_SpecificManualLeads, deleteLeads   } from "../redux/features/ManualLeadSlice";
+import {fetch_AllManualLeads, fetch_SpecificManualLeads, deleteLeads , Manual_leadExport  } from "../redux/features/ManualLeadSlice";
 import Add_columns from "../components/Add_columns";
 import CreateWorkflow_form from "../components/workflows/CreateWorkflow_form";
 import { toast } from 'react-toastify';
@@ -323,7 +323,7 @@ const ManualLeads = ({onEdit}) => {
 
 
       <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Lead Category Name"} onSubmit={(title) => dispatch(createManual_LeadCategory(title))} />
-      {/* {showImportBox && <CSV_FILE setShowImportBox={setShowImportBox} selectedWorkflow={selectedWorkflow} />} */}
+      {showImportBox && <CSV_FILE setShowImportBox={setShowImportBox} selectedCategory={selectedManualCategory} idType="manual"/>}
 
 
         <View_Manual_lead
@@ -333,7 +333,8 @@ const ManualLeads = ({onEdit}) => {
         />
    
 
-      {/* {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedWorkflow={selectedWorkflow} />} */}
+ {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedId={selectedManualCategory.id}  onSubmit={(filters) => dispatch(Manual_leadExport(filters))} />}
+
 
       <div className="px-3 py-4 border border-gray-700 rounded-t-lg ">
 

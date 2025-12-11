@@ -61,7 +61,7 @@ const ManualLeads_Controller = {
   async Export_ManualLeads(req, res) {
     try {
       const UserId = req.user.id;
-      const { status, priority, startDate, endDate, manualLeadCategoryId } = req.body
+      const { status, priority, startDate, endDate, selectedId:manualLeadCategoryId } = req.body
 
 
       const csv = await ManualLeadService.Export_csv({ status, priority, startDate, endDate, manualLeadCategoryId });
@@ -81,7 +81,7 @@ const ManualLeads_Controller = {
   // ✅ bulk csv upload leads
   async bulkUpload_Csv(req, res) {
     try {
-      const userId = req.user.id;
+      const userId = Number(req.user.id);
       const manualLeadCategoryId = Number(req.body.manualLeadCategoryId)
       const filePath = req.file.path
 

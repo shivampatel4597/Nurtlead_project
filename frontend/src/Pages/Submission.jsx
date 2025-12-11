@@ -234,7 +234,7 @@ const Submission = () => {
         selectedUser={selectedUser}
       />
 
- {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedWorkflow={selectedWorkflow} onSubmit = {(filters)=> dispatch(submissionExport(filters))} />}
+ {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedId={selectedWorkflow.id} onSubmit = {(filters)=> dispatch(submissionExport(filters))} />}
 
       <div className="px-3 py-4 border border-gray-700 rounded-t-lg ">
         <input

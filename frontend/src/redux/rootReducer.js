@@ -19,6 +19,7 @@ import thirdpartyapp from './features/ThirdParty_app_slice';
 import workflow from './features/Workflow_Slice';
 import manualLeadCategory from './features/ManualLeadCategoryslice';
 import manuallead from './features/ManualLeadSlice'
+import manualcustomer from './features/ManualCustomerSlice';
 
 
 const appReducer = combineReducers({
@@ -39,7 +40,8 @@ const appReducer = combineReducers({
   thirdpartyapp,
   workflow,
   manualLeadCategory,
-  manuallead
+  manuallead,
+  manualcustomer
 });
 
 const rootReducer = (state, action) => {

@@ -6,7 +6,7 @@ const View_Customer = ({ showRightSidebar, setShowRightSidebar, selectedUser }) 
 
   const customersData = useSelector((state) => state.customer.customers);
   const user = customersData.find(customer => customer.id == selectedUser);
-console.log(user)
+// console.log(user)
   if (!user) return null; // handle case if user not found
 
   return (

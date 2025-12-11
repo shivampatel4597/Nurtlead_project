@@ -5,9 +5,9 @@ import axiosInstance from "../../axios_utilities/axios_instance";
 
 
 export const fetchAllCustomer = createAsyncThunk("customers/company_customers", async () => {
-    console.log("it is working fine")
+    // console.log("it is working fine")
     const res = await axiosInstance.get('/customers/company_customers')
-    console.log(res.data)
+    // console.log(res.data)
     return res.data;
 })
 
@@ -33,6 +33,34 @@ export const updateCustomers = createAsyncThunk("customers/update", async ({ id,
     }
 
 })
+
+export const customerExport = createAsyncThunk(
+    "customers/csv_export",
+    async (filters, { rejectWithValue }) => {
+        try {
+            const res = await axiosInstance.post("customers/csv_export", filters, {
+                responseType: "blob", // important for CSV
+            });
+
+            // Create blob URL
+            const blob = new Blob([res.data], { type: "text/csv" });
+            const url = window.URL.createObjectURL(blob);
+
+            // Download file
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", "customers.csv");
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+
+            return true; // only return success flag
+        } catch (err) {
+            return rejectWithValue(err.response?.data || "CSV export failed");
+        }
+    }
+);
 
 
 const customerSlice = createSlice({
@@ -79,17 +107,23 @@ const customerSlice = createSlice({
                 state.workflowCustomerError = action.error.message;
             })
 
-        //   lead update 
-        // .addCase(updateLeads.fulfilled, (state, action)=>{
-        //     const updateLeads = action.payload
-        //     console.log("slice", updateLeads)
-        //     const index = state.leads.findIndex(lead => lead._id === updateLeads._id);
+        //   customer update 
+        .addCase(updateCustomers.fulfilled, (state, action)=>{
+            const updatedCustomer = action.payload.customer
+          
+            const index = state.customers.findIndex(customer => customer.id === updatedCustomer.id);
 
 
-        //   if(index!=-1){
-        //     state.leads[index] = updateLeads;
-        //   }
-        // })
+          if(index!=-1){
+            state.customers[index] = updatedCustomer;
+          }
+
+
+            const catIndex = state.workflowCustomers.findIndex(customer => customer.id === updatedCustomer.id);
+                if (catIndex !== -1) {
+                    state.workflowCustomers[catIndex] = updatedCustomer;
+                }
+        })
 
         //      lead delete
         //    .addCase(deleteLeads.fulfilled, (state, action)=>{
