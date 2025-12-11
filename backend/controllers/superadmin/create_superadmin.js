@@ -31,7 +31,7 @@ const createSuperAdmin = async () => {
     console.log("superadmin auth created")
 
     // create super admin details
- await prisma.user.create({
+ await prisma.userDetails.create({
       data: {
         userId: superadminAuth.id,
         name: process.env.SUPERADMIN_NAME,
