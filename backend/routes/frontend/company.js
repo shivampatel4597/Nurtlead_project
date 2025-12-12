@@ -6,5 +6,5 @@ const uploadImage = require('../../middlewares/uploadProfileImage')
 
 
 router.post("/register_company",uploadImage.single("profileImage") ,  CompanyController.findOrCreateCompany)
-// router.get("/getAll_companies", getAllCompanyDetails)
+router.get("/getAll_companies", CompanyController.GetAll_Companies)
 module.exports = router

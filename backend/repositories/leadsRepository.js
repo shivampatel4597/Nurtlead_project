@@ -1,6 +1,12 @@
 const prisma = require("../config/prisma")
 const { Prisma } = require('@prisma/client');
 const LeadsRepository = {
+
+   async Total_Leads(){
+        return prisma.leads.count();
+    },
+
+
     async createLead({ data }) {
         return prisma.leads.create({
             data

@@ -29,10 +29,10 @@ const Register_companies = () => {
     if (!searchQuery.trim()) return companies;
 
     return companies?.filter((company) => {
-      const name = company?.adminDetails?.name?.toLowerCase() || '';
-      const companyName = company?.company?.companyName?.toLowerCase() || '';
-      const email = company?.adminDetails?.email?.toLowerCase() || '';
-      const plan = company?.company?.plan?.toLowerCase() || '';
+      const name = company?.name?.toLowerCase() || '';
+      const companyName = company?.companyName?.toLowerCase() || '';
+      const email = company?.email?.toLowerCase() || '';
+      const plan = company?.plan?.toLowerCase() || '';
       return (
         name.includes(searchQuery.toLowerCase()) ||
         companyName.includes(searchQuery.toLowerCase()) ||
@@ -44,7 +44,7 @@ const Register_companies = () => {
 
   const columns = useMemo(
     () => [
-     columnHelper.accessor("adminDetails.createdAt", {
+     columnHelper.accessor("createdAt", {
   id: "createdAtDate",
   header: "Date",
   cell: (info) => {
@@ -56,7 +56,7 @@ const Register_companies = () => {
   },
 }),
 
-columnHelper.accessor("adminDetails.createdAt", {
+columnHelper.accessor("createdAt", {
   id: "createdAtTime",
   header: "Time",
   cell: (info) => {
@@ -67,19 +67,19 @@ columnHelper.accessor("adminDetails.createdAt", {
     return format(date, "hh:mm a");
   },
 }),
-      columnHelper.accessor('adminDetails.name', {
-        header: 'Name',
+      columnHelper.accessor('ownedBy.details.name', {
+        header: 'Owner',
         cell: (info) => info.getValue(),
       }),
-      columnHelper.accessor('company.companyName', {
+      columnHelper.accessor('companyName', {
         header: 'Company',
         cell: (info) => info.getValue(),
       }),
-      columnHelper.accessor('adminDetails.email', {
+      columnHelper.accessor('email', {
         header: 'Email',
         cell: (info) => info.getValue(),
       }),
-      columnHelper.accessor('company.plan', {
+      columnHelper.accessor('plan', {
         header: 'Plan',
         cell: (info) => info.getValue(),
       }),
@@ -129,7 +129,7 @@ columnHelper.accessor("adminDetails.createdAt", {
 
         {/* Add Company Button */}
         <button
-          className='w-l/2 flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-red-600 text-white hover:bg-red-700 transition duration-200 shadow-md'
+          className='w-l/2 flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-red-600 text-white hover:bg-red-700 transition duration-200 shadow-md cursor-pointer'
           onClick={() => setShowRightSide(true)}
         >
           <Plus size={16} /> <span>Add Company</span>

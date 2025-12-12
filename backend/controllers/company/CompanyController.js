@@ -1,5 +1,4 @@
-const { registerCompany } = require("../../services/companyService");
-
+const CompanyService = require("../../services/companyService")
 
 const CompanyController = {
   async findOrCreateCompany(req, res) {
@@ -54,7 +53,7 @@ const CompanyController = {
       const file = req.file || null; // File will be from multer (optional)
 
       // Call service layer
-      const result = await registerCompany({
+      const result = await CompanyService.registerCompany({
         companyData,
         userData,
         file,
@@ -74,7 +73,31 @@ const CompanyController = {
         error: error.message,
       });
     }
-  }
+  },
+        async GetAll_Companies(req, res) {
+        
+        const userId = Number(req.user.id);
+
+
+        try {
+            const result = await CompanyService.GetAll_Companies({ userId })
+
+          
+            return res.status(200).json({
+                success: true,
+                message: "companies data fetched ",
+                result
+            })
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                message: "Something went wrong while fetching company data",
+                error: error.message,
+            });
+        }
+
+
+    }
 }
 
 

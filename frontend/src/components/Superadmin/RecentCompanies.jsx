@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -7,15 +7,18 @@ import {
   createColumnHelper,
 } from "@tanstack/react-table";
 import { Building2 } from 'lucide-react';
+// import { useDispatch, useSelector } from "react-redux";
+// import { All_Companies } from "../../redux/features/superadmin_slice";
 const columnHelper = createColumnHelper();
 
-const RecentCompanies = ({totalCompanies}) => {
-    console.log(totalCompanies)
+const RecentCompanies = ({companies}) => {
+
+
+
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 5 });
 
-  // Dummy Data
-
-
+  // fetchcompanies
+ 
   // Colors for status badges
   const statusColors = {
     active: "bg-blue-100 text-blue-700",
@@ -33,41 +36,41 @@ const RecentCompanies = ({totalCompanies}) => {
   // Define columns
   const columns = useMemo(
     () => [
-      columnHelper.accessor("company.companyName", {
+      columnHelper.accessor("companyName", {
         header: "Company",
         cell: (info) => <span className="font-medium">{info.getValue()}</span>,
       }),
-      columnHelper.accessor("company.plan", {
+      columnHelper.accessor("plan", {
         header: "Plan",
         cell: (info) => (
-          <span className={`px-3 py-1 rounded-full text-xs font-medium ${planColors[info.getValue()]}`}>
-            {info.getValue().toUpperCase()}
+          <span className={` py-1 rounded-full text-xs font-medium ${planColors[info.getValue()]}`}>
+            {info.getValue()}
           </span>
         ),
       }),
-      columnHelper.accessor("adminDetails.name", {
+      columnHelper.accessor("ownedBy.details.name", {
         header: "Users",
         cell: (info) => info.getValue(),
       }),
-      columnHelper.accessor("adminDetails.status", {
+      columnHelper.accessor("status", {
         header: "Status",
         cell: (info) => (
-          <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[info.getValue()]}`}>
-            {info.getValue().toUpperCase()}
+          <span className={` py-1 rounded-full text-xs font-medium ${statusColors[info.getValue()]}`}>
+            {info.getValue()}
           </span>
         ),
       }),
-    //   columnHelper.accessor("revenue", {
-    //     header: "Revenue",
-    //     cell: (info) => info.getValue(),
-    //   }),
+      //   columnHelper.accessor("revenue", {
+      //     header: "Revenue",
+      //     cell: (info) => info.getValue(),
+      //   }),
     ],
     []
   );
 
   // Initialize table
   const table = useReactTable({
-    data: totalCompanies,
+    data: companies,
     columns,
     state: { pagination },
     onPaginationChange: setPagination,
@@ -78,7 +81,7 @@ const RecentCompanies = ({totalCompanies}) => {
   return (
     <div className="w-full p-6 bg-white rounded-2xl shadow-sm">
       <h2 className="text-xl font-semibold flex items-center gap-2 mb-1">
-        <span><Building2/></span> Recent Companies
+        <span><Building2 /></span> Recent Companies
       </h2>
       <p className="text-gray-500 text-sm mb-4">
         Latest companies onboarded to your platform
@@ -109,7 +112,7 @@ const RecentCompanies = ({totalCompanies}) => {
                 </td>
               </tr>
             ) : (
-              table.getRowModel().rows.slice(0,5).map((row) => (
+              table.getRowModel().rows.slice(0, 5).map((row) => (
                 <tr key={row.id} className="hover:bg-gray-50 transition">
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="px-4 py-3 border-b whitespace-nowrap">

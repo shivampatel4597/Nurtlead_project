@@ -75,7 +75,7 @@ const companySlice = createSlice({
 })
 .addCase(fetchCompanies.fulfilled, (state, action) => {
   state.loading = false;
-  state.companies = action.payload;
+  state.companies = action.payload.result;
 })
 .addCase(fetchCompanies.rejected, (state, action) => {
   state.loading = false;

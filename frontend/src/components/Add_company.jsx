@@ -91,7 +91,7 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
         showRightSide ? "translate-x-0" : "translate-x-full"
       } transition-transform duration-300 ease-in-out z-50`}
     >
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-6 ">
         <h2 className="text-2xl font-bold">Add New Company</h2>
         <Button variant="destructive" onClick={() => setShowRightSide(false)}>
           Close
@@ -203,6 +203,30 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
                 <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
               )}
         </div>
+
+         <div>
+    <Label className="mb-2 ">Gender</Label>
+    <Controller
+      name="gender"
+      control={control}
+      rules={{ required: "Gender is required" }}
+      render={({ field }) => (
+        <Select onValueChange={field.onChange} value={field.value}>
+          <SelectTrigger  className="w-full text-black">
+            <SelectValue  placeholder="Choose gender" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="MALE">MALE</SelectItem>
+            <SelectItem value="FEMALE">FEMALE</SelectItem>
+        
+          </SelectContent>
+        </Select>
+      )}
+    />
+    {errors.status && (
+      <p className="text-red-500 text-sm mt-1">{errors.status.message}</p>
+    )}
+  </div>
 
         {/* Website + Phone */}
         <div className="grid grid-cols-2 gap-4">
@@ -379,9 +403,9 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
             <SelectValue placeholder="Select status" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="inactive">Inactive</SelectItem>
-            <SelectItem value="suspended">Suspended</SelectItem>
+            <SelectItem value="ACTIVE">Active</SelectItem>
+            <SelectItem value="INACTIVE">Inactive</SelectItem>
+            <SelectItem value="SUSPENDED">Suspended</SelectItem>
           </SelectContent>
         </Select>
       )}
@@ -404,9 +428,9 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
             <SelectValue placeholder="Select plan type" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="monthly">Monthly</SelectItem>
-            <SelectItem value="yearly">Yearly</SelectItem>
-            <SelectItem value="quarterly">Quarterly</SelectItem>
+            <SelectItem value="MONTHLY">Monthly</SelectItem>
+            <SelectItem value="YEARLY">Yearly</SelectItem>
+            <SelectItem value="QUATERLY">Quarterly</SelectItem>
           </SelectContent>
         </Select>
       )}
@@ -429,9 +453,9 @@ const AddCompany = ({ showRightSide, setShowRightSide }) => {
             <SelectValue placeholder="Select plan" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="free">Free</SelectItem>
-            <SelectItem value="pro">Pro</SelectItem>
-            <SelectItem value="enterprise">Enterprise</SelectItem>
+            <SelectItem value="FREE">Free</SelectItem>
+            <SelectItem value="PRO">Pro</SelectItem>
+            <SelectItem value="ENTERPRISE">Enterprise</SelectItem>
           </SelectContent>
         </Select>
       )}

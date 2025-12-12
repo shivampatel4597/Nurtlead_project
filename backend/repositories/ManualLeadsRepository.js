@@ -1,6 +1,11 @@
 const prisma = require("../config/prisma")
 const { Prisma } = require('@prisma/client');
 const ManualLeadsRepository = {
+
+   async Total_Manual_Leads(){
+        return prisma.manualLeads.count();
+    },
+
     async Create_ManualLead({ data }) {
         return prisma.manualLeads.create({
             data

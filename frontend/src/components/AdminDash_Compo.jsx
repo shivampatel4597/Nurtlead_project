@@ -20,14 +20,13 @@ import { isBefore } from 'date-fns';
 
 
 
-const AdminDash_Compo = ({ role }) => {
+const AdminDash_Compo = ({ role, userInfo }) => {
 
   const dispatch = useDispatch()
   const { performance = [], loading } = useSelector((state) => state.adminDashboard);
   const { submission, submissionLoading } = useSelector((state) => state.adminDashboard);
   const { cards, cardsLoading } = useSelector((state) => state.adminDashboard)
 
-  console.log(cards)
 
 
   const [performanceRange, setPerformanceRange] = useState({ performance: { rangeType: '7days' } })
@@ -35,7 +34,7 @@ const AdminDash_Compo = ({ role }) => {
 
   // ✅ Fixed: Separate functions, not nested
   const PerformanceRange_Change = (name, obj) => {
-    // console.log(name, obj)
+ 
     setPerformanceRange((prev) => ({
       ...prev,
       [name]: obj,
@@ -126,8 +125,26 @@ const AdminDash_Compo = ({ role }) => {
   return (
     <>
       <div>
+
+             <div className="flex items-start justify-between gap-3 py-8 text-white rounded-md">
+        <h1 className="text-2xl lg:text-4xl inline font-['Playfair_Display'] text-black mb-3">
+          WELCOME BACK - <span className="text-gray-600 ">{userInfo?.name}</span>
+        </h1>
+
+
+
+
+        <div className="px-6 py-2 bg-red-600 text-md text-white rounded-full tracking-wider ">
+          {userInfo?.role?.toUpperCase()}
+        </div>
+
+      </div>
+
+
+
+      <hr className="border-t border-gray-700" />
         {/* cards stats */}
-     {/* cards stats */}
+ 
 <div>
   {cardsLoading ? (
     // 🔹 Shimmer effect while loading

@@ -3,6 +3,9 @@ const prisma = require("../config/prisma")
 
 
 const SubmissionRepository = {
+    async totalSubmissons(){
+        return prisma.submission.count();
+    },
 
     async getAllSubmissionsCount(dayStart, dayEnd, companyId) {
         return prisma.submission.count({ where: { createdAt: { gte: dayStart, lte: dayEnd }, companyId } })

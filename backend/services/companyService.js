@@ -4,7 +4,9 @@ const UserAuthRepository = require('../repositories/userAuthRepository');
 const AuthenticationService = require('../services/authenticationService')
 const { uploadImage } = require("../services/imageService");
 
-async function registerCompany({ companyData, userData, file }) {
+
+const CompanyService = {
+async registerCompany({ companyData, userData, file }) {
   try {
     // 1️⃣ Upload image
     const uploadResponse = await uploadImage(file);
@@ -62,6 +64,24 @@ async function registerCompany({ companyData, userData, file }) {
     // You can also throw the error to be handled at the controller level
     throw new Error(error.message || "Failed to register company.");
   }
+},
+
+  async GetAll_Companies({userId}){
+        try{
+          const user = await UserAuthRepository.findById(userId);
+     
+if (user.role !== "SUPERADMIN") {
+    throw new Error("User not allowed to access info");
+}
+            const companies = await CompanyRepository.findAllCompanies();
+            return companies
+
+        }catch(error){
+ throw new Error(error.message || "Error fetching company details");
+        }
+    }
 }
 
-module.exports = { registerCompany };
+
+
+module.exports = CompanyService

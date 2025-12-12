@@ -11,7 +11,7 @@ model Company {
   id                    Int                  @id @default(autoincrement())
   companyName           String
   email                 String               @unique
-  status                String
+  status                CompanyStatus       @default(ACTIVE)
   plan                  Plan                 @default(FREE)
   planType              PlanType
   ownedById             Int                  @unique
@@ -22,6 +22,7 @@ model Company {
   leads                 Leads[]
   customers             Customers[]
   manualCustomers ManualCustomers[]
+  queryTickets         QueryTicket[]
   submission            Submission[]
   manualLeads           ManualLeads[]
   workflow              Workflow[]
@@ -52,6 +53,8 @@ model UserAuth {
   calender     Calender[]
   assignedTask Task[]        @relation("Task assignment")
   createdTask  Task[]        @relation("createdTask")
+  queryTickets QueryTicket[]
+  ticketchat   QueryTicketChat[]
 
   connectedApps AppConnection[]
 
@@ -271,6 +274,33 @@ model EmailLog {
 }
 
 
+model QueryTicket{
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        UserAuth @relation(fields: [userId], references: [id])
+  companyId   Int
+  company     Company  @relation(fields: [companyId], references: [id])
+  Ticketchat QueryTicketChat[]
+  subject     String
+  description String
+  status      String   @default("open") // open, in_progress, closed
+  priority    Priority
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+
+model QueryTicketChat{
+  id          Int      @id @default(autoincrement())
+  ticketId    Int
+  ticket      QueryTicket @relation(fields: [ticketId], references: [id])
+  senderId    Int
+  sender      UserAuth @relation(fields: [senderId], references: [id])
+  message     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 // App list
 
 model AppList {
@@ -402,6 +432,12 @@ enum CampaignStatus {
   RUNNING
   COMPLETED
   FAILED
+}
+
+enum CompanyStatus{
+  ACTIVE
+  INACTIVE
+  SUSPENDED
 }
 
 enum TaskStatus {

@@ -9,18 +9,18 @@ import {
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
-const CompanyStatusDonut = ({ totalCompanies }) => {
+const CompanyStatus = ({ companies }) => {
   // Count companies by status
-  const result = totalCompanies.reduce(
-    (acc, item) => {
-      const status = item.company?.status;
+  const result = companies.reduce(
+    (acc, com) => {
+      const status = com?.status;
       acc[status] = (acc[status] || 0) + 1;
       return acc;
     },
-    { active: 0, inactive: 0, suspended: 0 }
+    { ACTIVE: 0, INACTIVE: 0, SUSPENDED: 0 }
   );
 
-  const { active, inactive, suspended } = result;
+  const { ACTIVE, INACTIVE, SUSPENDED } = result;
 
   // Chart data
   const data = {
@@ -28,7 +28,7 @@ const CompanyStatusDonut = ({ totalCompanies }) => {
     datasets: [
       {
         label: "Companies",
-        data: [active, inactive, suspended],
+        data: [ACTIVE, INACTIVE, SUSPENDED],
         backgroundColor: ["#22c55e", "#facc15", "#ef4444"], // green, yellow, red
         borderColor: ["#16a34a", "#eab308", "#dc2626"],
         borderWidth: 2,
@@ -81,7 +81,7 @@ const CompanyStatusDonut = ({ totalCompanies }) => {
   {/* Center Text */}
   <div className="absolute text-center">
     <p className="text-xl font-bold text-gray-900">
-      {active + inactive + suspended}
+      {ACTIVE + INACTIVE + SUSPENDED}
     </p>
     <p className="text-gray-500 text-sm">Total</p>
   </div>
@@ -106,4 +106,4 @@ const CompanyStatusDonut = ({ totalCompanies }) => {
   );
 };
 
-export default CompanyStatusDonut;
+export default CompanyStatus;

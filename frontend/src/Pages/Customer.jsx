@@ -14,7 +14,7 @@ import ManualCustomers from '../components/ManualCustomers';
 import EditCustomer from '../components/Editcustomer';
 import EditManualCustomer from '../components/EditManualCustomer';
 import { set } from 'date-fns';
-const Customer = () => {
+const Customer = () => {   
     const [selectedCustomerType, setSelectedCustomerType] = useState("Workflow Customers");
     const [selectedCustomerId, setSelectedCustomerId] = useState(null);
     const [selectedManualCustomerId, setSelectedManualCustomerId] = useState(null);

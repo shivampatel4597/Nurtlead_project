@@ -2,6 +2,24 @@ const prisma = require("../config/prisma")
 
 
 const CompanyRepository = {
+async findAllCompanies() {
+    return prisma.company.findMany({
+        include:{
+            ownedBy:{
+                select:{
+                    email:true,
+                    details:{
+                          select: {
+              name: true
+            }
+                    }
+                }
+            }
+        }
+    });
+}
+
+    ,
     async findByEmail(email) {
         return prisma.company.findUnique({
             where: { email }

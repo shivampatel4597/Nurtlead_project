@@ -37,6 +37,7 @@ const company = require('./routes/frontend/company')
 const calendar = require('./routes/frontend/calendarRoutes')
 const ticket = require('./routes/frontend/ticketRoutes')
 const admin = require('./routes/frontend/adminRoutes')
+const superadmin = require('./routes/frontend/superadminRoutes')
 const announcement = require('./routes/frontend/announcementRoutes')
 
 const PORT = process.env.PORT || 3000;
@@ -81,6 +82,7 @@ app.use("/api/submission", authMiddleware, submissionRoute);
 app.use("/api/email",  emails);
 app.use("/api/leads", authMiddleware, leads);
 app.use("/api/adminDashboard", authMiddleware, admin);
+app.use("/api/superadminDashboard", authMiddleware, superadmin);
 app.use("/api/customers", authMiddleware, customers);
 app.use("/api/manual_customers", authMiddleware, manualCustomerRoutes);
 app.use("/api/users", authMiddleware, user);
@@ -89,7 +91,7 @@ app.use("/api/workflows", workflowRoutes);
 app.use("/api/manual_leads", authMiddleware, manualLeadRoutes);
 app.use("/api/task", authMiddleware, task);
 app.use("/api/calendar", authMiddleware, calendar);
-app.use("/api/company", company);
+app.use("/api/company", authMiddleware, company);
 app.use("/api/ticket", authMiddleware, ticket);
 app.use("/api/announcement", authMiddleware, announcement);
 
