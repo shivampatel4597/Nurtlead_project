@@ -11,7 +11,8 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 
 const CompanyStatus = ({ companies }) => {
   // Count companies by status
-  const result = companies.reduce(
+  const company = Array.isArray(companies)? companies:[]
+  const result = company.reduce(
     (acc, com) => {
       const status = com?.status;
       acc[status] = (acc[status] || 0) + 1;
