@@ -70,7 +70,7 @@ const RecentCompanies = ({companies}) => {
 
   // Initialize table
   const table = useReactTable({
-    data: companies,
+    data: Array.isArray(companies)? companies:[],
     columns,
     state: { pagination },
     onPaginationChange: setPagination,
