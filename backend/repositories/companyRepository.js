@@ -2,22 +2,22 @@ const prisma = require("../config/prisma")
 
 
 const CompanyRepository = {
-async findAllCompanies() {
-    return prisma.company.findMany({
-        include:{
-            ownedBy:{
-                select:{
-                    email:true,
-                    details:{
-                          select: {
-              name: true
-            }
+    async findAllCompanies() {
+        return prisma.company.findMany({
+            include: {
+                ownedBy: {
+                    select: {
+                        email: true,
+                        details: {
+                            select: {
+                                name: true
+                            }
+                        }
                     }
                 }
             }
-        }
-    });
-}
+        });
+    }
 
     ,
     async findByEmail(email) {
@@ -45,7 +45,7 @@ async findAllCompanies() {
         })
 
     },
-// ------------company workflow leads and manual leads ----------------
+    // ------------company workflow leads and manual leads ----------------
     async companyLeads({ companyId }) {
 
         return prisma.company.findUnique({
@@ -117,7 +117,7 @@ async findAllCompanies() {
         })
     },
 
-// ----------company workflow customers and manual customers--------------
+    // ----------company workflow customers and manual customers--------------
     async companyCustomers({ companyId }) {
 
         return prisma.company.findUnique({
@@ -125,7 +125,7 @@ async findAllCompanies() {
             include: { customers: true }
         })
     },
-     async company_ManualCustomers({ companyId }) {
+    async company_ManualCustomers({ companyId }) {
 
         return prisma.company.findUnique({
             where: { id: companyId },

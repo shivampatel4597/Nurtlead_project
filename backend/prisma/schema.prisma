@@ -25,6 +25,7 @@ model Company {
   queryTickets         QueryTicket[]
   submission            Submission[]
   manualLeads           ManualLeads[]
+  vefiedEmails  VerifiedEmail[]
   workflow              Workflow[]
   manual_leads_category ManualLeadCategory[]
   emailCampaign         EmailCampaign[]
@@ -83,6 +84,8 @@ model UserDetails {
   updatedAt     DateTime @updatedAt
   user          UserAuth @relation(fields: [userId], references: [id])
 }
+
+
 
 model Leads {
   id           Int       @id @default(autoincrement())
@@ -215,6 +218,7 @@ model EmailCampaign {
   title           String
   totalMails     Int?
   emailTemplateId Int?
+  emailFrom    String?
   emailTemplate   EmailTemplate? @relation(fields: [emailTemplateId], references: [id])
   status          CampaignStatus @default(DRAFT)
   campaignEmails  CampaignEmail[]
@@ -258,6 +262,19 @@ model EmailTemplate {
   emailCampaigns EmailCampaign[]
 }
 
+model VerifiedEmail {
+  id          Int      @id @default(autoincrement())
+  companyId   Int
+  email       String
+  isVerified  Boolean  @default(false)
+  company     Company  @relation(fields: [companyId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([companyId, email])
+}
+
+
 model EmailLog {
   id          Int      @id @default(autoincrement())
   messageId   String?  // SES messageId for correlating events
@@ -281,10 +298,11 @@ model QueryTicket{
   companyId   Int
   company     Company  @relation(fields: [companyId], references: [id])
   Ticketchat QueryTicketChat[]
+  ticketNo    String
   subject     String
   description String
-  status      String   @default("open") // open, in_progress, closed
-  priority    Priority
+  type        TicketType
+  status      TicketStatus   @default(OPEN) 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -426,6 +444,20 @@ model ManualLeadsFieldMappingsConfig {
   updatedAt DateTime @updatedAt
 }
 
+
+
+enum TicketType{
+  FEATURE
+  ISSUE
+  QUESTION
+}
+
+enum TicketStatus{
+  OPEN
+  CLOSED
+  RESOLVED
+  INPROGRESS
+}
 enum CampaignStatus {
   DRAFT
   SCHEDULED
@@ -457,6 +489,7 @@ enum SubmissionPriority {
   MEDIUM
   LOW
 }
+
 
 enum CustomerStatus {
   INACTIVE

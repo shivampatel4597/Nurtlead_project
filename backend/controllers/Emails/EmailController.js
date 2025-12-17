@@ -22,6 +22,53 @@ const EmailController = {
     }
   },
 
+  async verifyEmail_req(req, res) {
+    try {
+      const userId = Number(req.user.id)
+      const {email} = req.body
+      const result = await EmailService.ses_email_verification_request({ userId, email })
+      res.status(200).json({
+        success: true,
+        result
+     
+      })
+
+    } catch (error) {
+      console.error("error verifiying mail:", error);
+      res.status(500).json({ error: "Email verification failed" });
+    }
+  },
+
+    async fetchVerifiedMails(req, res) {
+    try {
+      const userId = Number(req.user.id)
+      const result = await EmailService.companyVerifiedMails({ userId })
+      res.json({
+        success: true,
+        result
+      })
+
+    } catch (error) {
+      console.error("error verifiying mail status:", error);
+      res.status(500).json({ error: "Email status verification failed" });
+    }
+  },
+    async verifyEmail_status(req, res) {
+    try {
+      const userId = Number(req.user.id)
+      const {email} = req.body
+      const result = await EmailService.ses_email_verification_status({ userId, email })
+      res.json({
+        success: true,
+        result
+      })
+
+    } catch (error) {
+      console.error("error verifiying mail status:", error);
+      res.status(500).json({ error: "Email status verification failed" });
+    }
+  },
+
   async editEmailCampaign(req, res) {
     try {
       console.log("reaching here")
@@ -33,7 +80,7 @@ const EmailController = {
         return res.status(400).json({ error: "Missing fields" });
       }
 
-      const result = await EmailService.editEmailCampaign({userId, emailTemplateId:templateId, campaignId:Number(campaignId)});
+      const result = await EmailService.editEmailCampaign({ userId, emailTemplateId: templateId, campaignId: Number(campaignId) });
       res.json({ success: true, result });
 
     } catch (err) {
@@ -185,23 +232,23 @@ const EmailController = {
       res.status(500).json({ error: "Email sending failed" });
     }
   },
-async BulkEmails_SesNotificationsLogs(req, res) {
+  async BulkEmails_SesNotificationsLogs(req, res) {
 
-  console.log("Header:", req.headers["x-amz-sns-message-type"]);
+    console.log("Header:", req.headers["x-amz-sns-message-type"]);
 
 
-  const messageType =
-    req.headers["x-amz-sns-message-type"] 
+    const messageType =
+      req.headers["x-amz-sns-message-type"]
 
-  const payload = req.body;
+    const payload = req.body;
 
-  const result = await EmailService.handleBulkEmail_logs({
-    messageType,
-    payload,
-  });
+    const result = await EmailService.handleBulkEmail_logs({
+      messageType,
+      payload,
+    });
 
-  return res.status(200).json(result);
-}
+    return res.status(200).json(result);
+  }
 
 
 }

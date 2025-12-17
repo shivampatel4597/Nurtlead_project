@@ -4,10 +4,15 @@ const emailRepository = require('../repositories/emailRepository')
 const LeadsService = require("../services/leadsService")
 const ManualLeadsService = require("../services/manualLeadsService")
 const SubmissionService = require("../services/submissionService")
-const ManualCustomer_Service = require("../services/manualCustomerService") 
+const ManualCustomer_Service = require("../services/manualCustomerService")
 const { htmlToText } = require("html-to-text");
 const CustomerService = require('./customerService');
 const axios = require('axios');
+const sesClient = require('../config/sesclient')
+const { VerifyEmailIdentityCommand, GetIdentityVerificationAttributesCommand } = require('@aws-sdk/client-ses');
+const { STSClient, GetCallerIdentityCommand } = require("@aws-sdk/client-sts");
+
+
 const EmailServices = {
   async createEmailCampaign(userId, title) {
 
@@ -73,7 +78,7 @@ const EmailServices = {
     }
 
   },
-   async updateEmailTemplate(userId, html, design, templateId) {
+  async updateEmailTemplate(userId, html, design, templateId) {
 
 
 
@@ -83,7 +88,7 @@ const EmailServices = {
       if (!User) throw new Error("User not found");
 
       const templateDetails = {
-       html, design, 
+        html, design,
       }
 
       const template = await emailRepository.updateEmailTemplate(templateDetails, templateId)
@@ -114,6 +119,23 @@ const EmailServices = {
 
   },
 
+    async companyVerifiedMails({ userId }) {
+    try {
+
+
+      const User = await UserAuthRepository.findById(userId);
+      if (!User) throw new Error("User not found");
+
+      const emailList = await emailRepository.companyVerifiedMails({ companyId: User.companyId })
+
+      return emailList
+
+    } catch (error) {
+      console.error("Error fetching verified emails:", error.message);
+      throw new Error(error.message || "Failed to fetch verified emails");
+    }
+
+  },
   async getCompanyEmailTemplates({ userId }) {
     try {
 
@@ -135,195 +157,196 @@ const EmailServices = {
 
   },
 
-async sendBulkEmails(payload) {
-  // console.log("PAYLOAD =>", payload)
+  async sendBulkEmails(payload) {
+    // console.log("PAYLOAD =>", payload)
 
-  try {
-    // ----------------- TEMPLATE -----------------
-    const template = await emailRepository.findEmailTemplate_ById({
-      templateId: Number(payload.templateId),
-    });
 
-    if (!template) throw new Error("Email template not found");
+    console.log(payload)
+    return
 
-    const emailFormat = {
-      subject: payload.subject,
-      htmlTemplate: template.html,
-      plainText: htmlToText(template.html),
-    };
+    try {
+      // ----------------- TEMPLATE -----------------
+      const template = await emailRepository.findEmailTemplate_ById({
+        templateId: Number(payload.templateId),
+      });
 
-    // ----------------- EXTRACT EMAILS -----------------
-    let emails = [];
-    const category = payload.data;
+      if (!template) throw new Error("Email template not found");
 
-    switch (payload.categoryType) {
+      const emailFormat = {
+        subject: payload.subject,
+        htmlTemplate: template.html,
+        plainText: htmlToText(template.html),
+      };
 
-      // ---------------- SUBMISSIONS ----------------
-      case "Workflow_Submission_Category": {
-        if (category.id === "all") {
-          const { submission } =
-            await SubmissionService.GetAllWorkflow_Submissions({
+      // ----------------- EXTRACT EMAILS -----------------
+      let emails = [];
+      const category = payload.data;
+
+      switch (payload.categoryType) {
+
+        // ---------------- SUBMISSIONS ----------------
+        case "Workflow_Submission_Category": {
+          if (category.id === "all") {
+            const { submission } =
+              await SubmissionService.GetAllWorkflow_Submissions({
+                companyId: payload.companyId,
+              });
+
+            emails = submission?.map(s => s.payload.email).filter(Boolean);
+          } else {
+            const { companySubmission } =
+              await SubmissionService.getWorkflowSubmissions({
+                workflowId: Number(category.id),
+                companyId: Number(payload.companyId),
+              });
+
+            emails = companySubmission?.map(s => s.payload.email).filter(Boolean);
+          }
+          break;
+        }
+
+        // ---------------- WORKFLOW LEADS ----------------
+        case "Workflow_Lead_Category": {
+          if (category.id === "all") {
+            const { leads } = await LeadsService.GetAllWorkflow_Leads({
               companyId: payload.companyId,
             });
 
-          emails = submission?.map(s => s.payload.email).filter(Boolean);
-        } else {
-          const { companySubmission } =
-            await SubmissionService.getWorkflowSubmissions({
-              workflowId: Number(category.id),
-              companyId: Number(payload.companyId),
+            emails = leads?.map(l => l.payload.email).filter(Boolean);
+          } else {
+            const { companyLeads } =
+              await LeadsService.getWorkflowLeads({
+                workflowId: Number(category.id),
+                companyId: Number(payload.companyId),
+              });
+
+            emails = companyLeads?.map(l => l.payload.email).filter(Boolean);
+          }
+          break;
+        }
+
+        // ---------------- MANUAL LEADS ----------------
+        case "Manual_Lead_Category": {
+          if (category.id === "all") {
+            const { manualLeads } = await ManualLeadsService.GetAllManual_Leads({
+              companyId: payload.companyId,
             });
 
-          emails = companySubmission?.map(s => s.payload.email).filter(Boolean);
+            emails = manualLeads?.map(l => l.payload.email).filter(Boolean);
+          } else {
+            const { companyManualLeads } =
+              await ManualLeadsService.getManualCategory_Leads({
+                manualLeadCategoryId: Number(category.id),
+                companyId: Number(payload.companyId),
+              });
+
+            emails = companyManualLeads?.map(l => l.payload.email).filter(Boolean);
+          }
+          break;
         }
-        break;
+
+        // ---------------- WORKFLOW CUSTOMERS ----------------
+        case "Workflow_Customer_Category": {
+          if (category.id === "all") {
+            const { customers } =
+              await CustomerService.GetAllWorkflow_Customers({
+                companyId: payload.companyId,
+              });
+
+            emails = customers.map(c => c.payload.email).filter(Boolean);
+          } else {
+            const { companyCustomers } =
+              await CustomerService.getWorkflowCustomers({
+                workflowId: Number(category.id),
+                companyId: Number(payload.companyId),
+              });
+
+            emails = companyCustomers.map(c => c.payload.email).filter(Boolean);
+          }
+          break;
+        }
+
+        // ---------------- MANUAL CUSTOMERS ----------------
+        case "Manual_Customer_Category": {
+          if (category.id === "all") {
+            const { manualCustomers } = await ManualCustomer_Service.GetAllManual_Customers({
+              companyId: payload.companyId,
+            });
+
+            emails = manualCustomers?.map(c => c.payload.email).filter(Boolean);
+          } else {
+            const { Manual_Customers } =
+              await ManualCustomer_Service.getManualCustomers({
+                manualLeadCategoryId: Number(category.id),
+                companyId: Number(payload.companyId),
+              });
+
+            emails = Manual_Customers?.map(c => c.payload.email).filter(Boolean);
+          }
+          break;
+        }
+
+        default:
+          throw new Error(`Invalid categoryType: ${payload.categoryType}`);
       }
 
-      // ---------------- WORKFLOW LEADS ----------------
-      case "Workflow_Lead_Category": {
-        if (category.id === "all") {
-          const {leads} = await LeadsService.GetAllWorkflow_Leads({
-            companyId: payload.companyId,
-          });
+      // console.log("EMAILS =>", emails);
 
-          emails = leads?.map(l => l.payload.email).filter(Boolean);
-        } else {
-          const { companyLeads } =
-            await LeadsService.getWorkflowLeads({
-              workflowId: Number(category.id),
-              companyId: Number(payload.companyId),
-            });
-
-          emails = companyLeads?.map(l => l.payload.email).filter(Boolean);
-        }
-        break;
+      // ----------------- VALIDATION -----------------
+      if (!emails || emails.length === 0) {
+        throw new Error("No emails found to send.");
       }
 
-      // ---------------- MANUAL LEADS ----------------
-      case "Manual_Lead_Category": {
-        if (category.id === "all") {
-          const {manualLeads} = await ManualLeadsService.GetAllManual_Leads({
-            companyId: payload.companyId,
-          });
-
-          emails = manualLeads?.map(l => l.payload.email).filter(Boolean);
-        } else {
-          const {companyManualLeads} =
-            await ManualLeadsService.getManualCategory_Leads({
-              manualLeadCategoryId: Number(category.id),
-              companyId: Number(payload.companyId),
-            });
-
-          emails = companyManualLeads?.map(l => l.payload.email).filter(Boolean);
-        }
-        break;
-      }
-
-      // ---------------- WORKFLOW CUSTOMERS ----------------
-      case "Workflow_Customer_Category": {
-        if (category.id === "all") {
-          const { customers } =
-            await CustomerService.GetAllWorkflow_Customers({
-              companyId: payload.companyId, 
-            });
-
-          emails = customers.map(c => c.payload.email).filter(Boolean);
-        } else {
-          const { companyCustomers } =
-            await CustomerService.getWorkflowCustomers({
-              workflowId: Number(category.id),
-              companyId: Number(payload.companyId),
-            });
-
-          emails = companyCustomers.map(c => c.payload.email).filter(Boolean);
-        }
-        break;
-      }
-
-      // ---------------- MANUAL CUSTOMERS ----------------
-      case "Manual_Customer_Category": {
-        if (category.id === "all") {
-          const {manualCustomers} = await ManualCustomer_Service.GetAllManual_Customers ({
-            companyId: payload.companyId,
-          });
-
-          emails = manualCustomers?.map(c => c.payload.email).filter(Boolean);
-        } else {
-          const {Manual_Customers} =
-            await ManualCustomer_Service.getManualCustomers({
-              manualLeadCategoryId: Number(category.id),
-              companyId: Number(payload.companyId),
-            });
-
-          emails = Manual_Customers?.map(c => c.payload.email).filter(Boolean);
-        }
-        break;
-      }
-
-      default:
-        throw new Error(`Invalid categoryType: ${payload.categoryType}`);
-    }
-
-    // console.log("EMAILS =>", emails);
-
-    // ----------------- VALIDATION -----------------
-    if (!emails || emails.length === 0) {
-      throw new Error("No emails found to send.");
-    }
-
-    // ----------------- CAMPAIGN STATUS -----------------
-    await emailRepository.updateCampaign({
-      campaignId: payload.campaignId,
-      data: { status: "RUNNING" }
-    });
-
-    // ----------------- QUEUE EMAILS -----------------
-    for (const email of emails) {
-      await emailRepository.CampaignEmail({
+      // ----------------- CAMPAIGN STATUS -----------------
+      await emailRepository.updateCampaign({
         campaignId: payload.campaignId,
-        email,
-        status: "queued"
+        data: { status: "RUNNING", emailFrom:payload.fromEmail }
       });
 
-      await emailQueue.add(
-        "sendEmail",
-        {
+      // ----------------- QUEUE EMAILS -----------------
+      for (const email of emails) {
+        await emailRepository.CampaignEmail({
           campaignId: payload.campaignId,
-          companyId: payload.companyId,
           email,
-          subject: emailFormat.subject,
-          htmlTemplate: emailFormat.htmlTemplate,
-          plainText: emailFormat.plainText,
-        },
-        {
-          attempts: 5,
-          backoff: { type: "exponential", delay: 5000 },
-          removeOnComplete: true,
-          removeOnFail: false,
-        }
-      );
+          status: "queued"
+        });
+
+        await emailQueue.add(
+          "sendEmail",
+          {
+            campaignId: payload.campaignId,
+            companyId: payload.companyId,
+            fromEmail:payload.fromEmail,
+            email,
+            subject: emailFormat.subject,
+            htmlTemplate: emailFormat.htmlTemplate,
+            plainText: emailFormat.plainText,
+          },
+          {
+            attempts: 5,
+            backoff: { type: "exponential", delay: 5000 },
+            removeOnComplete: true,
+            removeOnFail: false,
+          }
+        );
+      }
+
+      await emailRepository.updateCampaign({
+        campaignId: payload.campaignId,
+        data: { totalMails: emails.length }
+      });
+
+      return {
+        success: true,
+        message: `${emails.length} emails added to queue.`,
+      };
+
+    } catch (error) {
+      console.error("Error in sendBulkEmails():", error);
+      throw error;
     }
-
-    await emailRepository.updateCampaign({
-      campaignId: payload.campaignId,
-      data: { totalMails: emails.length }
-    });
-
-    return {
-      success: true,
-      message: `${emails.length} emails added to queue.`,
-    };
-
-  } catch (error) {
-    console.error("Error in sendBulkEmails():", error);
-    throw error;
   }
-}
-
-,
-
-
-
+  ,
   async handleBulkEmail_logs({ messageType, payload }) {
     try {
 
@@ -391,7 +414,99 @@ async sendBulkEmails(payload) {
       console.error("❌ SNS ERROR:", error.message);
       return { status: "error", error: error.message };
     }
+  },
+
+ async ses_email_verification_request({ userId, email }) {
+  // 1️⃣ Validate user
+  const User = await UserAuthRepository.findById(userId);
+  if (!User) throw new Error("User not found");
+
+  // 2️⃣ Check existing state (optional but useful for message)
+  const existingMail = await emailRepository.existingVerifiedMail({
+    companyId: User.companyId,
+    email,
+  });
+
+  // 3️⃣ Already verified → return DB row
+  if (existingMail?.isVerified) {
+    return {
+      message: "Email already verified",
+      data: existingMail,
+    };
   }
+
+  // 4️⃣ Send SES verification email
+  const cmd = new VerifyEmailIdentityCommand({
+    EmailAddress: email,
+  });
+
+  const sesRes = await sesClient.send(cmd);
+
+  if (sesRes.$metadata.httpStatusCode !== 200) {
+    throw new Error("Failed to send verification email");
+  }
+
+  // 5️⃣ UPSERT → always returns DB row
+  const verifiedEmail = await emailRepository.sendEmailVerification({
+    companyId: User.companyId,
+    email,
+  });
+
+  return {
+    message: existingMail
+      ? "Verification email re-sent"
+      : "Verification email sent",
+    data: verifiedEmail,
+  };
+}
+
+  ,
+
+async ses_email_verification_status({ userId, email }) {
+  // 1️⃣ Validate user
+  const user = await UserAuthRepository.findById(userId);
+  if (!user) throw new Error("User not found");
+
+  // 2️⃣ Call SES
+  const cmd = new GetIdentityVerificationAttributesCommand({
+    Identities: [email],
+  });
+
+  const result = await sesClient.send(cmd);
+
+  // 3️⃣ Extract verification status safely
+  const verificationData =
+    result?.VerificationAttributes?.[email];
+
+  const status = verificationData?.VerificationStatus;
+
+
+  if (!status) {
+    return {
+      success: false,
+      message: "Email not found in SES",
+    };
+  }
+
+
+  let updatedMail;
+
+  // 4️⃣ If verified → ONE DB UPDATE
+  if (status === "Success") {
+    updatedMail = await emailRepository.updateVerifiedMail({
+      companyId: user.companyId,
+      email,
+    });
+  }
+
+  // 5️⃣ Clean response to frontend
+  return {
+    success: true,
+    email,
+    status,
+    updatedMail,
+  };
+}
 
 
 

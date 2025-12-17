@@ -5,6 +5,12 @@ const UserAuthRepository = {
         return prisma.userAuth.create({ data, include: { details: true }, })
     },
 
+       async findSuperadmin({ role }) {
+        return prisma.userAuth.findFirst({
+            where: { role }, include: { details: true, }
+        })
+    },
+
     async findByEmail({ email }) {
         return prisma.userAuth.findUnique({
             where: { email }, include: { details: true, }

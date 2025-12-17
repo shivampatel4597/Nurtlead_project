@@ -2,10 +2,11 @@ import React from 'react'
 import { useSelector } from 'react-redux'
 
 const View_ticket = ({showTicket, setShowTicket, selectedTicket}) => {
-  console.log(selectedTicket)
-  const tickets = useSelector(state => state.ticket.tickets)
-  const data = tickets.filter((ticket,index)=> ticket._id == selectedTicket)
-console.log(data)
+
+  const All_tickets = useSelector(state => state.ticket.tickets)
+
+  const ticket = All_tickets.find((ticket,index)=> ticket.id == Number(selectedTicket))
+// console.log(data)
 
   return (
   <>
@@ -18,8 +19,7 @@ console.log(data)
   {/* User Fields */}
 
 
-  {data && data.map((ticket, index) =>(
-       <div key={index} className="space-y-4">
+       <div className="space-y-4">
 
 
   
@@ -39,12 +39,12 @@ console.log(data)
      
       <div className="flex-1 border border-gray-700 rounded-lg p-4 shadow-sm bg-gray-50 text-black">
         <div className="text-sm text-gray-400 mb-1">Title</div>
-        <div className="text-lg font-semibold">{ticket.title}</div>
+        <div className="text-lg font-semibold">{ticket.subject}</div>
       </div>
 
        <div className="flex-1 border border-gray-700 rounded-lg p-4 shadow-sm bg-gray-50 text-black">
         <div className="text-sm text-gray-400 mb-1">Message</div>
-        <div className="text-lg font-semibold">{ticket.message}</div>
+        <div className="text-lg font-semibold">{ticket.description}</div>
       </div>
    
 
@@ -64,7 +64,7 @@ console.log(data)
 
   </div>
 
-  ))}
+
 
 </div>
   

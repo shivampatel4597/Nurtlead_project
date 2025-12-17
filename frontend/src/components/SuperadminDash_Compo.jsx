@@ -53,7 +53,7 @@ const SuperadminDash_Compo = ({userInfo}) => {
     {
       title: "Support Tickets",
       value: cards?.totalTickets || 0,
-      totalResolvedTickets: 5,
+      totalResolvedTickets: cards?.resolvedTickets,
       bg: "bg-yellow-500",
       borderColor: "border-yellow-500",
       icon: <Tickets size={68} color="white" />,
@@ -155,7 +155,7 @@ const SuperadminDash_Compo = ({userInfo}) => {
                           <p className="text-4xl font-bold text-black">{card.value}</p>
                           {/* {card.totalResolvedTickets} */}
                           <div>
-                            {card.totalResolvedTickets !== undefined && (<span className='text-sm text-green-500'>{card.totalResolvedTickets}  Reoslved Ticket</span>)}
+                            {card.totalResolvedTickets !== undefined && (<span className='text-md text-green-500'>{card.totalResolvedTickets}  Reoslved Ticket</span>)}
                           </div>
 
                         </div>

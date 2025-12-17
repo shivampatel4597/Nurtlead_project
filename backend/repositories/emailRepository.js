@@ -29,7 +29,60 @@ const emailRepository = {
         })
     },
 
-     async CampaignEmail({ campaignId, email, status }) {
+    
+    async companyVerifiedMails({ companyId}) {
+        return prisma.verifiedEmail.findMany({
+            where: {
+                companyId
+            }
+        })
+    },
+
+async sendEmailVerification({ companyId, email }) {
+  return prisma.verifiedEmail.upsert({
+    where: {
+      companyId_email: {
+        companyId,
+        email,
+      },
+    },
+    update: {
+      // do nothing, but touch updatedAt
+    },
+    create: {
+      companyId,
+      email,
+      isVerified: false,
+    },
+  });
+}
+,
+async existingVerifiedMail({ companyId, email }) {
+  return prisma.verifiedEmail.findUnique({
+    where: {
+      companyId_email: {
+        companyId,
+        email,
+      },
+    }
+  });
+},
+
+async updateVerifiedMail({ companyId, email }) {
+  return prisma.verifiedEmail.update({
+    where: {
+      companyId_email: {
+        companyId,
+        email,
+      },
+    },
+    data: {
+      isVerified: true,
+    },
+  });
+},
+
+     async CampaignEmail({ campaignId, email, status }){
         return prisma.campaignEmail.create({
             data: {
                 campaignId, email, status

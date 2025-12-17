@@ -16,6 +16,7 @@
   "license": "ISC",
   "dependencies": {
     "@aws-sdk/client-ses": "^3.929.0",
+    "@aws-sdk/client-sts": "^3.952.0",
     "@img/colour": "^1.0.0",
     "@prisma/client": "^5.22.0",
     "axios": "^1.13.2",

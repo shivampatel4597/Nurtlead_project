@@ -16,13 +16,13 @@ const Add_ticket = ({ showRightSidebar, setShowRightSidebar }) => {
  const { register, handleSubmit, control, reset } = useForm()
 
   const onSubmit = async(payload) => {
-    console.log('Form Data:', payload)
+    // console.log('Form Data:', payload)
     
    
    setShowRightSidebar(false)
      const result =    await dispatch(createTicket(payload))  
    dispatch(fetchTicket())
-     console.log(result)
+   
 if(createTicket.fulfilled.match(result)){
    
  toast.success(result.payload.message)
@@ -46,11 +46,11 @@ if(createTicket.fulfilled.match(result)){
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {/* Title */}
           <div className="flex flex-col rounded-lg py-2 px-1  ">
-            <label htmlFor="title" className="text-md text-gray-400 mb-1">Title <span className='text-red-600'>*</span></label>
+            <label htmlFor="title" className="text-md text-gray-400 mb-1">Subject <span className='text-red-600'>*</span></label>
             <div className='border-1 border-gray-500 rounded-md px-2 py-1 '>
               <input
-                {...register('title')}
-                id="title"
+                {...register('subject')}
+                id="subject"
                 type="text"
                 className="w-full text-lg text-black focus:outline-none"
                 placeholder="Write your task"
@@ -74,9 +74,9 @@ if(createTicket.fulfilled.match(result)){
                   className="w-full text-lg py-1 text-black bg-white focus:outline-none cursor-pointer"
                 >
                   <option value="">Select...</option>
-                  <option value="Feature Request">Feature Request</option>
-                  <option value="Issue">Issue</option>
-                  <option value="Question">Question</option>
+                  <option value="FEATURE">Feature Request</option>
+                  <option value="ISSUE">Issue</option>
+                  <option value="QUESTION">Question</option>
                 </select>
               </div>
             
@@ -85,10 +85,10 @@ if(createTicket.fulfilled.match(result)){
 
 {/* description box */}
 <div  className="flex flex-col rounded-lg py-2 px-1 ">
-    <label htmlFor="message" className="text-md text-gray-400 mb-1">Message <span className='text-red-600'>*</span></label>
+    <label htmlFor="description" className="text-md text-gray-400 mb-1">Describe <span className='text-red-600'>*</span></label>
     
-    <textarea id="message" rows={4} placeholder='write your message here...' className='text-black   border-1 border-gray-500 rounded-md px-2 py-1 '
-    {...register('message')}
+    <textarea id="description" rows={4} placeholder='write your message here...' className='text-black   border-1 border-gray-500 rounded-md px-2 py-1 '
+    {...register('description')}
     
     >
 

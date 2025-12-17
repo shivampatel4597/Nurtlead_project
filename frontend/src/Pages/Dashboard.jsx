@@ -40,6 +40,7 @@ const Dashboard = () => {
 ) : (   
 
       <AdminDash_Compo
+      role={role}
        userInfo={userInfo}
       />
 

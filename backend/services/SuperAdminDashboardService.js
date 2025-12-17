@@ -24,6 +24,10 @@ const SuperAdmin_DashboardService = {
                 (company) => company.status === "ACTIVE"
             );
 
+             const totalResolved_tickets = totalTickets.filter(
+                (ticket) => ticket.status === "RESOLVED"
+            );
+
            
             const totalLeads = totalWorkflowLeads + totalManualLeads  + totalSubmissions;
           
@@ -34,7 +38,8 @@ const SuperAdmin_DashboardService = {
                 totalCompanies: totalcompanies.length,
                 totalActive_companies: totalActive_companies.length,
                 totalLeads,
-                totalTickets:totalTickets.length
+                totalTickets:totalTickets.length,
+                resolvedTickets:totalResolved_tickets.length
             };
             
 

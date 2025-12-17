@@ -246,7 +246,7 @@ const AdminDash_Compo = ({ role, userInfo }) => {
 
         {/* ----------------performance matrices */}
         <div className="mt-10 text-white w-full rounded-md bg-white border-1">
-          <h2 className="text-center lg:text-xl font-bold text-gray-800 mt-5">Performance Overview</h2>
+          <h2 className="text-center lg:text-xl font-bold text-gray-800 mt-5">Workflow Performance </h2>
           <div className="flex flex-col md:flex-row items-center justify-between py-2 px-6 ">
             <div className="w-full mb-2">
               <PerformanRangeSelector name="performance" onRangeChange={PerformanceRange_Change} />

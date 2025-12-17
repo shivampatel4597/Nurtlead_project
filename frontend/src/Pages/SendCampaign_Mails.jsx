@@ -24,6 +24,8 @@ import {
   SelectValue,
   SelectContent,
   SelectItem,
+  SelectGroup,
+  SelectLabel,
 } from "@/components/ui/select"
 import { useEffect, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
@@ -31,17 +33,19 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { fetchWorkflows } from "../redux/features/Workflow_Slice"
 import { fetchManual_LeadCategory } from "../redux/features/ManualLeadCategoryslice"
 import { sendBulkEmails } from "../redux/features/EmailSlice"
-
+import { fetchVerifiedMails } from "../redux/features/EmailSlice"
+import { toast } from 'react-toastify';
 
 const SendCampaign_Mails = () => {
   const dispatch = useDispatch()
   const { search } = useLocation()
   const user_info = useSelector(state => state.auth.user)
-const navigate = useNavigate()
+  const navigate = useNavigate()
   const query = new URLSearchParams(search)
   const templateId = query.get("templateId")
   const campaignId = Number(query.get("campaignId"))
-
+  const verifiedEmails = useSelector(state => state.email.verifiedEmails);
+  console.log(verifiedEmails)
   const emailCampaign = useSelector(state => state.email.campaign || [])
   const campaign = emailCampaign.find(c => c.id === campaignId)
 
@@ -59,9 +63,14 @@ const navigate = useNavigate()
   const [manualCustomerCategory, setManualCustomerCategory] = useState(null)
   const [workflowCustomerCategroy, setWorkflowCustomerCategory] = useState(null)
 
+  const [fromEmail, setFromEmail] = useState(null)
+  const [emailError, setEmailError] = useState("")
+
+
   useEffect(() => {
-    dispatch(fetchWorkflows())  
-    dispatch(fetchManual_LeadCategory())    
+    dispatch(fetchWorkflows())
+    dispatch(fetchManual_LeadCategory())
+    dispatch(fetchVerifiedMails());
   }, [dispatch])
 
   const tabSwitch = (value) => {
@@ -74,18 +83,69 @@ const navigate = useNavigate()
     setManualCustomerCategory(null)
   }
 
-const handleSubmitCampaign = async () => {
+ const handleSubmitCampaign = async () => {
   if (!campaign || !templateId) return;
 
+  // 🔴 From email validation
+  if (!fromEmail) {
+    setEmailError("Please select an email");
+    toast.error("Please select a from email");
+    return;
+  }
+
+  // 🔴 Category validation based on tab
+  if (activeTab === "submissions") {
+    if (!workflowSubmissionCategroy) {
+      toast.error("Please select a workflow submission category");
+      return;
+    }
+  }
+
+  if (activeTab === "leads") {
+    if (activeLeadFilter === "manual" && !manualLeadCategory) {
+      toast.error("Please select a manual lead category");
+      return;
+    }
+
+    if (activeLeadFilter === "workflow" && !workflowLeadCategroy) {
+      toast.error("Please select a workflow lead category");
+      return;
+    }
+
+    if (!activeLeadFilter) {
+      toast.error("Please select lead type (manual or workflow)");
+      return;
+    }
+  }
+
+  if (activeTab === "customers") {
+    if (activeLeadFilter === "manual" && !manualCustomerCategory) {
+      toast.error("Please select a manual customer category");
+      return;
+    }
+
+    if (activeLeadFilter === "workflow" && !workflowCustomerCategroy) {
+      toast.error("Please select a workflow customer category");
+      return;
+    }
+
+    if (!activeLeadFilter) {
+      toast.error("Please select customer type (manual or workflow)");
+      return;
+    }
+  }
+
+  // ✅ If all validations pass → send campaign
   const basePayload = {
     campaignId: campaign.id,
     subject: campaign.title,
     templateId,
+    fromEmail, // 👈 IMPORTANT (add this)
   };
 
-  let response; // ✅ SINGLE VARIABLE
-
   try {
+    let response;
+
     switch (activeTab) {
       case "submissions":
         response = await dispatch(
@@ -131,23 +191,18 @@ const handleSubmitCampaign = async () => {
           })
         ).unwrap();
         break;
-
-      default:
-        return;
     }
 
-    // ✅ ONE PLACE TO HANDLE SUCCESS
-if(response.success){
-   navigate("/email_campaign");
-}
- 
-
+    if (response?.success) {
+      toast.success("Campaign sent successfully");
+      navigate("/email_campaign");
+    }
   } catch (error) {
-    // ✅ ONE PLACE TO HANDLE ERROR
-    console.error("FAILED:", error);
-    alert("Failed to send campaign");
+    console.error(error);
+    toast.error("Failed to send campaign");
   }
 };
+
 
   return (
     <div className="w-full min-h-[80vh] flex items-start justify-center py-10">
@@ -175,7 +230,7 @@ if(response.success){
                   <Select onValueChange={(value) => {
                     setWorkflowSubmissionCategory({ id: value })
                   }}>
-                    <SelectTrigger className="w-3/4 cursor-pointer">
+                    <SelectTrigger className="w-full cursor-pointer">
                       <SelectValue placeholder="Select workflow" />
                     </SelectTrigger>
 
@@ -282,7 +337,7 @@ if(response.success){
                           setActiveLeadFilter("manual")
                         }}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Choose manual customer category" />
                         </SelectTrigger>
 
@@ -310,7 +365,7 @@ if(response.success){
                           setActiveLeadFilter("workflow")
                         }}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Choose workflow customer category" />
                         </SelectTrigger>
 
@@ -331,6 +386,31 @@ if(response.success){
             </Card>
           </TabsContent>
         </Tabs>
+        <hr className="my-10 border-t-2 border-gray-400" />
+        <h3>You have to select email</h3>
+        <Select
+        value= {fromEmail}
+        onValueChange={(value)=>{
+          setFromEmail(value)
+          setEmailError("")
+        }}
+        >
+          <SelectTrigger className={`w-full ${emailError ? "border-red-500 focus:ring-red-500" : ""}`}>
+            <SelectValue placeholder="Choose mail to send from" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Emails</SelectLabel>
+              {
+                verifiedEmails.length > 0 && verifiedEmails.map((item) => {
+                  return <SelectItem key={item.id} value={item.email}>{item.email}</SelectItem>
+                })
+              }
+
+
+            </SelectGroup>
+          </SelectContent>
+        </Select>
 
         <div className="w-full flex justify-end mt-4">
           <Button className="px-6 py-2" onClick={handleSubmitCampaign}>

@@ -7,7 +7,7 @@ export const menuItems ={
       { name: "Companies",path:"/registered_companies", icon: Handshake},
       //  { name: "Task Management", icon: ListChecks, children:[{name:"Create Task", path:"/create_task"}, {name:"Alloted Task", path:"/alloted_task"}]},
        
-       {name:"Tickets", path:"/tickets", icon: Tickets},
+       {name:"Tickets", path:"/support_ticket", icon: Tickets},
           {name:"Announcements", path:"/announcements", icon: Bell},
        { name: "Settings",path:"/settings", icon: Settings, children : [{name:"FAQ's", path:"/faq"}, ] }
   
@@ -16,7 +16,7 @@ export const menuItems ={
     
 
   admin:[
-    { name: "Dashboard", path:"/dashboard",  icon: Home},
+      { name: "Dashboard",  icon: Home, children : [{name:"Primary Dashboard", path:"/dashboard"}, {name:"Workflow Dashboard", path:"/workflow_dashboard"}]},
    
     { name: "Lead Manage", icon: Users,  children : [{name:"Leads", path:"/leads"},{name:"Customers", path:"/customers"}, {name:"Submissions", path:"/submission"}]},
 
@@ -27,16 +27,16 @@ export const menuItems ={
           //  {name:"Todo", path:"/manage_todo", icon: ListCheck},
     {name:"Calendar", path:"/calendar", icon: CalendarCheckIcon},
 
-        {name:"Email Campaign", path:"/email_campaign", icon: MailOpen},
+        {name:"Email Campaign", path:"/email_campaign", icon: MailOpen,  children : [ {name:"Campaigns", path:"/email_campaign"}, {name:"Verified Mails", path:"/verified_emails"}]},
         // { name: "Connectivity",path:"/connectivity", icon: Cable, children : [{name:"Email SMTP", path:"/smtp_setup"},{name:"Webhook", path:"/webhook_setup"}] },
-    { name: "Settings",path:"/settings", icon: Settings, children : [{name:"Support", path:"/support"},{name:"FAQ's", path:"/faq"}, {name:"set", path:"/set"}] }
+    { name: "Settings",path:"/settings", icon: Settings, children : [{name:"Support", path:"/support_ticket"},{name:"FAQ's", path:"/faq"}] }
     
 
   ],
 
   
   manager:[
-    { name: "Dashboard", path:"/dashboard",  icon: Home, },
+    { name: "Dashboard",  icon: Home, children : [{name:"Primary Dashboard", path:"/dashboard"}]},
    
     { name: "Lead Manage", icon: Users,  children : [{name:"Leads", path:"/leads"},{name:"Customers", path:"/customers"}, {name:"Submissions", path:"/submission"}]},
 
@@ -45,13 +45,13 @@ export const menuItems ={
       { name: "Task Manage", icon: ListChecks, children:[{name:"Create Task", path:"/create_task"}, {name:"Alloted Task", path:"alloted_task"}]},
       //  {name:"Todo", path:"/manage_todo", icon: ListCheck},
       {name:"Calendar", path:"/calendar", icon: CalendarCheckIcon},
- { name: "Settings",path:"/settings", icon: Settings, children : [{name:"Support", path:"/support"},{name:"FAQ's", path:"/faq"}, {name:"set", path:"/set"}] }
+ { name: "Settings",path:"/settings", icon: Settings, children : [{name:"Support", path:"/support_ticket"},{name:"FAQ's", path:"/faq"}] }
     
 
   ],
 
   employee:[
-    { name: "Dashboard", path:"/dashboard",  icon: Home, },
+    { name: "Dashboard",  icon: Home, children : [{name:"Primary Dashboard", path:"/dashboard"}]},
       { name: "Lead Manage", icon: Users,  children : [{name:"Leads", path:"/leads"},{name:"Customers", path:"/customers"}, {name:"Submissions", path:"/submission"}]},
    { name: "Task Manage", icon: ListChecks, children:[{name:"Create Task", path:"/create_task"}, {name:"Alloted Task", path:"alloted_task"}]},
     // {name:"Todo", path:"/manage_todo", icon: ListCheck},

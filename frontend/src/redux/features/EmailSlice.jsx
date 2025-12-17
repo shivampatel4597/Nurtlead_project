@@ -8,6 +8,18 @@ export const sendSingleEmails = createAsyncThunk("email/individuals", async ({ e
     return res.data
 })
 
+export const EmailVerify_Req = createAsyncThunk("email/send_verify_email", async ({ email }) => {
+
+    const res = await axiosInstance.post("/email/send_verify_email", { email })
+    return res.data
+})
+
+export const EmailVerify_Status = createAsyncThunk("email/check_verify_email_status", async ({ email }) => {
+
+    const res = await axiosInstance.post("/email/check_verify_email_status", { email })
+    return res.data
+})
+
 export const sendBulkEmails = createAsyncThunk("email/bulkemail", async (payload) => {
     console.log(payload)
     const res = await axiosInstance.post("/email/send_bulk_emails", payload)
@@ -59,6 +71,21 @@ export const fetchEmailTemplates = createAsyncThunk(
     }
 );
 
+export const fetchVerifiedMails = createAsyncThunk(
+    'email/verified_mails',
+    async (_, { rejectWithValue }) => {
+        try {
+
+
+            const response = await axiosInstance.get('email/verified_mails');
+
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(error.response?.data || 'Failed to fetch verified emails');
+        }
+    }
+);
+
 export const createEmailTemplate = createAsyncThunk("email/create_email_template", async ({ html, design, templateName }) => {
 
     const res = await axiosInstance.post("email/create_email_template", { html, design, templateName })
@@ -79,7 +106,9 @@ const emailSlice = createSlice({
     initialState: {
         loading: false,
         error: null,
+        verifiedEmails: [],
         campaign: [],
+
         emailTemplates: [],
 
     },
@@ -98,6 +127,81 @@ const emailSlice = createSlice({
                 state.campaign.push(action.payload.result)
             })
             .addCase(createEmailCampaign.rejected, (state, action) => {
+                state.loading = false
+                state.error = action.error.message
+            })
+
+            .addCase(fetchVerifiedMails.pending, (state) => {
+                state.loading = true
+            })
+            .addCase(fetchVerifiedMails.fulfilled, (state, action) => {
+                state.loading = false
+                state.verifiedEmails = action.payload.result
+            })
+            .addCase(fetchVerifiedMails.rejected, (state, action) => {
+                state.loading = false
+                state.error = action.error.message
+            })
+
+            //    for email verification ses
+            .addCase(EmailVerify_Req.pending, (state) => {
+                state.loading = true
+            })
+            .addCase(EmailVerify_Req.fulfilled, (state, action) => {
+                state.loading = false;
+
+                const newEmail = action?.payload?.result?.data;
+                if (!newEmail) return;
+
+                // Ensure array exists
+                const existingEmails = state.verifiedEmails || [];
+
+                // 🔍 Check duplicate (by email string or id)
+                const alreadyExists = existingEmails.some(
+                    (item) => item.email === newEmail.email
+                );
+
+                if (alreadyExists) return;
+
+                state.verifiedEmails = [...existingEmails, newEmail];
+            })
+
+            .addCase(EmailVerify_Req.rejected, (state, action) => {
+                state.loading = false
+                state.error = action.error.message
+            })
+
+
+            //    for email verification status
+            .addCase(EmailVerify_Status.pending, (state) => {
+                state.loading = true
+            })
+            .addCase(EmailVerify_Status.fulfilled, (state, action) => {
+                state.loading = false;
+                console.log(action.payload)
+                if(action?.payload?.result?.status === "Success"){
+                    const result = action?.payload?.result.updatedMail;
+                console.log(result)
+
+                // Ensure array exists
+                const existingEmails = state.verifiedEmails || [];
+
+                // 🔍 Check duplicate (by email string or id)
+                const emailIndex = existingEmails.findIndex(
+                    (item) => item.email === result.email
+                );
+
+                if (emailIndex !== -1) {
+                    state.verifiedEmails[emailIndex] = result;
+                }
+
+                }
+
+                
+               
+            })
+
+            .addCase(EmailVerify_Status.rejected, (state, action) => {
                 state.loading = false
                 state.error = action.error.message
             })

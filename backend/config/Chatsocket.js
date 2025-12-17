@@ -1,37 +1,39 @@
-const create_ticketChat = require("../models/chatMessage");
-const Ticket = require("../models/ticketModel")
+const TicketService = require("../services/ticketServices");
 
 const Chatsocket = (socket) => {
 
+  // 🔹 Join ticket room
+  socket.on("ticket_chat_room", (ticketId) => {
+    if (!ticketId) return;
 
- // Join a chatroom (based on ticketId or room name)
-        socket.on("joinRoom", (ticketId) => {   
-          socket.join(ticketId);
-        });
-      
-        // Listen for new chat messages
-        socket.on("chatMessage", async({ ticketId,  chatMessage, sender, image, name, role, sentAt }) => { 
-          try{
-            const ticketActivity  = await Ticket.findByIdAndUpdate(ticketId, {lastActivity:new Date(), status:"Open"})
-    const newMsg = await create_ticketChat.create({ticketId, chatMessage, sender})
-    
-          
-          // Broadcast to everyone in the room except sender
-          socket.to(ticketId).emit("newMessage", {
-            ticketId,  chatMessage, sender, name, role, sentAt,  image
-          });
-          }catch(err){
-    console.error("Failed to save message:", err);
-          socket.emit('errorMessage', 'Failed to send message');
-          }
-    
-    
-    
-    
-        });
+    socket.join(String(ticketId));
+    console.log(`📌 Socket ${socket.id} joined room ${ticketId}`);
+  });
 
+  // 🔹 Listen for incoming chat message
+  socket.on("chatMessage", async (data) => {
+    try {
+      const { ticketId, senderId, message } = data;
 
-    
+      if (!ticketId || !senderId || !message) return;
 
-}
-module.exports = Chatsocket
+      // 👉 Call service (DB save + broadcast happens there)
+      await TicketService.Ticket_chats({
+        ticketId,
+        senderId,
+        message,
+      });
+
+    } catch (error) {
+      console.error("❌ chatMessage error:", error.message);
+      socket.emit("errorMessage", "Failed to send message");
+    }
+  });
+
+  // 🔹 Disconnect
+  socket.on("disconnect", () => {
+    console.log(`❌ Socket disconnected: ${socket.id}`);
+  });
+};
+
+module.exports = Chatsocket;

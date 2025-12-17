@@ -14,29 +14,34 @@ export const createTicket = createAsyncThunk("ticket/create_ticket", async (payl
 
 // Fetch All Tickets
 export const fetchTicket = createAsyncThunk("tickets/fetch_ticket", async (_, { rejectWithValue }) => {
+
+  console.log("hitting fetch ticket")
   try {
     const res = await axiosInstance.get("/ticket");
+    console.log(res.data)
     return res.data;
   } catch (err) {
     return rejectWithValue(err.response.data);
   }
 });
 
-export const fetchTicketChat = createAsyncThunk("tickets/fetch_ticketChat", async(ticketId, {rejectWithValue})=>{
-  try{
+export const fetchTicketChat = createAsyncThunk("tickets/fetch_ticketChat", async (ticketId, { rejectWithValue }) => {
+  try {
+  
     const res = await axiosInstance.get(`/ticket/${ticketId}`)
+    console.log(res.data)
     return res.data
 
-  }catch(err){
-   return rejectWithValue(err.response.data)
+  } catch (err) {
+    return rejectWithValue(err.response.data)
   }
 })
 
 // Update Ticket
 export const updateTicket = createAsyncThunk("tickets/updateTicket", async ({ update, ticketId }, { rejectWithValue }) => {
   try {
- console.log(update, ticketId)
-    const res = await axiosInstance.put(`/ticket/${ticketId}`, {update});
+    console.log(update, ticketId)
+    const res = await axiosInstance.put(`/ticket/${ticketId}`, { update });
     return res.data;
   } catch (err) {
     return rejectWithValue(err.response.data);
@@ -47,7 +52,7 @@ const ticketSlice = createSlice({
   name: "ticket",
   initialState: {
     tickets: [],
-    ticketChats:[],
+    ticketChats: [],
     loading: false,
     error: null,
   },
@@ -61,7 +66,7 @@ const ticketSlice = createSlice({
       })
       .addCase(fetchTicket.fulfilled, (state, action) => {
         state.loading = false;
-        state.tickets = action.payload; // assuming action.payload is an array of tickets
+        state.tickets = action.payload.result; // assuming action.payload is an array of tickets
       })
       .addCase(fetchTicket.rejected, (state, action) => {
         state.loading = false;
@@ -75,8 +80,8 @@ const ticketSlice = createSlice({
       })
       .addCase(createTicket.fulfilled, (state, action) => {
         state.loading = false;
-        console.log(action.payload)
-        state.tickets.push(action.payload); // assuming payload is the newly created ticket
+
+        state.tickets.push(action.payload.result);
         console.log(state.tickets)
       })
       .addCase(createTicket.rejected, (state, action) => {
@@ -86,16 +91,16 @@ const ticketSlice = createSlice({
 
 
       // getTicketChat
-       .addCase(fetchTicketChat.pending, (state) => {
+      .addCase(fetchTicketChat.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchTicketChat.fulfilled, (state, action) => {
         state.loading = false;
-        console.log(action.payload)
-        state.ticketChats = action.payload; // assuming payload is the newly created ticket
-        console.log(state.ticketChats)
-        
+
+        state.ticketChats = action.payload.result; // assuming payload is the newly created ticket
+
+
       })
       .addCase(fetchTicketChat.rejected, (state, action) => {
         state.loading = false;
@@ -109,9 +114,9 @@ const ticketSlice = createSlice({
       })
       .addCase(updateTicket.fulfilled, (state, action) => {
         state.loading = false;
-        const updated = action.payload.updatedTicket;
-        console.log(updated)
-        const index = state.tickets.findIndex((t) => t._id === updated._id);
+        const updated = action.payload.result;
+        // console.log(updated)
+        const index = state.tickets.findIndex((t) => t.id === updated.id);
         if (index !== -1) {
           state.tickets[index] = updated;
         }

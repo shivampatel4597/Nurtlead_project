@@ -50,7 +50,7 @@ const CreateNewPassword = lazy(() => import("./Pages/CreateNewPassword"));
 const SendResetPasswordMail = lazy(() => import("./Pages/SendResetPasswordMail"));
 const Workflow = lazy(() => import("./Pages/Workflow"));
 const Workflowdetails = lazy(() => import("./Pages/Workflowdetails"));
-
+const VerifiedEmails = lazy(()=> import("./Pages/VerifiedEmails"))
 function App() {
 
   return (
@@ -264,7 +264,7 @@ function App() {
 
             {/* Support / Tickets */}
             <Route
-              path="/support"
+              path="/support_ticket"
               element={
                 <Role_protectedroute allowedRoles={["admin", "superadmin", "manager"]}>
                   <Support />
@@ -331,6 +331,15 @@ function App() {
               element={
                 <Role_protectedroute allowedRoles={["admin", "manager"]}>
             <SendCampaign_Mails/>
+                </Role_protectedroute>
+              }
+            />
+
+                <Route
+              path="/verified_emails"
+              element={
+                <Role_protectedroute allowedRoles={["admin"]}>
+                 <VerifiedEmails/>
                 </Role_protectedroute>
               }
             />

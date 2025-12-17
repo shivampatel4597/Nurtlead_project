@@ -31,7 +31,7 @@ export default function Support() {
   const dispatch = useDispatch();
     const user_info = useSelector((state)=> state.auth.user)
   const tickets = useSelector((state) => state.ticket.tickets);
-  console.log("tickets",tickets)
+  // console.log("tickets",tickets)
   const navigate = useNavigate()
   const [search, setSearch] = useState('');
   const [showRightSidebar, setShowRightSidebar] = useState(false);
@@ -42,12 +42,21 @@ export default function Support() {
     dispatch(fetchTicket());
   }, [dispatch]);
 
-  const filteredTickets = useMemo(() => {
-    return tickets?.filter(ticket =>
-      ticket.title?.toLowerCase().includes(search.toLowerCase()) ||
-      ticket.ticketNo?.toLowerCase().includes(search.toLowerCase())
-    );
-  }, [search, tickets]);
+const filteredTickets = useMemo(() => {
+  const data = Array.isArray(tickets) ? [...tickets] : [];
+
+  // sort latest first
+  data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  if (!search) return data;
+
+  return data.filter(ticket =>
+    ticket.subject?.toLowerCase().includes(search.toLowerCase()) ||
+    ticket.ticketNo?.toLowerCase().includes(search.toLowerCase())
+  );
+}, [tickets, search]);
+
+
 
   
   const viewTicket_info = useCallback((id)=>{
@@ -85,7 +94,7 @@ if(updateTicket.fulfilled.match(result)){
       header: 'Ticket',
       cell: (info) => info.getValue(),
     }),
-    columnHelper.accessor('title', {
+    columnHelper.accessor('subject', {
       header: 'Title',
       cell: (info) => info.getValue(),
     }),
@@ -103,14 +112,14 @@ if(updateTicket.fulfilled.match(result)){
     header: 'Status',
     cell: (info) => {
       const status = info.getValue();
-      const ticketId = info.row.original._id;
-  console.log(ticketId)
+      const ticketId = info.row.original.id;
+
     
         return (
           <button
             className={`px-2 py-1 rounded text-xs text-white font-medium cursor-pointer hover:bg-red-500 ${getStatusColor(status)}`}
-            onClick={() => handleCloseTicket("Closed",ticketId)}
-             disabled={status === "Closed"}
+            onClick={() => handleCloseTicket("CLOSED",ticketId)}
+             disabled={status === "CLOSED"}
           >
             {status}
           </button>
@@ -122,10 +131,10 @@ if(updateTicket.fulfilled.match(result)){
       id: 'action',
       header: 'Action',
    cell: (info) => {
-  const id = info.row.original._id;
+  const id = info.row.original.id;
   return (
     <div className="flex items-center justify-center gap-4">
-      <button onClick={() => viewTicket_info(id)} className="bg-blue-600 text-white hover:bg-blue-700 px-3 py-1 rounded text-sm cursor-pointer">View</button>
+      <button onClick={() => viewTicket_info(id)} className="bg-green-500  text-white hover:bg-green-700 px-3 py-1 rounded-full text-sm cursor-pointer">View</button>
    
           <button   onClick={()=>  handleTicketChat(id)} className="bg-purple-600 text-white  hover:bg-purple-700 px-3 py-1 rounded text-sm cursor-pointer">Chat</button>
   
@@ -137,10 +146,10 @@ if(updateTicket.fulfilled.match(result)){
   ]
   , []);
 
-  console.log(filteredTickets)
+  // console.log(filteredTickets)
 
   const table = useReactTable({
-    data: filteredTickets || [],
+    data: Array.isArray(filteredTickets) ? filteredTickets:[],
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
@@ -168,7 +177,7 @@ if(updateTicket.fulfilled.match(result)){
        
 
 {user_info.role !== "superadmin" &&  <button
-            className="flex items-center gap-2 px-4 py-2 font-md rounded-md bg-red-600 text-white hover:bg-red-700"
+            className="flex items-center gap-2 px-4 py-2 font-md rounded-md cursor-pointer bg-red-600 text-white hover:bg-red-700"
             onClick={() => setShowRightSidebar(!showRightSidebar)}
           >
             <Plus size={16} /> <span>Add New Ticket</span>
@@ -181,7 +190,7 @@ if(updateTicket.fulfilled.match(result)){
        
       </div>
 
-       <div className="bg-white border-1 border-gray-700 rounded-b-lg overflow-x-auto  py-2  ">
+       <div className="bg-white border-1 border-gray-700 rounded-b-lg overflow-x-auto  py-2  mb-5">
           <table className="min-w-full text-black px-2">
             <thead className="bg-[#1e2235] text-white">
               {table.getHeaderGroups().map(headerGroup => (
@@ -216,5 +225,6 @@ if(updateTicket.fulfilled.match(result)){
           </table>
         </div>
     </div>
+
   );
 }

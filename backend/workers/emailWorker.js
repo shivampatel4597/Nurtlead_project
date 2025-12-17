@@ -26,7 +26,7 @@ const sesClient = new SESClient({
 const worker = new Worker(
   'emailQueue',
   async (job) => {
-    const { email, subject, htmlTemplate, plainText, companyId, campaignId } = job.data;
+    const { email,fromEmail, subject, htmlTemplate, plainText, companyId, campaignId } = job.data;
 
     const params = {
       Destination: { ToAddresses: [email] },
@@ -37,7 +37,7 @@ const worker = new Worker(
         },
         Subject: { Data: subject },
       },
-      Source: process.env.SES_VERIFIED_EMAIL,
+      Source: fromEmail,
       ConfigurationSetName: "nurtlead-bulkemail-tracking",
       Tags: [
         { Name: "companyId", Value: String(companyId) },
