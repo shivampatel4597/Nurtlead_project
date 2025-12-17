@@ -161,8 +161,7 @@ const EmailServices = {
     // console.log("PAYLOAD =>", payload)
 
 
-    console.log(payload)
-    return
+ 
 
     try {
       // ----------------- TEMPLATE -----------------
