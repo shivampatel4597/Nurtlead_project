@@ -66,7 +66,7 @@ console.log("hitting this manual l ead csv upload")
     const res = await axiosInstance.post('manual_leads/csv_upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
     })
-
+console.log(res.data)
     return res.data
 })
 

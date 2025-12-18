@@ -219,68 +219,87 @@ const ManualLeadsService = {
         }
     }
     ,
+    // ManualLeadService.js
     async bulkUpload_ManualLead({ userId, manualLeadCategoryId, filePath }) {
-        // console.log("hitting this")
-        const User = await UserAuthRepository.findById(userId);
+        console.log("file pathis", filePath)
+        const user = await UserAuthRepository.findById(userId);
+        if (!user) throw new Error("User not found");
 
-        if (!User) throw new Error("User not found");
-        const companyId = User.companyId;
+        const companyId = user.companyId;
 
-        const results = [];
+        // 1️⃣ Get ALL existing emails & phones from DB
+        const existingLeads =
+            await ManualLeadsRepository.CheckDuplicates_Csv(manualLeadCategoryId);
 
-        // wrap csv parsing in a promise so we can await it
-        await new Promise((resolve, reject) => {
-            fs.createReadStream(filePath)
-                .pipe(csv())
-                .on('data', (data) => results.push(data))
-                .on('end', () => resolve())
-                .on('error', (err) => reject(err));
-        });
+        const emailSet = new Set(
+            existingLeads
+                .map(l => l.email?.trim().toLowerCase())
+                .filter(Boolean)
+        );
 
-        // console.log(results)
-        // get existing leads to check for duplicates
-        const existingLeads = await ManualLeadsRepository.CheckDuplicates_Csv(results, manualLeadCategoryId);
-        // console.log("existingleads", existingLeads)
-
-        const existingEmails = new Set(existingLeads.map((lead) => lead.email?.toLowerCase()));
-        const existingPhones = new Set(existingLeads.map((lead) => lead.phone?.toLowerCase()));
+        const phoneSet = new Set(
+            existingLeads
+                .map(l => l.phone?.trim())
+                .filter(Boolean)
+        );
 
         const newLeads = [];
         const duplicateLeads = [];
 
-        results.forEach((lead) => {
-            const email = lead.email?.toLowerCase();
-            const phone = lead.phone?.toLowerCase();
+        // 2️⃣ Stream CSV file
+        await new Promise((resolve, reject) => {
+            fs.createReadStream(filePath)
+                .pipe(csv())
+                .on("data", (lead) => {
+                    const email = lead.email?.trim().toLowerCase();
+                    const phone = lead.phone?.trim();
 
-            if (!email || !phone) return; // skip invalid rows
+                    if (!email || !phone) return;
 
-            if (existingEmails.has(email) || existingPhones.has(phone)) {
-                duplicateLeads.push(lead); // mark as duplicate
-            } else {
-                newLeads.push({ ...lead, email, phone });
-            }
+                    // 🔥 APPLICATION-LEVEL UNIQUENESS
+                    if (emailSet.has(email) || phoneSet.has(phone)) {
+                        duplicateLeads.push(lead);
+                        return;
+                    }
+
+                    // 🔐 Lock for this request
+                    emailSet.add(email);
+                    phoneSet.add(phone);
+
+                    newLeads.push({
+                        payload: {
+                            ...lead,
+                            email,
+                            phone,
+                        },
+                        manualLeadCategoryId,
+                        companyId,
+                        userId,
+                    });
+                })
+                .on("end", resolve)
+                .on("error", reject);
         });
+// console.log("new leads are", newLeads)
+        // 3️⃣ Bulk insert ONLY unique leads
+        const createdLeads =
+            await ManualLeadsRepository.createBulkManualLead_Csv({
+                data: newLeads,
+            });
 
-        // prepare data for Prisma
-        const leadData = newLeads.map((lead) => ({
-            payload: lead,
-            manualLeadCategoryId,
-            companyId,
-            userId
-        }));
+        // 4️⃣ Cleanup uploaded file
+        fs.unlink(filePath, () => { });
 
-        // console.log(leadData)
-        // create new leads in DB
-        const createdLeads = await ManualLeadsRepository.createBulkManualLead_Csv({ data: leadData });
-
-        // return response with both new and duplicate leads
         return {
             success: true,
-            message: "Uploaded CSV File Successfully",
-            newLeads: createdLeads,
-            duplicateLeads
+            message: "Uploaded CSV file successfully",
+
+            createdLeads
+            ,
+            duplicateLeads:duplicateLeads.length,
         };
-    },
+    }
+    ,
     async Export_csv({
         status,
         priority,

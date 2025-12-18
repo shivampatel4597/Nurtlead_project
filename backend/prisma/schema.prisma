@@ -241,7 +241,7 @@ model CampaignEmail {
   updatedAt   DateTime       @updatedAt
 
   // Relations
-  campaign    EmailCampaign  @relation(fields: [campaignId], references: [id])
+  campaign    EmailCampaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 
   // Prevent duplicates per campaign
   @@unique([campaignId, email])  
@@ -279,7 +279,7 @@ model EmailLog {
   id          Int      @id @default(autoincrement())
   messageId   String?  // SES messageId for correlating events
   campaignId  Int?
-  campaign    EmailCampaign? @relation(fields: [campaignId], references: [id])
+  campaign    EmailCampaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 
   email       String   // the recipient's email
   eventType   String   // sent, delivery, bounce, open, click, complaint

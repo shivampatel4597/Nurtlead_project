@@ -22,15 +22,35 @@ const EmailController = {
     }
   },
 
+  async deleteCampaign(req, res) {
+    try {
+
+      const userId = parseInt(req.user.id, 10)
+
+      const { id } = req.params;
+
+      if (!id) {
+        return res.status(400).json({ error: "campaign id missing" });
+      }
+
+      const result = await EmailService.deleteEmailCampaign({userId, campaignId:Number(id)});
+      res.json({ success: true, result });
+
+    } catch (err) {
+      console.error("Error deleting campaign:", err);
+      res.status(500).json({ error: "Campaign deletion failed" });
+    }
+  },
+
   async verifyEmail_req(req, res) {
     try {
       const userId = Number(req.user.id)
-      const {email} = req.body
+      const { email } = req.body
       const result = await EmailService.ses_email_verification_request({ userId, email })
       res.status(200).json({
         success: true,
         result
-     
+
       })
 
     } catch (error) {
@@ -39,7 +59,7 @@ const EmailController = {
     }
   },
 
-    async fetchVerifiedMails(req, res) {
+  async fetchVerifiedMails(req, res) {
     try {
       const userId = Number(req.user.id)
       const result = await EmailService.companyVerifiedMails({ userId })
@@ -53,10 +73,10 @@ const EmailController = {
       res.status(500).json({ error: "Email status verification failed" });
     }
   },
-    async verifyEmail_status(req, res) {
+  async verifyEmail_status(req, res) {
     try {
       const userId = Number(req.user.id)
-      const {email} = req.body
+      const { email } = req.body
       const result = await EmailService.ses_email_verification_status({ userId, email })
       res.json({
         success: true,

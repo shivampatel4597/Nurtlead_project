@@ -36,6 +36,27 @@ const EmailServices = {
 
   },
 
+    async deleteEmailCampaign({userId, campaignId}) {
+
+
+
+    try {
+
+      const User = await UserAuthRepository.findById(userId);
+      if (!User && !campaignId) throw new Error("User or campaign not found");
+    
+  
+
+      const campaign = await emailRepository.deleteCampaign({campaignId})
+      return campaign
+
+    } catch (error) {
+      console.error("Error creating campaign:", error.message);
+      throw new Error(error.message || "Failed to create campaign");
+    }
+
+  },
+
   async editEmailCampaign({ userId, emailTemplateId, campaignId }) {
 
 
@@ -119,7 +140,7 @@ const EmailServices = {
 
   },
 
-    async companyVerifiedMails({ userId }) {
+  async companyVerifiedMails({ userId }) {
     try {
 
 
@@ -161,7 +182,7 @@ const EmailServices = {
     // console.log("PAYLOAD =>", payload)
 
 
- 
+
 
     try {
       // ----------------- TEMPLATE -----------------
@@ -289,6 +310,16 @@ const EmailServices = {
           throw new Error(`Invalid categoryType: ${payload.categoryType}`);
       }
 
+
+      // filter duplicate emails
+
+      emails = Array.from(
+        new Set(
+          emails
+            .map(email => email?.trim().toLowerCase())
+            .filter(Boolean)
+        )
+      );
       // console.log("EMAILS =>", emails);
 
       // ----------------- VALIDATION -----------------
@@ -299,7 +330,7 @@ const EmailServices = {
       // ----------------- CAMPAIGN STATUS -----------------
       await emailRepository.updateCampaign({
         campaignId: payload.campaignId,
-        data: { status: "RUNNING", emailFrom:payload.fromEmail }
+        data: { status: "RUNNING", emailFrom: payload.fromEmail }
       });
 
       // ----------------- QUEUE EMAILS -----------------
@@ -315,7 +346,7 @@ const EmailServices = {
           {
             campaignId: payload.campaignId,
             companyId: payload.companyId,
-            fromEmail:payload.fromEmail,
+            fromEmail: payload.fromEmail,
             email,
             subject: emailFormat.subject,
             htmlTemplate: emailFormat.htmlTemplate,
@@ -415,97 +446,97 @@ const EmailServices = {
     }
   },
 
- async ses_email_verification_request({ userId, email }) {
-  // 1️⃣ Validate user
-  const User = await UserAuthRepository.findById(userId);
-  if (!User) throw new Error("User not found");
+  async ses_email_verification_request({ userId, email }) {
+    // 1️⃣ Validate user
+    const User = await UserAuthRepository.findById(userId);
+    if (!User) throw new Error("User not found");
 
-  // 2️⃣ Check existing state (optional but useful for message)
-  const existingMail = await emailRepository.existingVerifiedMail({
-    companyId: User.companyId,
-    email,
-  });
+    // 2️⃣ Check existing state (optional but useful for message)
+    const existingMail = await emailRepository.existingVerifiedMail({
+      companyId: User.companyId,
+      email,
+    });
 
-  // 3️⃣ Already verified → return DB row
-  if (existingMail?.isVerified) {
+    // 3️⃣ Already verified → return DB row
+    if (existingMail?.isVerified) {
+      return {
+        message: "Email already verified",
+        data: existingMail,
+      };
+    }
+
+    // 4️⃣ Send SES verification email
+    const cmd = new VerifyEmailIdentityCommand({
+      EmailAddress: email,
+    });
+
+    const sesRes = await sesClient.send(cmd);
+
+    if (sesRes.$metadata.httpStatusCode !== 200) {
+      throw new Error("Failed to send verification email");
+    }
+
+    // 5️⃣ UPSERT → always returns DB row
+    const verifiedEmail = await emailRepository.sendEmailVerification({
+      companyId: User.companyId,
+      email,
+    });
+
     return {
-      message: "Email already verified",
-      data: existingMail,
+      message: existingMail
+        ? "Verification email re-sent"
+        : "Verification email sent",
+      data: verifiedEmail,
     };
   }
-
-  // 4️⃣ Send SES verification email
-  const cmd = new VerifyEmailIdentityCommand({
-    EmailAddress: email,
-  });
-
-  const sesRes = await sesClient.send(cmd);
-
-  if (sesRes.$metadata.httpStatusCode !== 200) {
-    throw new Error("Failed to send verification email");
-  }
-
-  // 5️⃣ UPSERT → always returns DB row
-  const verifiedEmail = await emailRepository.sendEmailVerification({
-    companyId: User.companyId,
-    email,
-  });
-
-  return {
-    message: existingMail
-      ? "Verification email re-sent"
-      : "Verification email sent",
-    data: verifiedEmail,
-  };
-}
 
   ,
 
-async ses_email_verification_status({ userId, email }) {
-  // 1️⃣ Validate user
-  const user = await UserAuthRepository.findById(userId);
-  if (!user) throw new Error("User not found");
+  async ses_email_verification_status({ userId, email }) {
+    // 1️⃣ Validate user
+    const user = await UserAuthRepository.findById(userId);
+    if (!user) throw new Error("User not found");
 
-  // 2️⃣ Call SES
-  const cmd = new GetIdentityVerificationAttributesCommand({
-    Identities: [email],
-  });
+    // 2️⃣ Call SES
+    const cmd = new GetIdentityVerificationAttributesCommand({
+      Identities: [email],
+    });
 
-  const result = await sesClient.send(cmd);
+    const result = await sesClient.send(cmd);
 
-  // 3️⃣ Extract verification status safely
-  const verificationData =
-    result?.VerificationAttributes?.[email];
+    // 3️⃣ Extract verification status safely
+    const verificationData =
+      result?.VerificationAttributes?.[email];
 
-  const status = verificationData?.VerificationStatus;
+    const status = verificationData?.VerificationStatus;
 
 
-  if (!status) {
+    if (!status) {
+      return {
+        success: false,
+        message: "Email not found in SES",
+      };
+    }
+
+
+    let updatedMail;
+
+    // 4️⃣ If verified → ONE DB UPDATE
+    if (status === "Success") {
+      updatedMail = await emailRepository.updateVerifiedMail({
+        companyId: user.companyId,
+        email,
+      });
+    }
+
+    // 5️⃣ Clean response to frontend
     return {
-      success: false,
-      message: "Email not found in SES",
+      success: true,
+      email,
+      status,
+      updatedMail,
     };
   }
-
-
-  let updatedMail;
-
-  // 4️⃣ If verified → ONE DB UPDATE
-  if (status === "Success") {
-    updatedMail = await emailRepository.updateVerifiedMail({
-      companyId: user.companyId,
-      email,
-    });
-  }
-
-  // 5️⃣ Clean response to frontend
-  return {
-    success: true,
-    email,
-    status,
-    updatedMail,
-  };
-}
 
 
 

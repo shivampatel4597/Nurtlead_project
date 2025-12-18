@@ -78,11 +78,13 @@ const ManualLeads_Controller = {
     }
   },
 
-  // ✅ bulk csv upload leads
-  async bulkUpload_Csv(req, res) {
+   // ✅ bulk csv upload leads
+async bulkUpload_Csv(req, res) {
+ 
     try {
       const userId = Number(req.user.id);
       const manualLeadCategoryId = Number(req.body.manualLeadCategoryId)
+
       const filePath = req.file.path
 
 

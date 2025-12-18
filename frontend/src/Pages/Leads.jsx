@@ -72,21 +72,33 @@ const [openAddManualLeadModal, setOpenAddManualLeadModal] = useState(false);
 
       {/* Select Lead Category */}
       <div className="mb-2 mt-2 flex items-center justify-between">
-        <p className="font-medium text-xl italic text-gray-600 ml-10">
+        <p className="font-medium text-xl text-gray-600 ml-10">
           {`${selectedLeadType} selected.`}
         </p>
 
-        <Select onValueChange={(value) => setSelectedLeadType(value)}>
-          <SelectTrigger className="w-[200px] border rounded-md text-gray-700">
-            <SelectValue placeholder="Lead Category" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="Workflow Leads">Workflow Leads</SelectItem>
-              <SelectItem value="Manual Category Leads">Manual Category Leads</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+ <Select onValueChange={(value) => setSelectedLeadType(value)}>
+  <SelectTrigger
+    className="
+    w-auto border rounded-md border-2 border-gray-500 bg-purple-200 text-md   shadow-md
+    "
+  >
+
+
+    <SelectValue placeholder="Lead Category" />
+  </SelectTrigger>
+
+  <SelectContent>
+    <SelectGroup>
+      <SelectItem value="Workflow Leads">
+        Workflow Leads
+      </SelectItem>
+      <SelectItem value="Manual Category Leads">
+        Manual Category Leads
+      </SelectItem>
+    </SelectGroup>
+  </SelectContent>
+</Select>
+
       </div>
 
       {/* 🔥 Pass handleEditLead to BOTH components */}

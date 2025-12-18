@@ -29,13 +29,13 @@ const View_submission = ({ showRightSidebar, setShowRightSidebar, selectedUser }
 
       {/* Row 1: User Payload */}
       {user.payload && Object.keys(user.payload).length > 0 && (
-        <div className="grid md:grid-cols-2 gap-6 mb-4">
+        <div className="grid md:grid-cols-1 gap-6 mb-4">
           {Object.entries(user.payload).map(([key, value]) => (
             <div key={key} className="flex-1 border rounded-lg p-4 shadow-md bg-gray-50">
               <div className="text-lg font-bold text-black mb-1">
                 {key.charAt(0).toUpperCase() + key.slice(1).toLowerCase()}
               </div>
-              <div className="text-md text-gray-700 font-semibold">{value}</div>
+              <div className="text-md text-gray-700 font-semibold">{value || "----------"}</div>
             </div>
           ))}
         </div>

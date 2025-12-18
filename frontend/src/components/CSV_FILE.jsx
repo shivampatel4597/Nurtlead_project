@@ -5,6 +5,7 @@ import { csvUpload} from "../redux/features/leadSlice";
 import { Manual_csvUpload } from "../redux/features/ManualLeadSlice";
 import { toast } from "react-toastify";
 import { LoaderCircle } from "lucide-react";
+import parseAndFilterDuplicates from "../../config/ParseCsvduplicate";
 import {
   Dialog,
   DialogContent,
@@ -19,10 +20,10 @@ const CSV_FILE = ({ setShowImportBox, selectedCategory , idType }) => {
     const [loading, setLoading] = React.useState(false)
   const fileInputRef = useRef(null);
   const [file, setFile] = useState(null);
-  const [templateDownloaded, setTemplateDownloaded] = useState(false);
+  // const [templateDownloaded, setTemplateDownloaded] = useState(true);
 
   const handleInputClick = () => {
-    if (!templateDownloaded) return; // prevent selection until template is downloaded
+   
     if (fileInputRef.current) {
       fileInputRef.current.value = null;
       fileInputRef.current.click();
@@ -35,76 +36,67 @@ const CSV_FILE = ({ setShowImportBox, selectedCategory , idType }) => {
 
 const handleSubmit = async (e) => {
   e.preventDefault();
-   setLoading(true)
+  setLoading(true);
+
   if (!file) return;
 
-  if(idType === "workflow")
   try {
-    const res = await dispatch(
-      csvUpload({ csvfile: file, workflowId: selectedCategory.id })
-    ).unwrap();
+    // ✅ FRONTEND DUPLICATE FILTER
+    const {
+          uniqueRows,
+          duplicateRows,
+          uniqueCsv,
+          duplicateCsv
+        } =
+      await parseAndFilterDuplicates(file);
+      console.log(uniqueCsv)
+// console.log("unque rows", uniqueRows)
+// console.log("duplicate", duplicateRows)
+    if (uniqueRows.length === 0) {
+      toast.error("No valid unique rows found in CSV");
+      setLoading(false);
+      return;
+    }
 
-    // await dispatch(fetchLeads()).unwrap();
+
+
+    let res;
+
+    if (idType === "workflow") {
+      res = await dispatch(
+        csvUpload({
+          csvfile: uniqueCsv, // ✅ send clean data
+          workflowId: selectedCategory.id,
+        })
+      ).unwrap();
+    } else {
+      res = await dispatch(
+        Manual_csvUpload({
+          csvfile: uniqueCsv, // ✅ send clean data
+          manualLeadCategoryId: selectedCategory.id,
+        })
+      ).unwrap();
+    }
 
     setFile(null);
-    setLoading(false)
     setShowImportBox(false);
     setTemplateDownloaded(false);
+    setLoading(false);
 
-    // ✅ Success toast with details
-toast.success(
-  <div className="flex flex-col items-center gap-1">
-    <p className="font-bold text-lg">✅ {res.result.message}</p>
-    <p className="text-sm">🟢 New Leads: {res.result.newLeads.count || 0}</p>
-    {res.result.duplicateLeads?.length > 0 && (
-      <p className="text-sm">⚠️ Duplicates: {res.result.duplicateLeads.length}</p>
-    )}
-  </div>,
-  {
-    autoClose: 7000,
-    position: "top-center",
-    icon: false, // we already have icons in content ✅
-  }
-);
-
+    toast.success(
+      `✅ Uploaded ${res?.result?.createdLeads.count} leads | ⚠️ ${res.result.duplicateLeads} duplicates skipped`
+    );
   } catch (err) {
-    console.error(err);
-    toast.error("❌ Failed to upload CSV file!");
-  }else{
-     try {
-    const res = await dispatch(
-      Manual_csvUpload({ csvfile: file, manualLeadCategoryId: selectedCategory.id })
-    ).unwrap();
-
-    
-
-    setFile(null);
     setLoading(false)
-    setShowImportBox(false);
-    setTemplateDownloaded(false);
-
-    // ✅ Success toast with details
-toast.success(
-  <div className="flex flex-col items-center gap-1">
-    <p className="font-bold text-lg">✅ {res.result.message}</p>
-    <p className="text-sm">🟢 New Leads: {res.result.newLeads.count || 0}</p>
-    {res.result.duplicateLeads?.length > 0 && (
-      <p className="text-sm">⚠️ Duplicates: {res.result.duplicateLeads.length}</p>
-    )}
-  </div>,
-  {
-    autoClose: 7000,
-    position: "top-center",
-    icon: false, // we already have icons in content ✅
-  }
-);
-
-  } catch (err) {
-    console.error(err);
+   if(err?.type === "INVALID_HEADERS"){ 
+    toast.error("Invalid CSV format (Download Template)")
+    return
+   }
     toast.error("❌ Failed to upload CSV file!");
-  }
+
   }
 };
+
 
   const handleDownloadTemplate = () => {
     const headers = ["name", "email", "phone",];
@@ -117,7 +109,7 @@ toast.success(
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    setTemplateDownloaded(true); // allow user to select file
+   
   };
 
   return (
@@ -148,11 +140,11 @@ toast.success(
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           <div
             onClick={handleInputClick}
-            className={`flex flex-col items-center justify-center gap-2 p-6 rounded-lg border-2 transition-all duration-300 ${
-              templateDownloaded
-                ? "border-dashed border-blue-400 hover:border-blue-500 bg-blue-50 cursor-pointer"
-                : "border-gray-300 bg-gray-100 cursor-not-allowed"
-            }`}
+            className="flex flex-col items-center justify-center gap-2 p-6 rounded-lg border-2 transition-all duration-300 
+             
+                border-dashed border-blue-400 hover:border-blue-500 bg-blue-50 cursor-pointer
+                
+            "
           >
             <UploadCloud className="w-8 h-8 text-gray-500" />
             {file ? (
@@ -161,13 +153,13 @@ toast.success(
               </p>
             ) : (
               <p
-                className={`text-sm ${
-                  templateDownloaded ? "text-gray-500" : "text-gray-400"
-                }`}
+                className="text-sm 
+                 text-gray-500
+              "
               >
-                {templateDownloaded
-                  ? "Click to select CSV file"
-                  : "Download template first"}
+         
+                   Click to select CSV file
+          
               </p>
             )}
           </div>
@@ -177,7 +169,7 @@ toast.success(
             ref={fileInputRef}
             onChange={handleChange}
             className="hidden"
-            disabled={!templateDownloaded}
+           
           />
 
           {/* Footer Buttons */}
@@ -192,11 +184,11 @@ toast.success(
             <button
               type="submit"
               className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
-                !templateDownloaded || !file
+              !file
                   ? "bg-gray-300 text-gray-600 cursor-not-allowed"
                   : "bg-blue-500 text-white hover:bg-blue-600"
               }`}
-              disabled={!templateDownloaded || !file}
+              disabled={ !file}
             >
           {loading ? <LoaderCircle className='animate-spin' /> : 'Submit'}
             </button>

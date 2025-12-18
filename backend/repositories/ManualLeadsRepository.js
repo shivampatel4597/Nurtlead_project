@@ -56,22 +56,17 @@ return prisma.manualLeads.findMany({
     },
 
 
-    async CheckDuplicates_Csv(results, manualLeadCategoryId) {
-        const emails = results.map(r => r.email.toLowerCase());
-        const phones = results.map(r => r.phone.toLowerCase());
-
-        return prisma.$queryRaw`
+ // ManualLeadsRepository.js
+async CheckDuplicates_Csv(manualLeadCategoryId) {
+  return prisma.$queryRaw`
     SELECT 
       JSON_UNQUOTE(JSON_EXTRACT(payload, '$.email')) AS email,
       JSON_UNQUOTE(JSON_EXTRACT(payload, '$.phone')) AS phone
     FROM ManualLeads
     WHERE manualLeadCategoryId = ${manualLeadCategoryId}
-      AND (
-        JSON_UNQUOTE(JSON_EXTRACT(payload, '$.email')) IN (${Prisma.join(emails)})
-        OR JSON_UNQUOTE(JSON_EXTRACT(payload, '$.phone')) IN (${Prisma.join(phones)})
-      )
   `;
-    },
+}
+,
 
     async ExportLeadCategory_Specific_CsvLeads({ where, manualLeadCategoryId }) {
         return prisma.manualLeads.findMany({

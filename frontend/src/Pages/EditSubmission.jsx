@@ -6,29 +6,25 @@ import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import { LoaderCircle, X } from 'lucide-react';
 
-const EditSubmission = () => {
-  const { id } = useParams();
+const EditSubmission = ({setOpenEditModal, openEditModal, selectedUser}) => {
+   const id = selectedUser
+   console.log(id)
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const submissions = useSelector((state) => state.submission.submissions || []);
   const workflows = useSelector((state) => state.workflow.workflows || []);
-
+// console.log(workflows)
 
   const submission = submissions?.data?.companySubmission?.submission?.find(
-    (submission) => String(submission.id) === String(id)
+    (submission) => submission.id === id
   );
-  const filterWorkflow = workflows?.find((workflow) => (workflow.id == submission.workflowId))
+  const filterWorkflow = workflows?.find((workflow) => (workflow?.id == submission?.workflowId))
 
 
-  const columns = filterWorkflow?.triggerConfig?.fieldMappings?.fields
+  const columns =Array.isArray( filterWorkflow?.triggerConfig?.fieldMappings?.fields)?  filterWorkflow?.triggerConfig?.fieldMappings?.fields : []
 
 
-  // Prevent rendering if submission lead  is not found
-  if (!submission) {
-    toast.error('Lead not found');
-    navigate(-1);
-    return null;
-  }
+
 
   const [loading, setLoading] = useState(false);
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
@@ -41,12 +37,8 @@ const EditSubmission = () => {
         status: submission.status || null,
         note: submission.note || '',
       });
-    } else {
-      // Prevent rendering if submission not found
-      toast.error('Submission not found');
-      navigate(-1);
     }
-  }, [submission, reset, navigate]);
+  }, [id, reset, navigate]);
 
   const onSubmit = async (formData) => {
     const payload = {}
@@ -72,8 +64,9 @@ try {
     updateSubmissions({ id, update: submitData })
   ).unwrap();
     setLoading(false);
+    setOpenEditModal(!openEditModal)
   toast.success(data.message || 'Submission updated successfully');
-  navigate('/submission');
+
 } catch (err) {
   toast.error(err?.message || 'Failed to update');
 }
@@ -84,15 +77,19 @@ try {
   if (!submission) return null; // Don't render if not found
 
   return (
-    <div className="flex md:items-center md:justify-center min-h-screen p-4">
-      <div className="w-full max-w-2xl shadow-md border rounded-sm md:flex-row overflow-hidden">
-        <div className="w-full p-8">
+
+       <div
+            className={`fixed top-0 right-0 h-full w-1/2 bg-white border shadow-md overflow-y-auto p-6 transform ${openEditModal ? 'translate-x-0' : 'translate-x-full'
+                } transition-transform duration-300 ease-in-out z-50`}
+        >
+
+     <div className="w-full p-8">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-2xl font-semibold text-black">Edit Submission</h1>
             <button
               aria-label="Close form"
               className="bg-red-500 text-white rounded-sm cursor-pointer"
-              onClick={() => navigate(-1)}
+              onClick={() =>setOpenEditModal(!openEditModal)}
             >
               <X />
             </button>
@@ -201,8 +198,10 @@ try {
             </div>
           </form>
         </div>
-      </div>
-    </div>
+
+        </div>
+
+
   );
 };
 

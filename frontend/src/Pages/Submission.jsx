@@ -20,6 +20,7 @@ import { toast } from 'react-toastify';
 import { submissionExport } from "../redux/features/submissionSlice";
 import { rolePermissions } from "../config/permissions";
 import Export_filter from "../components/Export_filter";
+import EditSubmission from "./EditSubmission";
 const columnHelper = createColumnHelper();
 
 const Submission = () => {
@@ -28,6 +29,7 @@ const Submission = () => {
     (state) => state.submission?.submissions?.data?.companySubmission?.submission || []
   );
   const [showRightSidebar, setShowRightSidebar] = useState(false);
+  const [openEditModal, setOpenEditModal] = useState(false)
   const [selectedUser, setSelectedUser] = useState(null);
     const user_info = useSelector(state => state.auth.user);
   const workflows = useSelector((state) => state.workflow.workflows || []);
@@ -125,8 +127,12 @@ const Submission = () => {
   };
 
   // handle edit 
-  const handleEdit = useCallback((id) => navigate(`/editSubmissions/${id}`), [navigate]);
-  console.log(selectedWorkflow)
+const handleEdit = useCallback((id) =>{
+setSelectedUser(id)
+setOpenEditModal(true)
+
+}, []);
+
   // Dynamic columns
   const allColumns = useMemo(() => {
  const payloadKeys =
@@ -134,7 +140,7 @@ const Submission = () => {
     ? selectedWorkflow.triggerConfig.fieldMappings.fields
     : [];
 
-    console.log(payloadKeys)
+    // console.log(payloadKeys)
     const payloadColumns = payloadKeys?.map((key) =>
       columnHelper.accessor((row) => row.payload?.[key], {
         id: key,
@@ -143,7 +149,7 @@ const Submission = () => {
       })
     );
 
-    console.log(payloadColumns)
+    // console.log(payloadColumns)
     return [
       columnHelper.accessor("createdAt", {
         id: "date",
@@ -234,7 +240,12 @@ const Submission = () => {
         selectedUser={selectedUser}
       />
 
- {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedId={selectedWorkflow.id} onSubmit = {(filters)=> dispatch(submissionExport(filters))} />}
+      <EditSubmission openEditModal={openEditModal} setOpenEditModal={setOpenEditModal}  selectedUser={selectedUser}/>
+
+
+  { submissions.length > 0 && showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedId={selectedWorkflow.id} onSubmit = {(filters)=> dispatch(submissionExport(filters))} />} 
+
+
 
       <div className="px-3 py-4 border border-gray-700 rounded-t-lg ">
         <input

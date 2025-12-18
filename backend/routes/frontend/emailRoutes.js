@@ -6,6 +6,7 @@ const authMiddleware = require("../../middlewares/autheMiddlware")
 
 router.post("/send_bulk_emails",authMiddleware, EmailController.handleSendCampaign_Emails)
 router.post("/create_campaign",authMiddleware, EmailController.createCampaign)
+router.delete('/:id',authMiddleware, EmailController.deleteCampaign)
 router.post("/ses/notifications", EmailController.BulkEmails_SesNotificationsLogs)
 router.put("/edit_campaign",authMiddleware, EmailController.editEmailCampaign)
 router.post("/create_email_template",authMiddleware, EmailController.createEmailTemplate)

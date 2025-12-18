@@ -63,7 +63,7 @@ const SendCampaign_Mails = () => {
   const [manualCustomerCategory, setManualCustomerCategory] = useState(null)
   const [workflowCustomerCategroy, setWorkflowCustomerCategory] = useState(null)
 
-  const [fromEmail, setFromEmail] = useState(null)
+  const [fromEmail, setFromEmail] = useState(undefined)
   const [emailError, setEmailError] = useState("")
 
 
@@ -395,8 +395,11 @@ const SendCampaign_Mails = () => {
           setEmailError("")
         }}
         >
-          <SelectTrigger className={`w-full ${emailError ? "border-red-500 focus:ring-red-500" : ""}`}>
-            <SelectValue placeholder="Choose mail to send from" />
+          <SelectTrigger className={`w-full  ${emailError ? "border-red-500 focus:ring-red-500" : ""}`}>
+             <SelectValue 
+    placeholder="Choose mail to send from"
+    className="text-gray-400 data-[placeholder-shown]:text-gray-400"
+  />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>

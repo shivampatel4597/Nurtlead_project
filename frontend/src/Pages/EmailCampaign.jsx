@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -10,10 +10,11 @@ import {
 import { fetchCampaigns } from "../redux/features/EmailSlice";
 import { fetchEmailTemplates } from "../redux/features/EmailSlice";
 import { useDispatch, useSelector } from "react-redux";
-import { Plus } from "lucide-react";
+import { Plus, Beer } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
-
+import { deleteEmailCampaign } from "../redux/features/EmailSlice";
+import { toast } from "react-toastify";
 import EmailCampaing_Form from "../components/EmailCampaign_Form";
 
 const columnHelper = createColumnHelper();
@@ -29,7 +30,7 @@ const EmailCampaign = () => {
   const navigate = useNavigate();
 
   const emailCampaign = useSelector(state => state.email.campaign || []);
-  console.log(emailCampaign)
+  // console.log(emailCampaign)
 
   const loading = useSelector(state => state.email.loading);
   // const error = useSelector(state => state.email.error);
@@ -68,6 +69,21 @@ const EmailCampaign = () => {
     const filtered = searchFilters(emailCampaign, debounced);
     return sortByDate(filtered);
   }, [emailCampaign, debounced]);
+
+  const handleDeleteUser = useCallback(async (id) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this campaign?");
+    if (confirmDelete) {
+      try {
+        const result = await dispatch(deleteEmailCampaign({ id })).unwrap();
+        toast.success(result.message || 'campaign deleted successfully');
+
+      } catch (err) {
+        console.error("Failed to delete campaign", err);
+      }
+    }
+  })
+
+
 
   // Table Columns
   const columns = useMemo(() => [
@@ -110,34 +126,34 @@ const EmailCampaign = () => {
         format(new Date(info.getValue()), "hh:mm a")
     }),
     columnHelper.accessor(row => row.totalMails, {
-  id: "totalMails",
-  header: "Send",
-  cell: info => info.getValue() === 0 ? "-" : info.getValue()
-}),
+      id: "totalMails",
+      header: "Send",
+      cell: info => info.getValue() === 0 ? "-" : info.getValue()
+    }),
 
-columnHelper.accessor(row => row.stats?.delivery, {
-  id: "delivery",
-  header: "Delivered",
-  cell: info => info.getValue() === 0 ? "-" : info.getValue()
-}),
+    columnHelper.accessor(row => row.stats?.delivery, {
+      id: "delivery",
+      header: "Delivered",
+      cell: info => info.getValue() === 0 ? "-" : info.getValue()
+    }),
 
-columnHelper.accessor(row => row.stats?.open, {
-  id: "open",
-  header: "Opened",
-  cell: info => info.getValue() === 0 ? "-" : info.getValue()
-}),
+    columnHelper.accessor(row => row.stats?.open, {
+      id: "open",
+      header: "Opened",
+      cell: info => info.getValue() === 0 ? "-" : info.getValue()
+    }),
 
-columnHelper.accessor(row => row.stats?.click, {
-  id: "click",
-  header: "Clicked",
-  cell: info => info.getValue() === 0 ? "-" : info.getValue()
-}),
+    columnHelper.accessor(row => row.stats?.click, {
+      id: "click",
+      header: "Clicked",
+      cell: info => info.getValue() === 0 ? "-" : info.getValue()
+    }),
 
-columnHelper.accessor(row => row.stats?.bounce, {
-  id: "bounce",
-  header: "Bounced",
-  cell: info => info.getValue() === 0 ? "-" : info.getValue()
-}),
+    columnHelper.accessor(row => row.stats?.bounce, {
+      id: "bounce",
+      header: "Bounced",
+      cell: info => info.getValue() === 0 ? "-" : info.getValue()
+    }),
 
 
 
@@ -154,6 +170,24 @@ columnHelper.accessor(row => row.stats?.bounce, {
           <span className={`px-3 py-1 rounded-md text-xs text-white ${color}`}>
             {value}
           </span>
+        );
+      }
+    }),
+
+    columnHelper.accessor("action", {
+      header: "Delete",
+      cell: info => {
+        const id = info.row.original.id;
+
+
+
+        return (
+          <button onClick={(e) => {
+            e.stopPropagation();      // ✅ STOP row click
+            handleDeleteUser(id);
+          }}>
+            <Beer className="text-white cursor-pointer hover:bg-red-600 bg-red-500 p-[2px] rounded-sm" />
+          </button>
         );
       }
     })

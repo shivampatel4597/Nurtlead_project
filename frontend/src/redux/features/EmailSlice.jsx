@@ -28,18 +28,24 @@ export const sendBulkEmails = createAsyncThunk("email/bulkemail", async (payload
 
 export const createEmailCampaign = createAsyncThunk("email/create_campaign", async (title) => {
 
-    const res = await axiosInstance.post("email/create_campaign", { title })
+    const res = await axiosInstance.post("/email/create_campaign", { title })
     console.log(res.data)
     return res.data
 });
 
 export const editEmailCampaign = createAsyncThunk("email/edit_campaign", async ({ templateId, campaignId }) => {
 
-    const res = await axiosInstance.put("email/edit_campaign", { templateId, campaignId })
+    const res = await axiosInstance.put("/email/edit_campaign", { templateId, campaignId })
     console.log(res.data)
     return res.data
 });
 
+export const deleteEmailCampaign = createAsyncThunk("email/delete", async ({ id }) => {
+
+    const res = await axiosInstance.delete(`/email/${id}`)
+
+    return res.data
+})
 
 export const fetchCampaigns = createAsyncThunk(
     'email/user_campaigns',
@@ -131,6 +137,26 @@ const emailSlice = createSlice({
                 state.error = action.error.message
             })
 
+
+            // delete email campaign
+            .addCase(deleteEmailCampaign.pending, (state) => {
+                state.loading = true
+            })
+            .addCase(deleteEmailCampaign.fulfilled, (state, action) => {
+                state.loading = false
+                // console.log(action.payload.result)
+                const campaign = action.payload.result
+                // state.campaign.push(action.payload.result)
+                state.campaign = state.campaign.filter((camp)=> camp.id !== Number(campaign.id))
+           
+
+            })
+            .addCase(deleteEmailCampaign.rejected, (state, action) => {
+                state.loading = false
+                state.error = action.error.message
+            })
+
+
             .addCase(fetchVerifiedMails.pending, (state) => {
                 state.loading = true
             })
@@ -179,26 +205,26 @@ const emailSlice = createSlice({
             .addCase(EmailVerify_Status.fulfilled, (state, action) => {
                 state.loading = false;
                 console.log(action.payload)
-                if(action?.payload?.result?.status === "Success"){
+                if (action?.payload?.result?.status === "Success") {
                     const result = action?.payload?.result.updatedMail;
-                console.log(result)
+                    console.log(result)
 
-                // Ensure array exists
-                const existingEmails = state.verifiedEmails || [];
+                    // Ensure array exists
+                    const existingEmails = state.verifiedEmails || [];
 
-                // 🔍 Check duplicate (by email string or id)
-                const emailIndex = existingEmails.findIndex(
-                    (item) => item.email === result.email
-                );
+                    // 🔍 Check duplicate (by email string or id)
+                    const emailIndex = existingEmails.findIndex(
+                        (item) => item.email === result.email
+                    );
 
-                if (emailIndex !== -1) {
-                    state.verifiedEmails[emailIndex] = result;
+                    if (emailIndex !== -1) {
+                        state.verifiedEmails[emailIndex] = result;
+                    }
+
                 }
 
-                }
 
-                
-               
+
             })
 
             .addCase(EmailVerify_Status.rejected, (state, action) => {

@@ -52,7 +52,7 @@ const Customer = () => {
             </p>
     
             <Select onValueChange={(value) => setSelectedCustomerType(value)}>
-              <SelectTrigger className="w-[200px] border rounded-md text-gray-700">
+              <SelectTrigger className="w-auto border rounded-md border-2 border-gray-500 bg-purple-200 text-md  shadow-md">
                 <SelectValue placeholder="Customer Category" />
               </SelectTrigger>
               <SelectContent>

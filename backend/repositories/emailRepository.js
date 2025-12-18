@@ -29,6 +29,12 @@ const emailRepository = {
         })
     },
 
+        async deleteCampaign({ campaignId }) {
+    
+        return prisma.emailCampaign.delete({
+            where: { id: campaignId }
+        })
+    },
     
     async companyVerifiedMails({ companyId}) {
         return prisma.verifiedEmail.findMany({
