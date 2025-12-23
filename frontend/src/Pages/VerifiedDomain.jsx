@@ -7,7 +7,8 @@ import {
 } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { Plus, RefreshCw } from "lucide-react";
-import Verified_domain_form from "../components/verified_domain_form";
+import Verifieddomain_form from "../components/Verifieddomain_form";
+
 import DnsRecords from "../components/DnsRecords";
 import { fetchVerifiedDomains, DomainVerify_Status, DomainVerify_Req } from "../redux/features/EmailSlice";
 import { useSelector, useDispatch } from "react-redux";
@@ -157,7 +158,9 @@ const VerifiedDomain = () => {
         <>
 
             <DnsRecords records={dnsRecords} openDnsModel={openDnsModel} onClose={() => handleDns()} />
-            <Verified_domain_form showDomainForm={showDomainForm} setShowDomainForm={setShowDomainForm} setOpenDnsModel={setOpenDnsModel} setDnsRecords={setDnsRecords} />
+          
+
+            <Verifieddomain_form  showDomainForm={showDomainForm} setShowDomainForm={setShowDomainForm} setOpenDnsModel={setOpenDnsModel} setDnsRecords={setDnsRecords}/>
             <div className="p-4">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-4">

@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { DomainVerify_Req } from '../redux/features/EmailSlice';
 import { toast } from 'react-toastify';
 
-const Verified_domain_form = ({ showDomainForm, setShowDomainForm, setOpenDnsModel, setDnsRecords }) => {
+const Verifieddomain_form = ({ showDomainForm, setShowDomainForm, setOpenDnsModel, setDnsRecords }) => {
   const dispatch = useDispatch();
   const { loading } = useSelector((state) => state.email);
 
@@ -100,4 +100,4 @@ const Verified_domain_form = ({ showDomainForm, setShowDomainForm, setOpenDnsMod
   );
 };
 
-export default Verified_domain_form;
+export default Verifieddomain_form;
