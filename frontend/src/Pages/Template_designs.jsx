@@ -14,65 +14,68 @@ const Template_designs = () => {
     const templates = useSelector(state => state.email.emailTemplates || {});
     const loading = useSelector(state => state.email.loading)
     const [selectTemplateLoader, setSelectTemplateLoader] = useState(false)
-   const [loadingCardId, setLoadingCardId] = useState(null);
-   console.log(templates)
+    const [loadingCardId, setLoadingCardId] = useState(null);
+    console.log(templates)
 
 
 
-const handleTemplateSelect = async (id) => {
-  setLoadingCardId(id);  // show loader on this card
+    const handleTemplateSelect = async (id) => {
 
-  try {
-    const result = await dispatch(
-      editEmailCampaign({ templateId: id, campaignId })
-    ).unwrap();
+        if(!id || !campaignId) return
+        setLoadingCardId(id);  // show loader on this card
+        try {
 
-    navigate(`/campaign_setup?campaignId=${campaignId}&templateId=${id}`);
-  } catch (err) {
-    console.error(err);
-  } finally {
-    setLoadingCardId(null);  // hide loader
-  }
-};
+            console.log(id, campaignId)
+            const result = await dispatch(
+              editEmailCampaign({ templateId: id, campaignId })
+            ).unwrap();
+
+            navigate(`/campaign_setup?campaignId=${campaignId}&templateId=${id}`);
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setLoadingCardId(null);  // hide loader
+        }
+    };
 
 
-// TEMPLATE CARD (INLINE)
-const TemplateCard = ({ htmlContent, title, id }) => {
-    const isLoading = loadingCardId === id;
+    // TEMPLATE CARD (INLINE)
+    const TemplateCard = ({ htmlContent, title, id }) => {
+        const isLoading = loadingCardId === id;
 
-    return (
-        <div
-            onClick={() => !isLoading && handleTemplateSelect(id)}
-            className={`border rounded-xl shadow-sm p-4 bg-white transition cursor-pointer relative`}
-        >
+        return (
+            <div
+                onClick={() => !isLoading && handleTemplateSelect(id)}
+                className={`border rounded-xl shadow-sm p-4 bg-white transition cursor-pointer relative`}
+            >
 
-            {/* Loader overlay */}
-            {isLoading && (
-                <div className="absolute inset-0 bg-white/70 flex items-center justify-center rounded-xl z-50">
-                    <LoaderCircle className="animate-spin h-8 w-8 text-blue-600" />
+                {/* Loader overlay */}
+                {isLoading && (
+                    <div className="absolute inset-0 bg-white/70 flex items-center justify-center rounded-xl z-50">
+                        <LoaderCircle className="animate-spin h-8 w-8 text-blue-600" />
+                    </div>
+                )}
+
+                {/* PREVIEW AREA */}
+                <div className="w-full h-[150px] bg-gray-100 rounded-md overflow-hidden relative flex justify-center">
+                    <iframe
+                        srcDoc={htmlContent}
+                        className="absolute top-0"
+                        style={{
+                            width: "600px",
+                            height: "400px",
+                            transform: "scale(0.35)",
+                            transformOrigin: "top",
+                            border: 0,
+                            pointerEvents: "none"
+                        }}
+                    />
                 </div>
-            )}
 
-            {/* PREVIEW AREA */}
-            <div className="w-full h-[150px] bg-gray-100 rounded-md overflow-hidden relative flex justify-center">
-                <iframe
-                    srcDoc={htmlContent}
-                    className="absolute top-0"
-                    style={{
-                        width: "600px",
-                        height: "400px",
-                        transform: "scale(0.35)",
-                        transformOrigin: "top",
-                        border: 0,
-                        pointerEvents: "none"
-                    }}
-                />
+                <h2 className="mt-3 font-semibold text-lg">{title}</h2>
             </div>
-
-            <h2 className="mt-3 font-semibold text-lg">{title}</h2>
-        </div>
-    );
-};
+        );
+    };
 
 
     const TemplateCardShimmer = () => (
@@ -93,16 +96,16 @@ const TemplateCard = ({ htmlContent, title, id }) => {
     return (
         <div className="p-10 w-full max-w-screen-xl mx-auto ">
             <div className="flex items-center justify-between ">
-       <h1 className="text-3xl font-bold mb-10">Choose a template for your broadcast</h1>
-                    <button
-              className="px-2 py-2 rounded-md border border-gray-300 cursor-pointer text-white bg-blue-500 hover:bg-blue-300 "
+                <h1 className="text-3xl font-bold mb-10">Choose a template for your broadcast</h1>
+                <button
+                    className="px-2 py-2 rounded-md border border-gray-300 cursor-pointer text-white bg-blue-500 hover:bg-blue-300 "
 
-              onClick={() => navigate(`/design_email_template`)}
-            >
-              Create Template
-            </button>
+                    onClick={() => navigate(`/design_email_template?campaignId=${campaignId}`)}
+                >
+                    Create Template
+                </button>
             </div>
-     
+
 
             {/* COMPANY TEMPLATES */}
             <section className="mb-12">

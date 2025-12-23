@@ -17,8 +17,8 @@ const CampaignSetup = () => {
 
   const chosen_template = [...templates?.companyTemplates, ...templates?.defaultTemplates]?.find((template) => template.id === Number(templateId))
   const campaign = emailCampaign.find((campaign) => campaign.id === Number(campaignId))
-  console.log(chosen_template)
-  console.log(campaign)
+  // console.log(chosen_template)
+  // console.log(campaign)
   return (
     <>
 

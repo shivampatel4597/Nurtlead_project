@@ -8,6 +8,7 @@ export const sendSingleEmails = createAsyncThunk("email/individuals", async ({ e
     return res.data
 })
 
+//----------------------------------- for email verfication
 export const EmailVerify_Req = createAsyncThunk("email/send_verify_email", async ({ email }) => {
 
     const res = await axiosInstance.post("/email/send_verify_email", { email })
@@ -20,8 +21,23 @@ export const EmailVerify_Status = createAsyncThunk("email/check_verify_email_sta
     return res.data
 })
 
+
+//----------------------------- for domain verfication
+export const DomainVerify_Req = createAsyncThunk("email/domain_verify_domain", async ({ domain }) => {
+
+    const res = await axiosInstance.post("/email/send_verify_domain", { domain })
+
+    return res.data
+})
+
+export const DomainVerify_Status = createAsyncThunk("email/check_verify_domain_status", async ({ domain }) => {
+  
+    const res = await axiosInstance.post("/email/check_verify_domain_status", { domain })
+    return res.data
+})
+
 export const sendBulkEmails = createAsyncThunk("email/bulkemail", async (payload) => {
-    console.log(payload)
+
     const res = await axiosInstance.post("/email/send_bulk_emails", payload)
     return res.data
 })
@@ -29,14 +45,14 @@ export const sendBulkEmails = createAsyncThunk("email/bulkemail", async (payload
 export const createEmailCampaign = createAsyncThunk("email/create_campaign", async (title) => {
 
     const res = await axiosInstance.post("/email/create_campaign", { title })
-    console.log(res.data)
+
     return res.data
 });
 
 export const editEmailCampaign = createAsyncThunk("email/edit_campaign", async ({ templateId, campaignId }) => {
 
     const res = await axiosInstance.put("/email/edit_campaign", { templateId, campaignId })
-    console.log(res.data)
+
     return res.data
 });
 
@@ -92,6 +108,21 @@ export const fetchVerifiedMails = createAsyncThunk(
     }
 );
 
+export const fetchVerifiedDomains = createAsyncThunk(
+    'email/verified_domains',
+    async (_, { rejectWithValue }) => {
+        try {
+
+
+            const response = await axiosInstance.get('email/verified_domains');
+
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(error.response?.data || 'Failed to fetch verified domains');
+        }
+    }
+);
+
 export const createEmailTemplate = createAsyncThunk("email/create_email_template", async ({ html, design, templateName }) => {
 
     const res = await axiosInstance.post("email/create_email_template", { html, design, templateName })
@@ -113,8 +144,9 @@ const emailSlice = createSlice({
         loading: false,
         error: null,
         verifiedEmails: [],
+        verifiedDomains: [],
         campaign: [],
-
+        dnsRecords: [],
         emailTemplates: [],
 
     },
@@ -124,7 +156,7 @@ const emailSlice = createSlice({
         builder
 
 
-            //    for campagin creation
+            // --------------------------------- for campagin creation--------------------------------------
             .addCase(createEmailCampaign.pending, (state) => {
                 state.loading = true
             })
@@ -138,7 +170,7 @@ const emailSlice = createSlice({
             })
 
 
-            // delete email campaign
+            //------------------------------- delete email campaign---------------------------------------------
             .addCase(deleteEmailCampaign.pending, (state) => {
                 state.loading = true
             })
@@ -147,8 +179,8 @@ const emailSlice = createSlice({
                 // console.log(action.payload.result)
                 const campaign = action.payload.result
                 // state.campaign.push(action.payload.result)
-                state.campaign = state.campaign.filter((camp)=> camp.id !== Number(campaign.id))
-           
+                state.campaign = state.campaign.filter((camp) => camp.id !== Number(campaign.id))
+
 
             })
             .addCase(deleteEmailCampaign.rejected, (state, action) => {
@@ -156,7 +188,7 @@ const emailSlice = createSlice({
                 state.error = action.error.message
             })
 
-
+            //------------------------------------- fetching verified mails------------------------------------------
             .addCase(fetchVerifiedMails.pending, (state) => {
                 state.loading = true
             })
@@ -169,7 +201,23 @@ const emailSlice = createSlice({
                 state.error = action.error.message
             })
 
-            //    for email verification ses
+            // -------------- fetching verified domains--------------------------------------------------
+            .addCase(fetchVerifiedDomains.pending, (state) => {
+                state.loading = true
+            })
+            .addCase(fetchVerifiedDomains.fulfilled, (state, action) => {
+                state.loading = false
+
+                state.verifiedDomains = action.payload.result
+                // console.log(state.verifiedDomains)
+            })
+            .addCase(fetchVerifiedDomains.rejected, (state, action) => {
+                state.loading = false
+                state.error = action.error.message
+            })
+
+
+            //----------------------------------for email verification to ses----------------------------
             .addCase(EmailVerify_Req.pending, (state) => {
                 state.loading = true
             })
@@ -198,7 +246,7 @@ const emailSlice = createSlice({
             })
 
 
-            //    for email verification status
+            // -------------------------------------for email verification status checking ses -------------------------
             .addCase(EmailVerify_Status.pending, (state) => {
                 state.loading = true
             })
@@ -233,8 +281,69 @@ const emailSlice = createSlice({
             })
 
 
+                   //----------------------------------for domain req verification to ses----------------------------
+            .addCase(DomainVerify_Req.pending, (state) => {
+                state.loading = true
+            })
+            .addCase(DomainVerify_Req.fulfilled, (state, action) => {
+                state.loading = false;
 
-            //    fetch email campaigns
+                const newDomain = action?.payload?.result?.data;
+                if (!newDomain) return;
+
+                // 🔍 Check duplicate (by email string or id)
+                const alreadyExists = state.verifiedDomains.some(
+                    (item) => item.domain === newDomain.domain
+                );
+
+                if (alreadyExists) return;
+
+                state.verifiedDomains = [...state.verifiedDomains, newDomain];
+            })
+
+            .addCase(DomainVerify_Req.rejected, (state, action) => {
+                state.loading = false
+                state.error = action.error.message
+            })
+
+            //----------------------------- for domain verification status checking------------------------------------
+            .addCase(DomainVerify_Status.pending, (state) => {
+                state.loading = true
+            })
+            .addCase(DomainVerify_Status.fulfilled, (state, action) => {
+                state.loading = false;
+                // console.log(action.payload)
+                if (action?.payload?.result?.success) {
+                    const result = action?.payload?.result?.updatedDomain;
+                    console.log(result)
+
+
+
+                    // 🔍 Check duplicate (by email string or id)
+                    const domainIndex = state.verifiedDomains.findIndex(
+                        (item) => item.domain === result.domain
+                    );
+                    console.log(domainIndex)
+                    if (domainIndex !== -1) {
+                        state.verifiedDomains[domainIndex] = result;
+                        console.log("here i am ", state.verifiedDomains)
+                    }
+
+                }
+
+
+
+            })
+
+            .addCase(DomainVerify_Status.rejected, (state, action) => {
+                state.loading = false
+                state.error = action.error.message
+            })
+
+
+
+
+            //------------------------------------- -- fetch email campaigns---------------------------------------
             .addCase(fetchCampaigns.pending, (state) => {
                 state.loading = true
             })
@@ -247,7 +356,7 @@ const emailSlice = createSlice({
                 state.error = action.error.message
             })
 
-            //    fetch email templates
+            //---------------------------------------------    fetch email templates---------------------------------------
             .addCase(fetchEmailTemplates.pending, (state) => {
                 state.loading = true
             })
@@ -286,7 +395,7 @@ const emailSlice = createSlice({
             })
 
 
-            //    for email template creation
+            //------------------------------------------ for email template creation---------------------------------
             .addCase(createEmailTemplate.pending, (state) => {
                 state.loading = true
             })
@@ -300,7 +409,7 @@ const emailSlice = createSlice({
                 state.error = action.error.message
             })
 
-            //    for email template edit
+            // ---------------------------   for email template edit--------------------------------------------------
             .addCase(updateEmailTemplate.pending, (state) => {
                 state.loading = true
             })

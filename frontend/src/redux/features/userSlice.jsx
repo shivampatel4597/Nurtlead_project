@@ -33,10 +33,12 @@ export const updateUser = createAsyncThunk('users/update', async ({ id, update }
 
 
 export const updateProfile = createAsyncThunk('user/updateProfile', async(profileData)=>{
-  console.log(profileData)
+
   const res = await axiosInstance.put('/users/update_profile', profileData,  {
     headers :{'Content-Type': 'multipart/form-data'}
 })
+
+console.log(res.data)
   return res.data
 })
 
@@ -75,7 +77,7 @@ const userSlice = createSlice({
 
       // Update user
       .addCase(updateUser.fulfilled, (state, action) => {
-        const updatedUser = action.payload;
+        const updatedUser = action.payload.result;
         const index = state.users.findIndex(user => user._id === updatedUser._id);
         if (index !== -1) {
           state.users[index] = updatedUser;

@@ -33,7 +33,7 @@ const EmailController = {
         return res.status(400).json({ error: "campaign id missing" });
       }
 
-      const result = await EmailService.deleteEmailCampaign({userId, campaignId:Number(id)});
+      const result = await EmailService.deleteEmailCampaign({ userId, campaignId: Number(id) });
       res.json({ success: true, result });
 
     } catch (err) {
@@ -59,8 +59,27 @@ const EmailController = {
     }
   },
 
+    async verifyDomain_req(req, res) {
+    try {
+      
+      const userId = Number(req.user.id)
+      const { domain } = req.body
+      const result = await EmailService.sesDomainVerificationRequest({ userId, domain })
+      res.status(200).json({
+        success: true,
+        result
+
+      })
+
+    } catch (error) {
+      console.error("error verifiying domain:", error);
+      res.status(500).json({ error: "Domain verification failed" });
+    }
+  },
+
   async fetchVerifiedMails(req, res) {
     try {
+      
       const userId = Number(req.user.id)
       const result = await EmailService.companyVerifiedMails({ userId })
       res.json({
@@ -69,10 +88,28 @@ const EmailController = {
       })
 
     } catch (error) {
-      console.error("error verifiying mail status:", error);
-      res.status(500).json({ error: "Email status verification failed" });
+      console.error("error fetching verified mail:", error);
+      res.status(500).json({ error: "Email fetching failed" });
     }
   },
+
+    async fetchVerifiedDomains(req, res) {
+    try {
+    
+      const userId = Number(req.user.id)
+      const result = await EmailService.companyVerifiedDomains({ userId })
+      console.log(result)
+      res.json({
+        success: true,
+        result
+      })
+
+    } catch (error) {
+      console.error("error fetching verified domains:", error);
+      res.status(500).json({ error: " verified domain fetching failed" });
+    }
+  },
+  
   async verifyEmail_status(req, res) {
     try {
       const userId = Number(req.user.id)
@@ -88,6 +125,23 @@ const EmailController = {
       res.status(500).json({ error: "Email status verification failed" });
     }
   },
+
+    async verifyDomain_status(req, res) {
+    try {
+      
+      const userId = Number(req.user.id)
+      const { domain } = req.body
+      const result = await EmailService.sesDomainverification_status({ userId, domain })
+      res.json({
+        result
+      })
+
+    } catch (error) {
+      console.error("error verifiying domain status:", error);
+      res.status(500).json({ error: "Domain status verification failed" });
+    }
+  },
+
 
   async editEmailCampaign(req, res) {
     try {
@@ -198,51 +252,6 @@ const EmailController = {
       const payload = req.body
 
 
-      if (!payload.categoryType) {
-        return res.status(400).json({ error: "lead category not mentioned" });
-      }
-
-      // Plain text fallback version
-      //       const plainText = `
-      // ${subject}
-
-      // ${message}
-
-      // Best regards,
-      // Websociate Team
-      // https://nurtlead.com | support@websociate.in
-      //     `.trim();
-
-      //       // HTML version
-      //       const htmlTemplate = `
-      // <!DOCTYPE html>
-      // <html>
-      // <head>
-      //   <meta charset="UTF-8">
-      //   <title>${subject}</title>
-      //   <style>
-      //     body { font-family: Arial, sans-serif; color: #333; line-height: 1.5; }
-      //     .container { max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
-      //     .header { text-align: center; margin-bottom: 20px; }
-      //     .footer { font-size: 12px; color: #777; text-align: center; margin-top: 20px; }
-      //     a { color: #007bff; text-decoration: none; }
-      //   </style>
-      // </head>
-      // <body>
-      //   <div class="container">
-      //     <div class="header">
-      //       <h2>Websociate</h2>
-      //     </div>
-      //     <h3>${subject}</h3>
-      //     <p>${message}</p>
-      //     <div class="footer">
-      //       <p>Best regards,<br>Nurtlead Team</p>
-
-      //     </div>
-      //   </div>
-      // </body>
-      // </html>
-      // `;
 
       const result = await EmailService.sendBulkEmails(payload);
       res.json({ success: true, messageId: result });

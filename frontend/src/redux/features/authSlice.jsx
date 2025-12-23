@@ -3,7 +3,7 @@
   import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
   import axiosInstance from "../../axios_utilities/axios_instance";
 
-
+import { updateProfile } from "./userSlice";
   // ------------------ LOGIN ------------------
   export const login = createAsyncThunk(
     "auth/login",
@@ -69,6 +69,7 @@
   // ------------------ FETCH USER (/auth/me) ------------------
   export const fetchUser = createAsyncThunk("auth/me", async (_, { rejectWithValue }) => {
     // console.log("hitting this auth me")
+    
     try {   
       const res = await axiosInstance.get("/auth/me"); // ✅ Relies on HttpOnly cookie
       // console.log(res.data)
@@ -122,6 +123,12 @@
           state.error = action.payload?.message || "Logout failed";
         })
 
+
+        // profile update
+           .addCase(updateProfile.fulfilled, (state, action) => {
+          state.user = action.payload.result;
+         
+        })
 
         // // forgotpassword
         //   .addCase(forgotpassword.fulfilled, (state, action) => {

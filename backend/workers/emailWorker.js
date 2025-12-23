@@ -38,6 +38,7 @@ const worker = new Worker(
         Subject: { Data: subject },
       },
       Source: fromEmail,
+      ReplyToAddresses:[fromEmail],
       ConfigurationSetName: "nurtlead-bulkemail-tracking",
       Tags: [
         { Name: "companyId", Value: String(companyId) },

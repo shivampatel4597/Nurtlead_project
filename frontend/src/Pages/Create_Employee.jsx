@@ -1,10 +1,12 @@
 import React from "react"
-import { useForm } from "react-hook-form"
+import { useForm, Controller } from "react-hook-form"
 import { toast } from "react-toastify"
 import { useDispatch } from "react-redux"
 import { LoaderCircle, X } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { createUserEmployee } from "../redux/features/userSlice"
+import PhoneInput from "react-phone-input-2"
+import "react-phone-input-2/lib/style.css"
 
 import { Input } from "@/components/ui/input"
 import {
@@ -29,10 +31,14 @@ const Create_Employee = () => {
     reset,
     setValue,
     formState: { errors },
+    control
   } = useForm()
 
   const onSubmit = async (employeeData) => {
     setLoading(true)
+console.log(employeeData)
+
+    return 
     const res = await dispatch(createUserEmployee(employeeData))
     if (createUserEmployee.fulfilled.match(res)) {
       console.log(res)
@@ -99,15 +105,23 @@ const Create_Employee = () => {
             {/* Role */}
             <div className="w-full sm:w-1/2">
               <Label htmlFor="role" className="text-gray-700">Role</Label>
-              <Select onValueChange={(val) => setValue("role", val)}>
-                <SelectTrigger className="bg-gray-100 mt-1 w-full">
-                  <SelectValue placeholder="Select..." />
-                </SelectTrigger>
-                <SelectContent >
-                  <SelectItem value="MANAGER">MANAGER</SelectItem>
-                  <SelectItem value="EMPLOYEE">EMPLOYEE</SelectItem>
-                </SelectContent>
-              </Select>
+              <Controller
+                name="role"
+                control={control}
+                rules={{ required: "Role is required" }}
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger className="mt-1 bg-gray-100">
+                      <SelectValue placeholder="Select role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="MANAGER">MANAGER</SelectItem>
+                      <SelectItem value="EMPLOYEE">EMPLOYEE</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+
               {errors.role && (
                 <p className="text-red-500 text-sm mt-1">{errors.role.message}</p>
               )}
@@ -149,20 +163,22 @@ const Create_Employee = () => {
 
             {/* Phone */}
             <div className="w-full sm:w-1/2">
-              <Label htmlFor="phone" className="text-gray-700">Phone No</Label>
-              <Input
-                id="phone"
-                type="tel"
-                placeholder="Enter phone number"
-                className="bg-gray-100 mt-1"
-                {...register("phone", {
-                  required: "Phone number is required",
-                  pattern: {
-                    value: /^[6-9]\d{9}$/,
-                    message: "Enter a valid 10-digit mobile number",
-                  },
-                })}
-              />
+              <Label htmlFor="phone" className="text-gray-700 mb-1">Phone No</Label>
+          <Controller
+           name="phone"
+           control={control}
+           rules={{required:"phone no is required"}}
+           render={({field})=>{
+
+            return(         <PhoneInput
+            country="in"
+            value={field.value}
+            onChange={field.onChange}
+            inputStyle={{width:"100%"}}
+            />)
+   
+           }}
+          />
               {errors.phone && (
                 <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
               )}

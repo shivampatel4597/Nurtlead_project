@@ -49,6 +49,26 @@ console.log(result)
     }
   },
 
+  async updateUserProfile(req, res) {
+    try {
+      const userId = Number(req.user.id);
+      const updatedData = req.body
+      console.log(updatedData)
+      const file = req.file
+
+      const result = await UserService.updateUserProfile({ userId, updatedData, file })
+      res.status(200).json({
+        message: "Profile updated.",
+       result
+      });
+    } catch (error) {
+      console.error("updation error:", error);
+      res.status(400).json({ message: error.message });
+    }
+
+
+  },
+
   async getAllUserEmployee(req,res){
     const adminId = parseInt(req.user.id,10)
     try{

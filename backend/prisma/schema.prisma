@@ -26,6 +26,7 @@ model Company {
   submission            Submission[]
   manualLeads           ManualLeads[]
   vefiedEmails  VerifiedEmail[]
+  verifiedDomains VerifiedDomain[]
   workflow              Workflow[]
   manual_leads_category ManualLeadCategory[]
   emailCampaign         EmailCampaign[]
@@ -272,6 +273,18 @@ model VerifiedEmail {
   updatedAt   DateTime @updatedAt
 
   @@unique([companyId, email])
+}
+
+model VerifiedDomain {
+  id          Int      @id @default(autoincrement())
+  companyId   Int
+  domain       String
+  isVerified  Boolean  @default(false)
+  company     Company  @relation(fields: [companyId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([companyId, domain])
 }
 
 

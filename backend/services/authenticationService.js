@@ -1,6 +1,7 @@
 const UserAuthRepository = require('../repositories/userAuthRepository');
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const ImageKit = require("imagekit");
 
 const AuthenticationService = {
   // Create a new user
@@ -13,6 +14,9 @@ const AuthenticationService = {
       role
     });
   },
+
+
+  
 
   // Login user
   async loginUser({ email, password }) {
@@ -49,7 +53,8 @@ const AuthenticationService = {
         role: user.role,
         name: user.name,
         email: user.email,
-        imageKit: user.details.imageKitImage,
+        imageKitImage: user.details.imageKitImage,
+        fileId:user.details.fileId,
         address: user.details.address,
         city: user.details.city,
         state: user.details.state,
@@ -89,7 +94,8 @@ throw new Error("failed to logout user");
           name: user.details.name,
           phone: user.details.phone,
           image: user.details.userImage,
-          imageKit: user.details.imageKitImage,
+          imageKitImage: user.details.imageKitImage,
+          fileId:user.details.fileId,
           address: user.details.address,
           city: user.details.city,
           state: user.details.state,

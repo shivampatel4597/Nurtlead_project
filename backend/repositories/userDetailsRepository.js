@@ -12,6 +12,14 @@ const userDetailsRepository = {
         })
     },
 
+
+        async updateDetails({ userId, updatedData }) {
+        return prisma.userDetails.update({
+            where: { userId },
+            data: { ...updatedData}
+        })
+    },
+
     async findByEmail({ email }) {
         return prisma.userDetails.findUnique({
             where: { email }

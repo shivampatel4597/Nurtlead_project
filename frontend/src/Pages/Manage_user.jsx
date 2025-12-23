@@ -6,6 +6,8 @@ import {
   createColumnHelper,
 } from "@tanstack/react-table";
 
+import userIcon from "../assets/user.svg";
+
 import { fetchUsers, deleteUser } from "../redux/features/userSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { EyeIcon, PenBox, Trash2 } from "lucide-react";
@@ -92,6 +94,7 @@ const Roles_permission = () => {
 
 
   const data = useMemo(() => users, [users]);
+  console.log(data)
   const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() });
 
   if (loading) return <div className="flex items-center justify-center min-h-screen"><span className="leads_loader"></span></div>;
@@ -104,8 +107,8 @@ const Roles_permission = () => {
         setShowRightSidebar={setShowRightSidebar}
         selectedUser={selectedUser}
       />
-      <div className="px-3 py-4 border border-gray-700 rounded-t-lg flex items-center justify-end">
-    
+      <div className="px-3 py-4 border border-gray-700 rounded-t-lg flex items-center justify-between">
+              <p className="font-black font text-3xl">Company Employees</p>
           <button
             className="px-4 py-2 font-md rounded-md bg-blue-500 text-white hover:bg-blue-600 cursor-pointer italic"
             onClick={() => navigate("/create_employee")}
@@ -117,7 +120,28 @@ const Roles_permission = () => {
       </div>
            <div className="bg-white border-1 border-gray-700 rounded-b-lg overflow-x-auto  py-2 ">
           {table.getRowModel().rows.length === 0 ? (
-            <div className="text-center text-white py-10 text-2xl font-bold">No users found.</div>
+<div className="flex flex-col items-center justify-center py-14 text-center bg-gray-50 rounded-xl border border-dashed border-gray-300">
+  <img
+    src={userIcon}
+    alt="No Users"
+    className="w-[30%] h-full mb-4 opacity-80"
+  />
+
+  <h2 className="text-2xl font-semibold text-gray-800">
+    No Users Found
+  </h2>
+
+ 
+
+  {/* Optional CTA */}
+  <button
+    className="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition cursor-pointer"
+   onClick={() => navigate("/create_employee")}
+  >
+    Add User
+  </button>
+</div>
+
           ) : (
             <table className="min-w-full text-black px-2">
               <thead>

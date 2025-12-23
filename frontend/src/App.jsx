@@ -13,6 +13,7 @@ import CampaignSetup from "./Pages/CampaignSetup";
 import DesignEmail_Template from "./components/DesignEmail_Template";
 import SendCampaign_Mails from "./Pages/SendCampaign_Mails";
 import CreateManualLead from "./Pages/CreateManual_lead";
+import VerifiedDomain from "./Pages/VerifiedDomain";
 // Lazy-loaded Pages (Code Splitting)
 const Home = lazy(() => import("./Pages/Home"));
 const Leads = lazy(() => import("./Pages/Leads"));
@@ -340,6 +341,15 @@ function App() {
               element={
                 <Role_protectedroute allowedRoles={["admin"]}>
                  <VerifiedEmails/>
+                </Role_protectedroute>
+              }
+            />
+
+              <Route
+              path="/verified_domains"
+              element={
+                <Role_protectedroute allowedRoles={["admin"]}>
+                <VerifiedDomain/>
                 </Role_protectedroute>
               }
             />

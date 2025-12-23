@@ -18,6 +18,7 @@ const Dashboard = () => {
 
   // user info
   const userInfo = useSelector((state) => state.auth.user);
+  console.log(userInfo)
   const role = userInfo?.role.toLowerCase();
 
 

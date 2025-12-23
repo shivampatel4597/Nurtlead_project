@@ -16,6 +16,10 @@ router.get("/user_templates",authMiddleware, EmailController.fetchEmailTemplates
 router.post("/send_verify_email", authMiddleware,EmailController.verifyEmail_req)
 router.post("/check_verify_email_status", authMiddleware,EmailController.verifyEmail_status)
 router.get("/verified_mails", authMiddleware,EmailController.fetchVerifiedMails)
+router.get("/verified_domains", authMiddleware,EmailController.fetchVerifiedDomains)
+router.post("/send_verify_domain", authMiddleware,EmailController.verifyDomain_req)
+router.post("/check_verify_domain_status", authMiddleware,EmailController.verifyDomain_status)
+
 
 
 

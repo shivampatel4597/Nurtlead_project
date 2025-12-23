@@ -9,8 +9,8 @@ const { htmlToText } = require("html-to-text");
 const CustomerService = require('./customerService');
 const axios = require('axios');
 const sesClient = require('../config/sesclient')
-const { VerifyEmailIdentityCommand, GetIdentityVerificationAttributesCommand } = require('@aws-sdk/client-ses');
-const { STSClient, GetCallerIdentityCommand } = require("@aws-sdk/client-sts");
+const { VerifyEmailIdentityCommand, GetIdentityVerificationAttributesCommand, VerifyDomainIdentityCommand, VerifyDomainDkimCommand } = require('@aws-sdk/client-ses');
+
 
 
 const EmailServices = {
@@ -36,7 +36,7 @@ const EmailServices = {
 
   },
 
-    async deleteEmailCampaign({userId, campaignId}) {
+  async deleteEmailCampaign({ userId, campaignId }) {
 
 
 
@@ -44,10 +44,10 @@ const EmailServices = {
 
       const User = await UserAuthRepository.findById(userId);
       if (!User && !campaignId) throw new Error("User or campaign not found");
-    
-  
 
-      const campaign = await emailRepository.deleteCampaign({campaignId})
+
+
+      const campaign = await emailRepository.deleteCampaign({ campaignId })
       return campaign
 
     } catch (error) {
@@ -65,6 +65,9 @@ const EmailServices = {
 
       const User = await UserAuthRepository.findById(userId);
       if (!User) throw new Error("User not found");
+      if (!emailTemplateId || !campaignId) {
+        throw new Error("campignId or templateId is missing")
+      }
 
 
       const campaign = await emailRepository.editEmailCampaign({ emailTemplateId, campaignId })
@@ -154,6 +157,24 @@ const EmailServices = {
     } catch (error) {
       console.error("Error fetching verified emails:", error.message);
       throw new Error(error.message || "Failed to fetch verified emails");
+    }
+
+  },
+
+  async companyVerifiedDomains({ userId }) {
+    try {
+
+
+      const User = await UserAuthRepository.findById(userId);
+      if (!User) throw new Error("User not found");
+
+      const domainList = await emailRepository.companyVerifiedDomains({ companyId: User.companyId })
+
+      return domainList
+
+    } catch (error) {
+      console.error("Error fetching verified domains:", error.message);
+      throw new Error(error.message || "Failed to fetch verified domains");
     }
 
   },
@@ -537,10 +558,144 @@ const EmailServices = {
       updatedMail,
     };
   }
+  ,
+
+  async sesDomainVerificationRequest({ userId, domain }) {
+
+    try {
+      // 1️⃣ Validate user
+      const User = await UserAuthRepository.findById(userId);
+      if (!User) throw new Error("User not found");
+      if (!domain) throw new Error("domain  not found");
+
+      // 2️⃣ Check existing state (optional but useful for message)
+      const existingDomain = await emailRepository.existingVerifiedDomain({
+        companyId: User.companyId,
+        domain,
+      });
+
+      // 3️⃣ Already verified → return DB row
+      if (existingDomain?.isVerified) {
+        return {
+          message: "Domain already verified",
+          data: existingDomain,
+        };
+      }
+
+      // 4️⃣ Send SES to generate verfication token for domain
+      const identityRes = await sesClient.send(
+        new VerifyDomainIdentityCommand({
+          Domain: domain
+        })
+      )
+
+      const txtRecord = {
+        type: "TXT",
+        name: "_amazonses",
+        value: identityRes.VerificationToken
+      };
+
+      // 5. Ask SES to generate DKIM tokens
+      const dkimRes = await sesClient.send(
+        new VerifyDomainDkimCommand({
+          Domain: domain
+        })
+      )
+
+
+
+      const dkimRecords = dkimRes.DkimTokens.map(token => ({
+        type: "CNAME",
+        name: `${token}._domainkey`,
+        value: `${token}.dkim.amazonses.com`
+      }));
+
+      // 6. SPF record (static – SES doesn't generate)
+      const spfRecord = {
+        type: "TXT",
+        name: "@",
+        value: "v=spf1 include:amazonses.com ~all"
+      };
+
+      // 5️⃣ UPSERT → always returns DB row
+      const verifiedDomain = await emailRepository.sendDomainVerification({
+        companyId: User.companyId,
+        domain,
+      });
+
+      // console.log(verifiedDomain)
+
+      // 4. Send DNS records to frontend
+      return ({
+        success: true,
+        domain,
+        dnsRecords: [txtRecord, ...dkimRecords, spfRecord],
+        data: verifiedDomain
+      })
+    }
+    catch (error) {
+      throw new Error(error);
+    }
+
+  }
+
+  ,
+  async sesDomainverification_status({ userId, domain }) {
+    // 1️⃣ Validate user
+    const user = await UserAuthRepository.findById(userId);
+    if (!user) throw new Error("User not found");
+    if (!domain) throw new Error("Domain not found");
+
+
+    // 2️⃣ Call SES
+    const statusRes = await sesClient.send(
+      new GetIdentityVerificationAttributesCommand({
+        Identities: [domain],
+      })
+    )
+
+
+
+    // 3️⃣ Extract verification status safely
+    const identityStatus =
+      statusRes.VerificationAttributes?.[domain]?.VerificationStatus;
+
+
+    let updatedDomain
+
+    if (identityStatus === "Success") {
+
+
+      //  If verified → ONE DB UPDATE
+      updatedDomain = await emailRepository.updateVerifiedDomain({
+        companyId: user.companyId,
+        domain,
+      });
+
+      return {
+        success: true,
+        updatedDomain,
+        alreadyVerified: true,
+        message: "Domain already verified"
+      };
+
+    } else {
+      return {
+        success: false,
+        domain,
+        alreadyVerified: false,
+        message: "Domain not verified"
+      }
+
+
+
+    }
 
 
 
 
-};
+
+  }
+}
 
 module.exports = EmailServices;

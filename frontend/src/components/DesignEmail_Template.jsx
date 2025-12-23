@@ -15,10 +15,10 @@ const DesignEmail_Template = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { search } = useLocation();
-  const query = new URLSearchParams(search);
-  const templateId = query.get("templateId");
-  const campaignId = query.get("campaignId");
+  const { search } = useLocation();           
+  const query = new URLSearchParams(search);   
+  const templateId = query.get("templateId");  
+  const campaignId = query.get("campaignId");     
 
   const isEditMode = Boolean(templateId);
 
@@ -80,7 +80,7 @@ navigate(`/campaign_setup?campaignId=${campaignId}&templateId=${templateId}`)
 
           toast.success("Template created successfully");
           setTemplateName("");
-          navigate('/template_designs');
+          navigate(`/template_designs?campaignId=${campaignId}`);
         }
 
         

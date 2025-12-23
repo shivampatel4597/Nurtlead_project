@@ -33,7 +33,7 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { fetchWorkflows } from "../redux/features/Workflow_Slice"
 import { fetchManual_LeadCategory } from "../redux/features/ManualLeadCategoryslice"
 import { sendBulkEmails } from "../redux/features/EmailSlice"
-import { fetchVerifiedMails } from "../redux/features/EmailSlice"
+import { fetchVerifiedMails, fetchVerifiedDomains } from "../redux/features/EmailSlice"
 import { toast } from 'react-toastify';
 
 const SendCampaign_Mails = () => {
@@ -45,7 +45,8 @@ const SendCampaign_Mails = () => {
   const templateId = query.get("templateId")
   const campaignId = Number(query.get("campaignId"))
   const verifiedEmails = useSelector(state => state.email.verifiedEmails);
-  console.log(verifiedEmails)
+  const verifiedDomains = useSelector(state => state.email.verifiedDomains);
+ 
   const emailCampaign = useSelector(state => state.email.campaign || [])
   const campaign = emailCampaign.find(c => c.id === campaignId)
 
@@ -55,6 +56,7 @@ const SendCampaign_Mails = () => {
   )
 
   const [activeTab, setActiveTab] = useState("submissions")
+  const [emailTab, setEmailTab] = useState("domains")
   const [activeLeadFilter, setActiveLeadFilter] = useState(null)
 
   const [workflowSubmissionCategroy, setWorkflowSubmissionCategory] = useState(null)
@@ -66,10 +68,13 @@ const SendCampaign_Mails = () => {
   const [fromEmail, setFromEmail] = useState(undefined)
   const [emailError, setEmailError] = useState("")
 
+  const [domainHeader, setDomainHeader] = useState("")
+
 
   useEffect(() => {
     dispatch(fetchWorkflows())
     dispatch(fetchManual_LeadCategory())
+    dispatch(fetchVerifiedDomains())
     dispatch(fetchVerifiedMails());
   }, [dispatch])
 
@@ -83,125 +88,140 @@ const SendCampaign_Mails = () => {
     setManualCustomerCategory(null)
   }
 
- const handleSubmitCampaign = async () => {
-  if (!campaign || !templateId) return;
-
-  // 🔴 From email validation
-  if (!fromEmail) {
-    setEmailError("Please select an email");
-    toast.error("Please select a from email");
-    return;
+  const emailTabSwitch = (value) => {
+    setEmailTab(value)
+    setFromEmail("")
+    setDomainHeader("")
   }
+  const handleSubmitCampaign = async () => {
+    if (!campaign || !templateId) return;
 
-  // 🔴 Category validation based on tab
-  if (activeTab === "submissions") {
-    if (!workflowSubmissionCategroy) {
-      toast.error("Please select a workflow submission category");
+    // 🔴 From email validation
+    if (!fromEmail) {
+      setEmailError("Please select an email");
+      toast.error("Please select a from email");
       return;
     }
-  }
+    if (emailTab === "domains" && !domainHeader) {
+  toast.error("Please enter domain header");
+  return;
+}
 
-  if (activeTab === "leads") {
-    if (activeLeadFilter === "manual" && !manualLeadCategory) {
-      toast.error("Please select a manual lead category");
-      return;
+
+    // 🔴 Category validation based on tab
+    if (activeTab === "submissions") {
+      if (!workflowSubmissionCategroy) {
+        toast.error("Please select a workflow submission category");
+        return;
+      }
     }
 
-    if (activeLeadFilter === "workflow" && !workflowLeadCategroy) {
-      toast.error("Please select a workflow lead category");
-      return;
+    if (activeTab === "leads") {
+      if (activeLeadFilter === "manual" && !manualLeadCategory) {
+        toast.error("Please select a manual lead category");
+        return;
+      }
+
+      if (activeLeadFilter === "workflow" && !workflowLeadCategroy) {
+        toast.error("Please select a workflow lead category");
+        return;
+      }
+
+      if (!activeLeadFilter) {
+        toast.error("Please select lead type (manual or workflow)");
+        return;
+      }
     }
 
-    if (!activeLeadFilter) {
-      toast.error("Please select lead type (manual or workflow)");
-      return;
-    }
-  }
+    if (activeTab === "customers") {
+      if (activeLeadFilter === "manual" && !manualCustomerCategory) {
+        toast.error("Please select a manual customer category");
+        return;
+      }
 
-  if (activeTab === "customers") {
-    if (activeLeadFilter === "manual" && !manualCustomerCategory) {
-      toast.error("Please select a manual customer category");
-      return;
+      if (activeLeadFilter === "workflow" && !workflowCustomerCategroy) {
+        toast.error("Please select a workflow customer category");
+        return;
+      }
+
+      if (!activeLeadFilter) {
+        toast.error("Please select customer type (manual or workflow)");
+        return;
+      }
     }
 
-    if (activeLeadFilter === "workflow" && !workflowCustomerCategroy) {
-      toast.error("Please select a workflow customer category");
-      return;
+    // ✅ If all validations pass → send campaign
+    const basePayload = {
+      campaignId: campaign.id,
+      subject: campaign.title,
+      templateId,
+      fromEmail : emailTab ==="domains" 
+    ? `${domainHeader}@${fromEmail}`
+    : fromEmail || "",
     }
 
-    if (!activeLeadFilter) {
-      toast.error("Please select customer type (manual or workflow)");
-      return;
-    }
-  }
+console.log(basePayload)
+  
 
-  // ✅ If all validations pass → send campaign
-  const basePayload = {
-    campaignId: campaign.id,
-    subject: campaign.title,
-    templateId,
-    fromEmail, // 👈 IMPORTANT (add this)
+    try {
+      let response;
+
+      switch (activeTab) {
+        case "submissions":
+          response = await dispatch(
+            sendBulkEmails({
+              ...basePayload,
+              categoryType: "Workflow_Submission_Category",
+              data: workflowSubmissionCategroy,
+              companyId: user_info.company.id,
+            })
+          ).unwrap();
+          break;
+
+        case "leads":
+          response = await dispatch(
+            sendBulkEmails({
+              ...basePayload,
+              categoryType:
+                activeLeadFilter === "manual"
+                  ? "Manual_Lead_Category"
+                  : "Workflow_Lead_Category",
+              data:
+                activeLeadFilter === "manual"
+                  ? manualLeadCategory
+                  : workflowLeadCategroy,
+              companyId: user_info.company.id,
+            })
+          ).unwrap();
+          break;
+
+        case "customers":
+          response = await dispatch(
+            sendBulkEmails({
+              ...basePayload,
+              categoryType:
+                activeLeadFilter === "manual"
+                  ? "Manual_Customer_Category"
+                  : "Workflow_Customer_Category",
+              data:
+                activeLeadFilter === "manual"
+                  ? manualCustomerCategory
+                  : workflowCustomerCategroy,
+              companyId: user_info.company.id,
+            })
+          ).unwrap();
+          break;
+      }
+
+      if (response?.success) {
+        toast.success("Campaign sent successfully");
+        navigate("/email_campaign");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to send campaign");
+    }
   };
-
-  try {
-    let response;
-
-    switch (activeTab) {
-      case "submissions":
-        response = await dispatch(
-          sendBulkEmails({
-            ...basePayload,
-            categoryType: "Workflow_Submission_Category",
-            data: workflowSubmissionCategroy,
-            companyId: user_info.company.id,
-          })
-        ).unwrap();
-        break;
-
-      case "leads":
-        response = await dispatch(
-          sendBulkEmails({
-            ...basePayload,
-            categoryType:
-              activeLeadFilter === "manual"
-                ? "Manual_Lead_Category"
-                : "Workflow_Lead_Category",
-            data:
-              activeLeadFilter === "manual"
-                ? manualLeadCategory
-                : workflowLeadCategroy,
-            companyId: user_info.company.id,
-          })
-        ).unwrap();
-        break;
-
-      case "customers":
-        response = await dispatch(
-          sendBulkEmails({
-            ...basePayload,
-            categoryType:
-              activeLeadFilter === "manual"
-                ? "Manual_Customer_Category"
-                : "Workflow_Customer_Category",
-            data:
-              activeLeadFilter === "manual"
-                ? manualCustomerCategory
-                : workflowCustomerCategroy,
-            companyId: user_info.company.id,
-          })
-        ).unwrap();
-        break;
-    }
-
-    if (response?.success) {
-      toast.success("Campaign sent successfully");
-      navigate("/email_campaign");
-    }
-  } catch (error) {
-    console.error(error);
-    toast.error("Failed to send campaign");
-  }
-};
 
 
   return (
@@ -387,33 +407,97 @@ const SendCampaign_Mails = () => {
           </TabsContent>
         </Tabs>
         <hr className="my-10 border-t-2 border-gray-400" />
-        <h3>You have to select email</h3>
-        <Select
-        value= {fromEmail}
-        onValueChange={(value)=>{
-          setFromEmail(value)
-          setEmailError("")
-        }}
-        >
-          <SelectTrigger className={`w-full  ${emailError ? "border-red-500 focus:ring-red-500" : ""}`}>
-             <SelectValue 
-    placeholder="Choose mail to send from"
-    className="text-gray-400 data-[placeholder-shown]:text-gray-400"
-  />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel>Emails</SelectLabel>
-              {
-                verifiedEmails.length > 0 && verifiedEmails.map((item) => {
-                  return <SelectItem key={item.id} value={item.email}>{item.email}</SelectItem>
-                })
-              }
+        <h3 className="text-center text-xl">Choose from Domain or Email <span className="text-red-500 font-bold">*</span></h3>
+        <Tabs value={emailTab} onValueChange={emailTabSwitch} className="w-full">
+          <TabsList className="grid grid-cols-3 w-full">
+            <TabsTrigger value="domains">Domain</TabsTrigger>
+            <TabsTrigger value="emails">Email</TabsTrigger>
+
+          </TabsList>
+
+          <TabsContent value="domains">
+            <Card>
+              <CardHeader>
+                <CardTitle>Domain</CardTitle>
+                <CardDescription>Select domain from here</CardDescription>
+              </CardHeader>
+
+              <CardContent>
+
+                <Select
+                  value={fromEmail}
+                  onValueChange={(value) => {
+                    setFromEmail(value)
+                    setEmailError("")
+                  }}
+                >
+                  <SelectTrigger className={`w-full  ${emailError ? "border-red-500 focus:ring-red-500" : ""}`}>
+                    <SelectValue
+                      placeholder="Choose mail to send from"
+                      className="text-gray-400 data-[placeholder-shown]:text-gray-400"
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectLabel>Domains</SelectLabel>
+                      {
+                        verifiedDomains.length > 0 && verifiedDomains.filter(item => item.isVerified).map((item) => {
+                          return <SelectItem key={item.id} value={item.domain}>{item.domain}</SelectItem>
+                        })
+                      }
 
 
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+                {fromEmail && <Input type="text" onChange={(e)=>setDomainHeader(e.target.value.trim())} value={domainHeader} className="mt-5 px-2" placeholder="custom header like scalo@" />}
+
+                {fromEmail && domainHeader && <h2 className="mt-4">
+                 Final email is: <span className=" px-5 text-blue-400 font-md">{`${domainHeader}@${fromEmail}`}</span>
+                  </h2>}
+              </CardContent>
+            </Card>
+          </TabsContent>
+          <TabsContent value="emails">
+            <Card>
+              <CardHeader>
+                <CardTitle>Email</CardTitle>
+                <CardDescription>Select email from here</CardDescription>
+              </CardHeader>
+
+              <CardContent>
+
+                <Select
+                  value={fromEmail}
+                  onValueChange={(value) => {
+                    setFromEmail(value)
+                    setEmailError("")
+                  }}
+                >
+                  <SelectTrigger className={`w-full  ${emailError ? "border-red-500 focus:ring-red-500" : ""}`}>
+                    <SelectValue
+                      placeholder="Choose mail to send from"
+                      className="text-gray-400 data-[placeholder-shown]:text-gray-400"
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectLabel>Emails</SelectLabel>
+                      {
+                        verifiedEmails.length > 0 && verifiedEmails.filter(item => item.isVerified).map((item) => {
+                          return <SelectItem key={item.id} value={item.email}>{item.email}</SelectItem>
+                        })
+                      }
+
+
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+
 
         <div className="w-full flex justify-end mt-4">
           <Button className="px-6 py-2" onClick={handleSubmitCampaign}>
