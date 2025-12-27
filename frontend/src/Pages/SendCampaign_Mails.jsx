@@ -51,8 +51,8 @@ const SendCampaign_Mails = () => {
   const query = new URLSearchParams(search)
   const templateId = query.get("templateId")
   const campaignId = Number(query.get("campaignId"))
-  const verifiedEmails = useSelector(state => state.email.verifiedEmails);
-  const verifiedDomains = useSelector(state => state.email.verifiedDomains);
+  const verifiedEmails = useSelector(state => state.email.verifiedEmails || []);
+  const verifiedDomains = useSelector(state => state.email.verifiedDomains || []);
 
   const emailCampaign = useSelector(state => state.email.campaign || [])
   const campaign = emailCampaign.find(c => c.id === campaignId)
