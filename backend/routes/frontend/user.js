@@ -11,7 +11,7 @@ const uploadImage = require("../../middlewares/uploadProfileImage")
 router.post('/create_employee', UserController.RegisterEmployee)
 router.get('/',UserController.getAllUserEmployee )
 router.put('/update_profile',uploadImage.single("profileImage") , UserController.updateUserProfile)
-// router.put('/:id',updateUser)
+router.put('/:id',uploadImage.single("profileImage") ,UserController.Adminupdate_UserProfile)
 // router.delete('/:id',deleteUser)
 
 module.exports = router

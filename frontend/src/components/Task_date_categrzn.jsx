@@ -58,7 +58,6 @@ const TaskCard = ({ task, setShowEditSidebar, showEditSidebar, setTaskId, task_d
 
     switch (status) {
 
-
       case 'pending':
         return 'bg-pink-400 text-white border-b-2 border-b-pink-700';
       case 'inprogress':
@@ -166,6 +165,7 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar, use
   return (
     <div className="w-full px-4 overflow-y-auto">
       {/* edit side bar */}
+      {/* <h1>hello</h1> */}
       <Edit_task showEditSidebar={showEditSidebar} setShowEditSidebar={setShowEditSidebar} taskId={taskId} />
       {/* Today */}
       {data.today.length > 0 && (

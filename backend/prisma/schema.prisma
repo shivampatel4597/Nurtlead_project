@@ -64,6 +64,8 @@ model UserAuth {
   updatedAt DateTime @updatedAt
 }
 
+
+
 model UserDetails {
   id            Int      @id @default(autoincrement())
   userId        Int      @unique
@@ -77,6 +79,7 @@ model UserDetails {
   phone         String   @unique
   address       String?
   country       String?
+  isoCountry    String?
   state         String?
   city          String?
   status        String
@@ -219,12 +222,13 @@ model EmailCampaign {
   title           String
   totalMails     Int?
   emailTemplateId Int?
-  emailFrom    String?
+  emailFrom       String?
+  payload         Json?
   emailTemplate   EmailTemplate? @relation(fields: [emailTemplateId], references: [id])
   status          CampaignStatus @default(DRAFT)
-  campaignEmails  CampaignEmail[]
+  campaignEmails  CampaignEmail[]   
   emaillogs       EmailLog[]
-  scheduledAt     DateTime? // optional for scheduled campaigns
+  isScheduled     Boolean        @default(false)
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 }

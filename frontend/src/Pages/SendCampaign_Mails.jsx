@@ -1,5 +1,7 @@
 import { AppWindowIcon, CodeIcon } from "lucide-react"
-
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import { format, formatISO } from "date-fns";
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -17,6 +19,11 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs"
+
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@/components/ui/radio-group"
 
 import {
   Select,
@@ -46,7 +53,7 @@ const SendCampaign_Mails = () => {
   const campaignId = Number(query.get("campaignId"))
   const verifiedEmails = useSelector(state => state.email.verifiedEmails);
   const verifiedDomains = useSelector(state => state.email.verifiedDomains);
- 
+
   const emailCampaign = useSelector(state => state.email.campaign || [])
   const campaign = emailCampaign.find(c => c.id === campaignId)
 
@@ -69,6 +76,10 @@ const SendCampaign_Mails = () => {
   const [emailError, setEmailError] = useState("")
 
   const [domainHeader, setDomainHeader] = useState("")
+
+  const [sendType, setSendType] = useState("SEND_NOW");
+  const [scheduleTime, setScheduledTime] = useState(null)
+
 
 
   useEffect(() => {
@@ -94,7 +105,10 @@ const SendCampaign_Mails = () => {
     setDomainHeader("")
   }
   const handleSubmitCampaign = async () => {
+    console.log(scheduleTime)
+    // return
     if (!campaign || !templateId) return;
+
 
     // 🔴 From email validation
     if (!fromEmail) {
@@ -103,9 +117,13 @@ const SendCampaign_Mails = () => {
       return;
     }
     if (emailTab === "domains" && !domainHeader) {
-  toast.error("Please enter domain header");
-  return;
-}
+      toast.error("Please enter domain header");
+      return;
+    }
+    if (sendType === "SCHEDULED" && !scheduleTime) {
+      toast.error("Schedule time for campaign");
+      return
+    }
 
 
     // 🔴 Category validation based on tab
@@ -155,13 +173,15 @@ const SendCampaign_Mails = () => {
       campaignId: campaign.id,
       subject: campaign.title,
       templateId,
-      fromEmail : emailTab ==="domains" 
-    ? `${domainHeader}@${fromEmail}`
-    : fromEmail || "",
+      fromEmail: emailTab === "domains"
+        ? `${domainHeader}@${fromEmail}`
+        : fromEmail || "",
+      scheduleTime,
+      isScheduled : scheduleTime!== null ? true : false
     }
 
-console.log(basePayload)
-  
+    // console.log(basePayload)
+
 
     try {
       let response;
@@ -226,7 +246,7 @@ console.log(basePayload)
 
   return (
     <div className="w-full min-h-[80vh] flex items-start justify-center py-10">
-      <div className="flex w-full max-w-4xl flex-col gap-6">
+      <div className="flex w-full max-w-4xl flex-col ">
         <Tabs value={activeTab} onValueChange={tabSwitch} className="w-full">
 
           <TabsList className="grid grid-cols-3 w-full">
@@ -407,7 +427,7 @@ console.log(basePayload)
           </TabsContent>
         </Tabs>
         <hr className="my-10 border-t-2 border-gray-400" />
-        <h3 className="text-center text-xl">Choose from Domain or Email <span className="text-red-500 font-bold">*</span></h3>
+        <h3 className="text-center text-lg mb-1 ">Choose from Domain or Email <span className="text-red-500 font-bold">*</span></h3>
         <Tabs value={emailTab} onValueChange={emailTabSwitch} className="w-full">
           <TabsList className="grid grid-cols-3 w-full">
             <TabsTrigger value="domains">Domain</TabsTrigger>
@@ -450,11 +470,11 @@ console.log(basePayload)
                     </SelectGroup>
                   </SelectContent>
                 </Select>
-                {fromEmail && <Input type="text" onChange={(e)=>setDomainHeader(e.target.value.trim())} value={domainHeader} className="mt-5 px-2" placeholder="custom header like scalo@" />}
+                {fromEmail && <Input type="text" onChange={(e) => setDomainHeader(e.target.value.trim())} value={domainHeader} className="mt-5 px-2" placeholder="custom header like scalo@" />}
 
                 {fromEmail && domainHeader && <h2 className="mt-4">
-                 Final email is: <span className=" px-5 text-blue-400 font-md">{`${domainHeader}@${fromEmail}`}</span>
-                  </h2>}
+                  Final email is: <span className=" px-5 text-blue-400 font-md">{`${domainHeader}@${fromEmail}`}</span>
+                </h2>}
               </CardContent>
             </Card>
           </TabsContent>
@@ -497,6 +517,55 @@ console.log(basePayload)
             </Card>
           </TabsContent>
         </Tabs>
+
+        <div className="mt-5">
+          <h3 className="text-center text-lg mb-4 ">
+            Send now or schedule for later
+            <span className="text-red-500 font-bold px-1">*</span>
+          </h3>
+
+          <RadioGroup
+            value={sendType}
+            onValueChange={(value) => {
+              console.log("Selected:", value);
+              setSendType(value);
+              setScheduledTime(null)
+            }}
+            className="flex w-full items-center gap-14 border p-5 rounded-md"
+          >
+            <div className="flex items-center gap-3 cursor-pointer">
+              <RadioGroupItem value="SEND_NOW" id="sendnow" />
+              <Label htmlFor="sendnow">Send now</Label>
+            </div>
+
+            <div className="flex items-center gap-3 cursor-pointer">
+              <RadioGroupItem value="SCHEDULED" id="scheduled" />
+              <Label htmlFor="scheduled">Schedule for later</Label>
+            </div>
+          </RadioGroup>
+        </div>
+
+        {
+          sendType === "SCHEDULED" && <div className="border-1 mt-3 flex  items-center gap-14 p-4 rounded-md">
+
+            <h3>Choose data and time from :</h3>
+            <DatePicker
+              placeholderText="Select start date and time"
+              selected={scheduleTime}
+              onChange={(date) => {
+                setScheduledTime(date)
+              }}
+              showTimeSelect
+              timeFormat="hh:mm aa"
+              timeIntervals={1}
+              dateFormat="dd-MM-yyyy h:mm aa"
+              minDate={new Date()}
+              className="w-full bg-black text-white  border border-gray-300 px-3 py-1 rounded-md  focus:outline-none cursor-pointer"
+            />
+          </div>
+        }
+
+
 
 
         <div className="w-full flex justify-end mt-4">

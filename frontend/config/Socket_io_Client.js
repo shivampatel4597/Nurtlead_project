@@ -11,9 +11,9 @@ const socket = io(SOCKET_URL, {
 });
 
 socket.on("connect", () => {
-  console.log("🔥 SOCKET CONNECTED:", socket.id);
-  console.log("🌐 Connected to:", SOCKET_URL);
-  console.log("🔗 Transport:", socket.io.engine.transport.name);
+  // console.log("🔥 SOCKET CONNECTED:", socket.id);
+  // console.log("🌐 Connected to:", SOCKET_URL);
+  // console.log("🔗 Transport:", socket.io.engine.transport.name);
 });
 
 socket.on("connect_error", (err) => {

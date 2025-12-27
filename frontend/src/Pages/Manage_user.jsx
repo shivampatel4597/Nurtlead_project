@@ -29,6 +29,7 @@ const Roles_permission = () => {
   const [showRightSidebar, setShowRightSidebar] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
 
+
   // Delete user
   const handleDeleteUser = async (id) => {
     const confirmDelete = window.confirm("Are you sure you want to delete this user?");
@@ -52,6 +53,7 @@ const Roles_permission = () => {
         id: "createdAt",
         header: "Date",
       }),
+          columnHelper.accessor((row) => row.details.role, { header: "Role" }),
       columnHelper.accessor((row) => row.details.name, { header: "Name" }),
       columnHelper.accessor((row) => row.details.email, { header: "Email" }),
       columnHelper.accessor((row) => row.details.phone, { header: "Phone" }),
@@ -94,7 +96,7 @@ const Roles_permission = () => {
 
 
   const data = useMemo(() => users, [users]);
-  console.log(data)
+  // console.log(data)
   const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() });
 
   if (loading) return <div className="flex items-center justify-center min-h-screen"><span className="leads_loader"></span></div>;

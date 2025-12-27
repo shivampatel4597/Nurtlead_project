@@ -1,5 +1,5 @@
 const EmailService = require('../../services/emailServices');
-
+const emailRepository = require('../../repositories/emailRepository')
 
 const EmailController = {
   async createCampaign(req, res) {
@@ -59,9 +59,9 @@ const EmailController = {
     }
   },
 
-    async verifyDomain_req(req, res) {
+  async verifyDomain_req(req, res) {
     try {
-      
+
       const userId = Number(req.user.id)
       const { domain } = req.body
       const result = await EmailService.sesDomainVerificationRequest({ userId, domain })
@@ -79,7 +79,7 @@ const EmailController = {
 
   async fetchVerifiedMails(req, res) {
     try {
-      
+
       const userId = Number(req.user.id)
       const result = await EmailService.companyVerifiedMails({ userId })
       res.json({
@@ -93,9 +93,9 @@ const EmailController = {
     }
   },
 
-    async fetchVerifiedDomains(req, res) {
+  async fetchVerifiedDomains(req, res) {
     try {
-    
+
       const userId = Number(req.user.id)
       const result = await EmailService.companyVerifiedDomains({ userId })
       console.log(result)
@@ -109,7 +109,7 @@ const EmailController = {
       res.status(500).json({ error: " verified domain fetching failed" });
     }
   },
-  
+
   async verifyEmail_status(req, res) {
     try {
       const userId = Number(req.user.id)
@@ -126,9 +126,9 @@ const EmailController = {
     }
   },
 
-    async verifyDomain_status(req, res) {
+  async verifyDomain_status(req, res) {
     try {
-      
+
       const userId = Number(req.user.id)
       const { domain } = req.body
       const result = await EmailService.sesDomainverification_status({ userId, domain })
@@ -247,14 +247,28 @@ const EmailController = {
   },
 
   async handleSendCampaign_Emails(req, res) {
-    // console.log("hitting this", req.body)
+
     try {
       const payload = req.body
 
 
+      // console.log(payload)
 
-      const result = await EmailService.sendBulkEmails(payload);
-      res.json({ success: true, messageId: result });
+      if (payload.isScheduled) {
+        const result = await emailRepository.updateCampaign({
+          campaignId: payload.campaignId,
+          data: { status: "SCHEDULED", isScheduled: true, payload }
+        });
+        return res.json({ success: true, messageId: result, message: "Campaign scheduled successfully" });
+      } else {
+        await emailRepository.updateCampaign({
+          campaignId: payload.campaignId,
+          data: { status: "RUNNING", payload, emailFrom: payload.fromEmail }
+        });
+        const result = await EmailService.sendBulkEmails(payload);
+        res.json({ success: true, messageId: result });
+      }
+
 
     } catch (err) {
       console.error("Error sending email:", err);
@@ -278,7 +292,27 @@ const EmailController = {
 
     return res.status(200).json(result);
   }
+,
 
+async BulkEmails_Unsubscribe(req,res){
+  try{
+    const {email, companyId} = req.query
+
+    const result = await EmailService.sesEmail_Unsubscribe({email, companyId})
+    return res.status(200).json({
+      success:true,
+      message:"email unsubscribe",
+      result
+    })
+
+  }catch(error){
+      return res.status(500).json({
+        success: false,
+        message: "Something went wrong while unsubscribe",
+        error: error.message,
+      });
+  }
+}
 
 }
 

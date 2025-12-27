@@ -241,6 +241,7 @@ const emailRepository = {
         updatedAt: campaign.updatedAt,
         status: campaign.status,
         totalMails: campaign.totalMails,
+        payload:campaign.payload,
         stats
       };
     });

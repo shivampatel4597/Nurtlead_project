@@ -12,6 +12,7 @@ const adminId = parseInt(req.user.id,10)
         state,
         city,role,
         phone,
+        isoCountry,
         status,
         address,
         gender } = req.body
@@ -31,12 +32,13 @@ const adminId = parseInt(req.user.id,10)
           gender,
           role,
           phone,
+          isoCountry,
           status,
           address,
         },
       };
 
-      console.log(userData)
+      // console.log(userData)
   
     const result = await UserService.RegisterEmployee({userData,   adminId})
 console.log(result)
@@ -54,6 +56,27 @@ console.log(result)
       const userId = Number(req.user.id);
       const updatedData = req.body
       console.log(updatedData)
+      const file = req.file
+
+      const result = await UserService.updateUserProfile({ userId, updatedData, file })
+      res.status(200).json({
+        message: "Profile updated.",
+       result
+      });
+    } catch (error) {
+      console.error("updation error:", error);
+      res.status(400).json({ message: error.message });
+    }
+
+
+  },
+
+    async Adminupdate_UserProfile(req, res) {
+    try {
+       const { id } = req.params;
+      const userId = parseInt(id, 10)
+      const updatedData = req.body
+      // console.log(updatedData)
       const file = req.file
 
       const result = await UserService.updateUserProfile({ userId, updatedData, file })

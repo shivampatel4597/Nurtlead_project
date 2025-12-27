@@ -69,6 +69,10 @@ app.use(passport.initialize())
 // ------------------------
 connectToDatabase();
 
+// run cron jobs
+
+require("./jobs/EmailCampaginScheduler")
+
 // ------------------------
 // API Routes
 // ------------------------

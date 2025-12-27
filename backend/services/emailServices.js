@@ -143,6 +143,24 @@ const EmailServices = {
 
   },
 
+  async saveCampaigns({ userId }) {
+    try {
+
+
+      const User = await UserAuthRepository.findById(userId);
+      if (!User) throw new Error("User not found");
+
+      const campaignList = await emailRepository.companyCampaigns({ companyId: User.companyId })
+
+      return campaignList
+
+    } catch (error) {
+      console.error("Error fetching campaign list:", error.message);
+      throw new Error(error.message || "Failed to fetch campaign list");
+    }
+
+  },
+
   async companyVerifiedMails({ userId }) {
     try {
 
@@ -200,10 +218,6 @@ const EmailServices = {
   },
 
   async sendBulkEmails(payload) {
-    // console.log("PAYLOAD =>", payload)
-
-
-
 
     try {
       // ----------------- TEMPLATE -----------------
@@ -348,11 +362,6 @@ const EmailServices = {
         throw new Error("No emails found to send.");
       }
 
-      // ----------------- CAMPAIGN STATUS -----------------
-      await emailRepository.updateCampaign({
-        campaignId: payload.campaignId,
-        data: { status: "RUNNING", emailFrom: payload.fromEmail }
-      });
 
       // ----------------- QUEUE EMAILS -----------------
       for (const email of emails) {
@@ -695,6 +704,19 @@ const EmailServices = {
 
 
 
+  },
+
+  async sesEmail_Unsubscribe({ email, companyId }) {
+    try {
+      if (!email || !companyId) {
+        throw new Error("email and companyId both required")
+      }
+
+
+      console.log(email , companyId)
+    } catch (error) {
+      throw new Error(error)
+    }
   }
 }
 

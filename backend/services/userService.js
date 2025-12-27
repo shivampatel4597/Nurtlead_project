@@ -2,8 +2,10 @@
 const UserDetailsRepository = require("../repositories/userDetailsRepository");
 const UserAuthRepository = require('../repositories/userAuthRepository');
 const CompanyRepository = require('../repositories/companyRepository')
+const ValidatePhoneNumber = require("../utils/Validatephoneno")
 const bcrypt = require('bcrypt')
 const ImageKit = require("imagekit");
+const prisma = require("../config/prisma");
 
 const UserService = {
     async RegisterEmployee({ userData, adminId }) {
@@ -16,44 +18,59 @@ const UserService = {
                 throw new Error("Admin user not found. Cannot register employee.");
             }
 
+            const { isValid, formattedNumber } = ValidatePhoneNumber(userData.userDetails.phone, userData.userDetails.isoCountry);
+
+            if (!isValid) throw new Error("phone no is not valid")
+
 
             const hashedPassword = await bcrypt.hash(userData.password, 10);
-            // 4. Create userAuth record
-            const createdUser = await UserAuthRepository.create({
 
-                email: userData.email,
-                password: hashedPassword,
-                role: userData.role,
-                companyId: adminUser.companyId
-            });
+            // transaction if anything fail roll back 
+
+            const result = await prisma.$transaction(async (tx) => {
+                // 4. Create userAuth record
+                const createdUser = await UserAuthRepository.create({
+
+                    email: userData.email,
+                    password: hashedPassword,
+                    role: userData.role,
+                    companyId: adminUser.companyId
+                }, tx);
+
+                if (!createdUser) {
+                    throw new Error("Failed to create user authentication record.");
+                }
+
+                // console.log(isValid, formattedNumber)
+                const userDetailsData = {
+                    ...userData.userDetails,
+                    userId: createdUser.id,
+                    phone: formattedNumber
+
+                };
 
 
+                // 6. Create userDetails record
+                const userDetails = await UserDetailsRepository.create(userDetailsData, tx);
 
-            if (!createdUser) {
-                throw new Error("Failed to create user authentication record.");
-            }
+                // 7. Optionally return created employee info
 
+                return {
+                    userDetails, createdUser
+                }
 
-            const userDetailsData = {
-                ...userData.userDetails,
-                userId: createdUser.id,   // link with created auth user
+            })
 
-            };
-
-            // 6. Create userDetails record
-            const userDetails = await UserDetailsRepository.create(userDetailsData);
-
-            // 7. Optionally return created employee info
-            return {
+                    return {
                 success: true,
                 message: "Employee registered successfully",
                 user: {
-                    id: createdUser.id,
+                    id: result.createdUser.id,
 
-                    details: userDetails
+                    details: result.userDetails
 
-                },
-            };
+                }}
+
         } catch (error) {
             console.error("Error in RegisterEmployee:", error.message);
             throw new Error(error.message || "Failed to register employee");
@@ -81,11 +98,16 @@ const UserService = {
     ,
 
     async updateUserProfile({ userId, updatedData, file }) {
+        // console.log(updatedData)
         try {
 
-            console.log("updated data",updatedData)
+          
 
             const User = await UserAuthRepository.findById(userId);
+
+                const { isValid, formattedNumber } = ValidatePhoneNumber(updatedData.phone, updatedData.isoCountry);
+
+            if (!isValid) throw new Error("phone no is not valid")
 
             // ImageKit config
             const imagekit = new ImageKit({
@@ -98,7 +120,7 @@ const UserService = {
             // for profile image change
             if (file) {
 
-                console.log("we found the file..........................")
+                // console.log("we found the file..........................")
                 //   delete imagekit image
                 if (User?.details?.fileId) {
                     console.log("inside this")
@@ -110,7 +132,7 @@ const UserService = {
                     file: file.buffer,
                     fileName: file.originalname,
                 })
-                console.log("uploaderesoisbse", uploadResponse)
+                // console.log("uploaderesoisbse", uploadResponse)
 
                 //   now image changes add in updated data
                 updatedData.imageKitImage = uploadResponse.url
@@ -125,7 +147,7 @@ const UserService = {
             }
             // update user with new data
 
-            console.log(updatedData)
+             updatedData.phone = formattedNumber
 
             const updateUser = await UserDetailsRepository.updateDetails({ userId, updatedData })
             return updateUser
@@ -134,7 +156,9 @@ const UserService = {
             console.error("Error in updating user:", error.message);
             throw new Error(error.message || "Failed to update user");
         }
-    }
+    },
+
+    
 };
 
 module.exports = UserService;

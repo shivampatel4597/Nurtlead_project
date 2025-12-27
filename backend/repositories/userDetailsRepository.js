@@ -1,8 +1,8 @@
 const prisma = require("../config/prisma")
 
 const userDetailsRepository = {
-    async create(data) {
-        return prisma.userDetails.create({ data })
+    async create(data, tx=prisma) {
+        return tx.userDetails.create({ data })
     },
 
     async updateGoogleProfileImage({ email, userImage }) {

@@ -4,7 +4,7 @@ const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 const prisma = require('../config/prisma'); // 👈 ADD THIS
 
 console.log('DATABASE_URL:', process.env.DATABASE_URL ? '✅ Loaded' : '❌ Missing');
-console.log('DATABASE_URL:', process.env.DATABASE_URL )
+console.log('DATABASE_URL:', process.env.DATABASE_URL)
 // Redis connection
 const connection = new IORedis({
   host: process.env.REDIS_HOST,
@@ -26,7 +26,7 @@ const sesClient = new SESClient({
 const worker = new Worker(
   'emailQueue',
   async (job) => {
-    const { email,fromEmail, subject, htmlTemplate, plainText, companyId, campaignId } = job.data;
+    const { email, fromEmail, subject, htmlTemplate, plainText, companyId, campaignId } = job.data;
 
     const params = {
       Destination: { ToAddresses: [email] },
@@ -38,7 +38,15 @@ const worker = new Worker(
         Subject: { Data: subject },
       },
       Source: fromEmail,
-      ReplyToAddresses:[fromEmail],
+      ReplyToAddresses: [fromEmail],
+      Headers: [{
+        Name: "List-Unsubscribe",
+        Value: `<https://backend.nurtlead.com/api/email_unsubscribe?email={email}&companyId={companyId}>`
+      },
+      {
+        Name: "List-Unsubscribe-Post",
+        Value: "List-Unsubscribe=One-Click",
+      }],
       ConfigurationSetName: "nurtlead-bulkemail-tracking",
       Tags: [
         { Name: "companyId", Value: String(companyId) },
@@ -53,7 +61,7 @@ const worker = new Worker(
       console.log(`✅ Email sent successfully to ${email}`);
 
       // 1️⃣ UPDATE CampaignEmail status → sent
-   const result2 =    await prisma.campaignEmail.updateMany({
+      const result2 = await prisma.campaignEmail.updateMany({
         where: { campaignId: Number(campaignId), email },
         data: { status: "sent" }
       });

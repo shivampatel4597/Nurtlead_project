@@ -62,7 +62,7 @@ const userSlice = createSlice({
       })
       .addCase(fetchUsers.fulfilled, (state, action) => {
         state.loading = false;
-        console.log(action.payload.data.employees.users)
+        // console.log(action.payload.data.employees.users)
         state.users = action.payload.data.employees.users;
       })
       .addCase(fetchUsers.rejected, (state, action) => {
@@ -77,8 +77,9 @@ const userSlice = createSlice({
 
       // Update user
       .addCase(updateUser.fulfilled, (state, action) => {
+        console.log(action.payload)
         const updatedUser = action.payload.result;
-        const index = state.users.findIndex(user => user._id === updatedUser._id);
+        const index = state.users.findIndex(user => user.id === updatedUser.id);
         if (index !== -1) {
           state.users[index] = updatedUser;
         }

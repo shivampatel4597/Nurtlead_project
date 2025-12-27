@@ -1,33 +1,40 @@
 import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux'
-import {updateUser } from '../redux/features/userSlice';
-import { useForm } from 'react-hook-form';
+import { updateUser } from '../redux/features/userSlice';
+import { useForm, Controller } from 'react-hook-form';
 import { LoaderCircle, X } from 'lucide-react';
 import { useParams } from 'react-router-dom';
+import PhoneInput from "react-phone-input-2"
+import "react-phone-input-2/lib/style.css"
 
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 
 const EditUser = () => {
+
+
     const { id } = useParams()
     const navigate = useNavigate()
     const dispatch = useDispatch()
     const users = useSelector(state => state.user.users)
-    const user_edit = users.find((user) => user._id == id)
-    console.log(user_edit)
-  
+    const user_edit = users.find((user) => user.id == id)
+
+
 
     const [loading, setLoading] = React.useState(false)
     const {
-        register, handleSubmit, reset, formState: { errors }
+        register, handleSubmit, reset, formState: { errors }, control, setValue
     } = useForm()
 
     // useffect hook to intially load data in fields
     useEffect(() => {
         if (user_edit) {
+            const {nationalNumber} = parsePhoneNumberFromString(user_edit.details.phone)
+         
             reset({
-                name: user_edit.name || "", email: user_edit.email || "", phone: user_edit.phone || "",
-                address: user_edit.address || "", gender: user_edit.gender.toUpperCase() || "",
-                role: user_edit.role.toUpperCase() || "", status: user_edit.status || ""
+                name: user_edit.details.name || "", email: user_edit.details.email || "", phone: nationalNumber || "",
+                address: user_edit.details.address || "", gender: user_edit.details.gender || "",
+                role: user_edit.details.role || "", status: user_edit.details.status || "",  isoCountry: user_edit.details.isoCountry,
 
             })
         }
@@ -36,10 +43,11 @@ const EditUser = () => {
 
     const onSubmit = async (formData) => {
         try {
-            console.log("form data is",formData)
+         
             setLoading(true);
             await dispatch(updateUser({ id, update: formData }));
             navigate(-1);
+            reset()
         } finally {
             setLoading(false);
         }
@@ -47,16 +55,16 @@ const EditUser = () => {
     return (
 
         <>
-            <div className="flex items-center justify-center min-h-screen bg-gray-900 p-4 ">
-                <div className="w-full max-w-4xl bg-[#1F2937]   rounded-lg shadow-md md:flex-row overflow-hidden">
+            <div className="flex items-center justify-center min-h-screen  p-4 ">
+                <div className="w-full max-w-2xl border-1    rounded-lg shadow-md md:flex-row overflow-hidden">
 
 
 
 
                     <div className=" w-full p-8">
                         <div className='flex  items-center justify-between '>
-                            <h1 className="text-2xl font-semibold text-white mb-6  p-2">Edit User</h1>
-                            <button className='bg-white hover:bg-gray-300 cursor-pointer' onClick={() => navigate(-1)}><X /></button>
+                            <h1 className="text-2xl font-semibold text-black mb-6  p-2">Edit User</h1>
+                            <button className='bg-black text-white rounded-full cursor-pointer' onClick={() => navigate(-1)}><X /></button>
 
                         </div>
 
@@ -64,10 +72,10 @@ const EditUser = () => {
 
                         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 ">
 
-{/* for username and email */}
+                            {/* for username and email */}
                             <div className=' flex items-center justify-between space-x-6 w-full  '>
                                 <div className="flex-1">
-                                    <label htmlFor="name" className="block mb-1 font-medium text-white"> Name</label>
+                                    <label htmlFor="name" className="block mb-1 font-medium text-black"> Name</label>
                                     <input
                                         id="name"
                                         type="text"
@@ -80,7 +88,7 @@ const EditUser = () => {
 
                                 {/* Email Input */}
                                 <div className="flex-1 ">
-                                    <label htmlFor="email" className="block mb-1 font-medium text-white">Email</label>
+                                    <label htmlFor="email" className="block mb-1 font-medium text-black">Email</label>
                                     <input
                                         id="email"
                                         type="email"
@@ -88,7 +96,7 @@ const EditUser = () => {
                                             required: "Email is required",
                                             pattern: {
                                                 value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
-,
+                                                ,
                                                 message: "Enter a valid email"
                                             }
                                         })}
@@ -100,12 +108,12 @@ const EditUser = () => {
                             </div>
 
 
-  {/* for phone_no  and status */}
+                            {/* for phone_no  and status */}
                             <div className=' flex items-center justify-between space-x-6 w-full  '>
                                 {/* Mobile Input */}
                                 <div className='flex-1'>
-                                    <label htmlFor="phone" className=" text-white block mb-1 font-medium text-gray-700">Phone no</label>
-                                    <input
+                                    <label htmlFor="phone" className=" text-black block mb-1 font-medium">Phone no</label>
+                                    {/* <input
 
                                         id="phone"
                                         type="tel"
@@ -118,6 +126,25 @@ const EditUser = () => {
                                         })}
                                         placeholder="Enter mobile number"
                                         className="w-full px-4 py-2 border rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    /> */}
+
+                                    <Controller
+                                        name="phone"
+                                        control={control}
+                                        rules={{ required: "phone no is required" }}
+                                        render={({ field }) => {
+
+                                            return (<PhoneInput
+                                                country="in"
+                                                value={field.value}
+                                                onChange={(value, country) => {
+                                                    field.onChange(value);          // digits only
+                                                    setValue("isoCountry", country.countryCode.toUpperCase());
+                                                }}
+                                                inputStyle={{ width: "100%" }}
+                                            />)
+
+                                        }}
                                     />
                                     {errors.phone && (
                                         <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
@@ -128,16 +155,16 @@ const EditUser = () => {
 
                                 <div className=' flex-1 '>
                                     <div className=' flex items-center justify-between space-x-6 w-full '>
-                                
-                                      
+
+
                                         {/* status*/}
                                         <div className='w-full'>
-                                            <label htmlFor="status" className=" text-white block mb-1 font-medium text-gray-700">Status</label>
+                                            <label htmlFor="status" className=" text-black block mb-1 font-medium ">Status</label>
                                             <select id="status" {...register("status", { required: "status is required" })} className="w-full px-4 py-2 border rounded-md bg-gray-100">
 
-                                                <option value="active">Active</option>
-                                                <option value="inactive">Inactive</option>
-                                         
+                                                <option value="ACTIVE">Active</option>
+                                                <option value="INACTIVE">Inactive</option>
+
                                             </select>
                                             {errors.status && (
                                                 <p className="text-red-500 text-sm mt-1">{errors.status.message}</p>
@@ -148,19 +175,19 @@ const EditUser = () => {
                                 </div>
                             </div>
 
-{/* for department and position */}
+                            {/* for department and position */}
                             <div className=' flex items-center justify-between space-x-6 w-full  '>
-                              
+
 
                                 {/* Role Input */}
                                 <div className="flex-1 ">
-                                    <label htmlFor="role" className="block mb-1 font-medium text-white">Role</label>
+                                    <label htmlFor="role" className="block mb-1 font-medium text-black">Role</label>
                                     <input
                                         id="role"
                                         type="text"
                                         {...register("role", {
                                             required: "Role is required"
-                                           
+
                                         })}
                                         placeholder="Enter role"
                                         className="w-full px-4 py-2 border rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
@@ -169,11 +196,11 @@ const EditUser = () => {
                                 </div>
                             </div>
 
-{/* for gender and address */}
+                            {/* for gender and address */}
                             <div className=' flex items-center justify-between space-x-6 w-full  '>
                                 {/* for gender */}
                                 <div className='flex-1'>
-                                    <label htmlFor='gender' className='text-white block mb-1 font-medium text-gray-700'>Gender</label>
+                                    <label htmlFor='gender' className=' block mb-1 font-medium text-black'>Gender</label>
                                     <input id="gender" type='text' {...register("gender", { required: "gender is required" })} placeholder="Enter mobile number"
                                         className="w-full px-4 py-2 border rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500" />
                                 </div>
@@ -183,7 +210,7 @@ const EditUser = () => {
 
                                 {/* for address */}
                                 <div className='flex-1'>
-                                    <label htmlFor='address' className='text-white block mb-1 font-medium text-gray-700'>Address    </label>
+                                    <label htmlFor='address' className='text-black block mb-1 font-medium '>Address</label>
                                     <input id="address" type='text' {...register("address", { required: "note is required" })} placeholder="Enter your address"
                                         className="w-full px-4 py-2 border rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500" />
                                 </div>
@@ -192,7 +219,7 @@ const EditUser = () => {
                                 )}
 
                             </div>
-                           
+
 
                             {/* Submit Button */}
                             <div className='flex  items-center  justify-center gap-4 ' >

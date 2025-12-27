@@ -32,13 +32,17 @@ const Create_Employee = () => {
     setValue,
     formState: { errors },
     control
-  } = useForm()
+  } = useForm({
+    defaultValues: {
+      phone: "", name: "", email: "", role: "", password: "", status: "", gender: "", address: ""
+    }
+  })
 
   const onSubmit = async (employeeData) => {
     setLoading(true)
-console.log(employeeData)
+    console.log(employeeData)
 
-    return 
+    
     const res = await dispatch(createUserEmployee(employeeData))
     if (createUserEmployee.fulfilled.match(res)) {
       console.log(res)
@@ -111,7 +115,7 @@ console.log(employeeData)
                 rules={{ required: "Role is required" }}
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="mt-1 bg-gray-100">
+                    <SelectTrigger className="mt-1 bg-gray-100 w-full mb-1">
                       <SelectValue placeholder="Select role" />
                     </SelectTrigger>
                     <SelectContent>
@@ -146,7 +150,7 @@ console.log(employeeData)
           <div className="flex flex-col sm:flex-row sm:items-center gap-5">
             {/* Status */}
             <div className="w-full sm:w-1/2">
-              <Label htmlFor="status" className="text-gray-700">Status</Label>
+              <Label htmlFor="status" className="text-gray-700 ">Status</Label>
               <Select onValueChange={(val) => setValue("status", val)}>
                 <SelectTrigger className="bg-gray-100 mt-1 w-full">
                   <SelectValue placeholder="Select..." />
@@ -164,21 +168,24 @@ console.log(employeeData)
             {/* Phone */}
             <div className="w-full sm:w-1/2">
               <Label htmlFor="phone" className="text-gray-700 mb-1">Phone No</Label>
-          <Controller
-           name="phone"
-           control={control}
-           rules={{required:"phone no is required"}}
-           render={({field})=>{
+              <Controller
+                name="phone"
+                control={control}
+                rules={{ required: "phone no is required" }}
+                render={({ field }) => {
 
-            return(         <PhoneInput
-            country="in"
-            value={field.value}
-            onChange={field.onChange}
-            inputStyle={{width:"100%"}}
-            />)
-   
-           }}
-          />
+                  return (<PhoneInput
+                    country="in"
+                    value={field.value}
+                    onChange={(value, country) => {
+                      field.onChange(value);          // digits only
+                      setValue("isoCountry", country.countryCode.toUpperCase());
+                    }}
+                    inputStyle={{ width: "100%" }}
+                  />)
+
+                }}
+              />
               {errors.phone && (
                 <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
               )}

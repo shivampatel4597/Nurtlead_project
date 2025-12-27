@@ -1,8 +1,8 @@
 const prisma = require("../config/prisma")
 
 const UserAuthRepository = {
-    async create(data) {
-        return prisma.userAuth.create({ data, include: { details: true }, })
+    async create(data, tx=prisma) {
+        return tx.userAuth.create({ data, include: { details: true }, })
     },
 
        async findSuperadmin({ role }) {

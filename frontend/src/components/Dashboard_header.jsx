@@ -12,6 +12,7 @@ const Dashboard_header = ({isOpen, setIsOpen}) => {
 const user_info = useSelector((state)=> state.auth.user)
 const dispatch = useDispatch()
 const allocatedTask = useSelector((state)=>state.task.allotedTask)
+// console.log(allocatedTask)
 const calendarEvents = useSelector(state => state.calendar.calenderEvents)
 
     useEffect(()=>{
@@ -44,7 +45,7 @@ dispatch(getCalendarEvents())
 {/* {user_info.role !== "superadmin" && (<Bell_notification allocatedTask={allocatedTask} />)}
    {user_info.role !== "superadmin" && (<Calendar_notification calendarEvents={calendarEvents}/>)} */}
    <Bell_notification allocatedTask={allocatedTask} />
-   <Calendar_notification calendarEvents={calendarEvents}/>
+   <Calendar_notification calendarEvents={calendarEvents}/> 
 
     {/* <div className='lg:block hidden bg-yellow-400 text-white hover:bg-yellow-400/80 p-2 rounded-md cursor-pointer'><Grid2x2Plus  size={20} /> </div> */}
      

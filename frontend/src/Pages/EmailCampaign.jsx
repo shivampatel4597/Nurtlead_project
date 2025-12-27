@@ -30,7 +30,7 @@ const EmailCampaign = () => {
   const navigate = useNavigate();
 
   const emailCampaign = useSelector(state => state.email.campaign || []);
-  // console.log(emailCampaign)
+  console.log(emailCampaign)
 
   const loading = useSelector(state => state.email.loading);
   // const error = useSelector(state => state.email.error);
