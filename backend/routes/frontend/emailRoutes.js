@@ -19,7 +19,9 @@ router.get("/verified_mails", authMiddleware,EmailController.fetchVerifiedMails)
 router.get("/verified_domains", authMiddleware,EmailController.fetchVerifiedDomains)
 router.post("/send_verify_domain", authMiddleware,EmailController.verifyDomain_req)
 router.post("/check_verify_domain_status", authMiddleware,EmailController.verifyDomain_status)
-router.post("/email_unsubscribe",EmailController.BulkEmails_Unsubscribe)
+router.get("/email_unsubscribe",EmailController.BulkEmails_Unsubscribe)
+
+
 
 
 

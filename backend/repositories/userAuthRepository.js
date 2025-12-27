@@ -37,6 +37,15 @@ const UserAuthRepository = {
         })
     },
 
+
+       async updatePassword({ email, password}) {
+        return prisma.userAuth.update({
+            where: { email },
+            data: { password }
+        })
+    },
+
+
     async findById(userId) {
 
         return prisma.userAuth.findUnique({

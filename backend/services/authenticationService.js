@@ -2,7 +2,8 @@ const UserAuthRepository = require('../repositories/userAuthRepository');
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const ImageKit = require("imagekit");
-
+const createPasswordResetEmailBody = require('../utils/PasswordResetEmailBody')
+const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 const AuthenticationService = {
   // Create a new user
   async createUserAuth({ userName, email, password, role }) {
@@ -15,8 +16,92 @@ const AuthenticationService = {
     });
   },
 
+  // forgot password
+  async ForgotPassword({ email }) {
+    try {
 
-  
+      const user = await UserAuthRepository.findByEmail({ email });
+      if (!user) {
+        throw new Error("USER_NOT_FOUND");
+      }
+
+      const secret =
+        process.env.JWT_SECRET_RESET_PASSWORD + user.password;
+
+      const resetToken = jwt.sign(
+        { id: user.id },
+        secret,
+        { expiresIn: "5m" }
+      );
+
+      const resetUrl = `${process.env.VITE_FRONTEND_URL}/reset_password?id=${user.id}&token=${resetToken}`;
+
+      const { text, html } = createPasswordResetEmailBody(resetUrl);
+
+      const sesClient = new SESClient({
+        region: process.env.AWS_REGION,
+        credentials: {
+          accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+          secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        },
+      });
+
+      const params = {
+        Destination: { ToAddresses: [email] },
+        Message: {
+          Subject: { Data: "Reset your password" },
+          Body: {
+            Html: { Data: html },
+            Text: { Data: text || "" },
+          },
+        },
+        Source: "no-reply@nurtlead.com",
+      };
+
+      const command = new SendEmailCommand(params);
+      await sesClient.send(command);
+
+      return { success: true };
+
+    }
+    catch (error) {
+      console.error("ForgotPassword error:", error);
+      throw error;
+    }
+  }
+  ,
+async ResetPassword({ userId, token, password }) {
+  try {
+    const user = await UserAuthRepository.findById(userId);
+    if (!user) {
+      throw new Error("USER_NOT_FOUND");
+    }
+
+    const secret =
+      process.env.JWT_SECRET_RESET_PASSWORD + user.password;
+
+    try {
+      jwt.verify(token, secret);
+    } catch (error) {
+      throw new Error("TOKEN_EXPIRED");
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const updated = await UserAuthRepository.updatePassword({email : user.email,
+      password: hashedPassword});
+
+    if (!updated) {
+      throw new Error("PASSWORD_UPDATE_FAILED");
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error("ResetPassword service error:", error);
+    throw error;
+  }
+}
+,
 
   // Login user
   async loginUser({ email, password }) {
@@ -54,7 +139,7 @@ const AuthenticationService = {
         name: user.name,
         email: user.email,
         imageKitImage: user.details.imageKitImage,
-        fileId:user.details.fileId,
+        fileId: user.details.fileId,
         address: user.details.address,
         city: user.details.city,
         state: user.details.state,
@@ -63,19 +148,19 @@ const AuthenticationService = {
     };
   },
 
-  async logoutUser({userId}){
-    try{
- const User = await UserAuthRepository.findById(userId);
- 
-       if (!User) throw new Error("User not found");
+  async logoutUser({ userId }) {
+    try {
+      const User = await UserAuthRepository.findById(userId);
 
-       const userLogout = await UserAuthRepository.logoutUser({userId, refreshToken:null})
-    
-       return userLogout
-    }catch(error){
-throw new Error("failed to logout user");
+      if (!User) throw new Error("User not found");
+
+      const userLogout = await UserAuthRepository.logoutUser({ userId, refreshToken: null })
+
+      return userLogout
+    } catch (error) {
+      throw new Error("failed to logout user");
     }
-  
+
   },
   // refresh page auth me
   async refreshPageAuth(userId) {
@@ -95,7 +180,7 @@ throw new Error("failed to logout user");
           phone: user.details.phone,
           image: user.details.userImage,
           imageKitImage: user.details.imageKitImage,
-          fileId:user.details.fileId,
+          fileId: user.details.fileId,
           address: user.details.address,
           city: user.details.city,
           state: user.details.state,

@@ -7,11 +7,13 @@ import { Label } from "@/components/ui/label";
 import { useDispatch, useSelector } from "react-redux";
 import { forgotpassword } from "../redux/features/authSlice";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 const SendResetPasswordMail = () => {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
 const dispatch = useDispatch()
+ const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,9 +24,9 @@ const dispatch = useDispatch()
 
     if (forgotpassword.fulfilled.match(result)) {
         toast.success(result.payload.message);
-        // reset({email:"", password:""})
         setEmail("")
      setLoading(false)
+         navigate("/signin")
       } else {
         toast.error(result.payload?.message || " failed");
       }
@@ -34,7 +36,7 @@ const dispatch = useDispatch()
     <div className="flex items-center justify-center min-h-screen bg-gray-50">
       <Card className="w-full max-w-md shadow-lg p-6">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-black/60">Reset your password</CardTitle>
+          <CardTitle className="text-2xl font-bold text-black/60 mb-5">Reset your password</CardTitle>
           <p className="text-sm italic   text-gray-600 mt-2">
             To reset your password, enter your email below and submit.
             You will receive instructions in your inbox.
@@ -43,7 +45,7 @@ const dispatch = useDispatch()
 
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
+            <div className="mb-10">
               <Label htmlFor="email" className="text-gray-500 mb-2">Email Address</Label>
               <Input
                 id="email"

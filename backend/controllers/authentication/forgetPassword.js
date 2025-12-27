@@ -1,5 +1,5 @@
 const User_Auth_Model = require("../../models/user_Auth_Model");
-const EmailPasswordReset = require("../../services/EmailPassword_Reset");
+const EmailPasswordReset = require("../../utils/");
 const jwt = require('jsonwebtoken')
 const forgotPassword = async (req, res) => {
   console.log("hitting forgot pasowrkd")
