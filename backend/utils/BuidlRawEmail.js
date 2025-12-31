@@ -15,7 +15,7 @@ const buildRawEmail = ({
     `Subject: ${subject}`,
     `MIME-Version: 1.0`,
     `Content-Type: multipart/alternative; boundary="${boundary}"`,
-    `List-Unsubscribe: <https://backend.nurtlead.com/api/email_unsubscribe?email=${encodeURIComponent(
+    `List-Unsubscribe: <https://backend.nurtlead.com/api/email/email_unsubscribe?email=${encodeURIComponent(
       to
     )}&companyId=${companyId}>`,
     `List-Unsubscribe-Post: List-Unsubscribe=One-Click`,

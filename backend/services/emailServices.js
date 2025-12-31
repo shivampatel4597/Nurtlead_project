@@ -359,7 +359,10 @@ const EmailServices = {
 
       // ----------------- VALIDATION -----------------
       if (!emails || emails.length === 0) {
-        throw new Error("No emails found to send.");
+          return {
+        success: false,
+        message: "No emails found to be send.",
+      };
       }
 
 
