@@ -10,10 +10,19 @@ export const fetchSubmission = createAsyncThunk("submission/all_submission", asy
     return res.data;
 })
 
+export const fetchWorkflow_Submission = createAsyncThunk("submission/workflow_submissions", async ({ workflowId, companyId }) => {
+    console.log("hitting this cotroller")
+    const res = await axiosInstance.get(`/submission/workflow_submissions?companyId=${companyId}&workflowId=${workflowId}`)
+
+    return res.data;
+
+})
+
+
 export const updateSubmissions = createAsyncThunk("submission/update", async ({ id, update }, { rejectWithValue }) => {
 
     try {
-      
+
         const res = await axiosInstance.put(`/submission/${id}`, update)
 
         return res.data
@@ -68,43 +77,63 @@ const submissionSlice = createSlice({
         loading: false,
         error: null,
 
+
+        workflowSubmission: [],
+        workflowSubmissionLoading: false,
+        workflowSubmissionError: null
     },
 
     reducers: {},
     extraReducers: (builder) => {
         builder
-            // for fetching leads
+            // for fetching all leads
             .addCase(fetchSubmission.pending, (state) => {
                 state.loading = true
             })
             .addCase(fetchSubmission.fulfilled, (state, action) => {
                 state.loading = false
-                state.submissions = action.payload
+                state.submissions = action.payload.data.companySubmission.submission
             })
             .addCase(fetchSubmission.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.error.message;
             })
 
+
+            // workflow leads
+            .addCase(fetchWorkflow_Submission.pending, (state) => {
+                state.workflowSubmissionLoading = true
+            })
+            .addCase(fetchWorkflow_Submission.fulfilled, (state, action) => {
+                state.workflowSubmissionLoading = false
+
+                state.workflowSubmission = action.payload.result.companySubmission
+
+            })
+            .addCase(fetchWorkflow_Submission.rejected, (state, action) => {
+                state.workflowSubmissionLoading = false;
+                state.workflowSubmissionError = action.error.message;
+            })
+
             // update submission
-     .addCase(updateSubmissions.fulfilled, (state, action) => {
-    const updatedSubmission = action.payload.submission;
+            .addCase(updateSubmissions.fulfilled, (state, action) => {
+                const updatedSubmission = action.payload.submission;
 
-    if (!updatedSubmission) return;
+                if (!updatedSubmission) return;
 
-    const index = state.submissions?.data?.companySubmission?.submission
-        ?.findIndex((item) => String(item.id) === String(updatedSubmission.id));
+                const index = state.submissions
+                    ?.findIndex((item) => String(item.id) === String(updatedSubmission.id));
 
-    if (index !== -1) {
-        state.submissions.data.companySubmission.submission[index] = updatedSubmission;
-    }
-})
+                if (index !== -1) {
+                    state.submissions[index] = updatedSubmission;
+                }
+            })
 
 
             //  submission delete
             .addCase(deleteSubmissions.fulfilled, (state, action) => {
                 const deletedSubmission = action.payload.submission
-                state.submissions = state.submissions?.data?.companySubmission?.submission.filter((submission) => submission.id !== deletedSubmission.id)
+                state.submissions = state.submissions.filter((submission) => submission.id !== deletedSubmission.id)
             })
 
 

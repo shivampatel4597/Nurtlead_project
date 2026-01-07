@@ -23,6 +23,31 @@ async getCompanySubmission(req,res){
     }
   },
 
+
+    // get workflow submission
+    async getWorkflowSubmissions(req, res) {
+  
+      try {
+        const companyId = Number(req.query.companyId)
+        const workflowId = Number(req.query.workflowId)
+
+        const result = await SubmissionService.getWorkflowSubmissions({ workflowId, companyId })
+
+        return res.status(200).json({
+
+          result,
+        });
+      } catch (error) {
+        return res.status(500).json({
+          success: false,
+          message: "Something went wrong while fetching workflow submissions",
+          error: error.message,
+        });
+      }
+    },
+  
+     
+
     // ✅ Update Submission
   async updateSubmission(req, res) {
     try {

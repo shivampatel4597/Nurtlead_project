@@ -1,10 +1,13 @@
 import React, { useEffect, useState, useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 import { Country, State, City } from "country-state-city";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import PhoneInput from "react-phone-input-2"
+import "react-phone-input-2/lib/style.css"
 
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -25,12 +28,14 @@ export default function ProfileEdit() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth.user);
-  
+
+  console.log(user)
+
   const [loading, setLoading] = useState(false);
   const profileImage = useRef(null);
 
-  const { register, handleSubmit, setValue, watch, reset } = useForm({
-    defaultValues: user || {},
+  const { register, handleSubmit, setValue, watch, reset, control, formState: { errors } } = useForm({
+    defaultValues: { ...user } || {},
   });
 
   // form values
@@ -45,7 +50,25 @@ export default function ProfileEdit() {
 
   // reset form when auth user updates
   useEffect(() => {
-    if (user) reset(user);
+    if (user) {
+      console.log(typeof user.phone)
+      
+      // Parse the phone number and get the full number with country code
+      const phoneNumber = parsePhoneNumberFromString(user.phone)
+      console.log(phoneNumber)
+
+      // Get the full number without the + sign (e.g., "919876543210")
+      const fullPhoneNumber = phoneNumber ? phoneNumber.number.replace(/\+/g, '') : "";
+      
+      // Get the country code for isoCountry field
+      const isoCountry = phoneNumber ? phoneNumber.country : "IN";
+      
+      reset({ 
+        ...user, 
+        phone: fullPhoneNumber,
+        isoCountry: isoCountry
+      })
+    }
   }, [user, reset]);
 
   useEffect(() => {
@@ -77,27 +100,19 @@ export default function ProfileEdit() {
     try {
       const formData = new FormData();
 
-
       if (profileImage.current) {
         console.log("profile image current")
         formData.append("profileImage", profileImage.current);
-      } 
-      
-      
-    
-
-
-  
-
+      }
 
       Object.entries({
         name: data.name,
         phone: data.phone,
+        isoCountry: data.isoCountry,
         address: data.address,
         country: data.country,
         state: data.state,
         city: data.city,
-        // imageKitImage: data.imageKitImage,
         fileId: data.fileId
       }).forEach(([key, value]) => {
         if (value !== undefined && value !== null) {
@@ -105,11 +120,8 @@ export default function ProfileEdit() {
         }
       });
 
-      
 
-      // for (let [key, value] of formData.entries()) {
-      //   console.log(key, value);
-      // }
+      // console.log(formData)
 
       const result = await dispatch(updateProfile(formData));
 
@@ -158,9 +170,32 @@ export default function ProfileEdit() {
               <Label className="mb-2">Full Name</Label>
               <Input {...register("name")} placeholder="Full name" />
             </div>
-            <div>
-              <Label className="mb-2">Phone</Label>
-              <Input {...register("phone")} placeholder="Phone number" />
+            
+            {/* Phone Input */}
+            <div className='flex-1'>
+              <Label className="mb-2">Phone no</Label>
+              
+              <input type="hidden" {...register("isoCountry")} />
+
+              <Controller
+                name="phone"
+                control={control}
+                rules={{ required: "Phone no is required" }}
+                render={({ field }) => (
+                  <PhoneInput
+                    country="in"
+                    value={field.value}
+                    onChange={(value, country) => {
+                      field.onChange(value);
+                      setValue("isoCountry", country.countryCode.toUpperCase());
+                    }}
+                    inputStyle={{ width: "100%" }}
+                  />
+                )}
+              />
+              {errors.phone && (
+                <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
+              )}
             </div>
           </div>
 

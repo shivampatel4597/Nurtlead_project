@@ -39,8 +39,8 @@ const groupTask = (tasks) => {
   return category;
 };
 
-const TaskCard = ({ task, setShowEditSidebar, showEditSidebar, setTaskId, task_deletion, user_info }) => {
-
+const TaskCard = ({ task, handleEdit, task_deletion, user_info }) => {
+// console.log(task  )
 
   const getDivPriorityClass = (priority) => {
     // console.log(priority)
@@ -117,7 +117,7 @@ const TaskCard = ({ task, setShowEditSidebar, showEditSidebar, setTaskId, task_d
 
         {/* for edit and delete task */}
 
-        {task.assignedBy === user_info.id && (
+        {task.createdById === user_info.id && (
           <div className='flex items-center'>
             <button onClick={() => task_deletion(task.id)} className="flex items-center px-4 py-2  cursor-pointer">
               <Trash2 size={18} className="text-red-500" />
@@ -125,10 +125,7 @@ const TaskCard = ({ task, setShowEditSidebar, showEditSidebar, setTaskId, task_d
 
             <button
               onClick={() => {
-                setShowEditSidebar(!showEditSidebar)
-                setTaskId(task.id)
-
-
+          handleEdit(task.id);  
               }}
               className="flex items-center px-4 py-2  cursor-pointer"
             >
@@ -145,16 +142,16 @@ const TaskCard = ({ task, setShowEditSidebar, showEditSidebar, setTaskId, task_d
 
 
 
-const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar, user_info }) => {
-
+const Task_date_categrzn = ({ ALL_task, handleEdit, user_info }) => {
+// console.log(ALL_task)
   const dispatch = useDispatch()
   const [hide, setHide] = useState({ today: false, yesterday: false, other: {} });
   const [taskId, setTaskId] = useState(null)
   const data = groupTask(ALL_task || []);
 
-  const task_deletion = async (id, showMenu, setShowMenu) => {
+  const task_deletion = async (id) => {
     const result = await dispatch(deleteTask({ id }))
-    setShowMenu(!showMenu)
+
     if (deleteTask.fulfilled.match(result)) {
       toast.success(result.payload.message);
     } else {
@@ -166,7 +163,7 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar, use
     <div className="w-full px-4 overflow-y-auto">
       {/* edit side bar */}
       {/* <h1>hello</h1> */}
-      <Edit_task showEditSidebar={showEditSidebar} setShowEditSidebar={setShowEditSidebar} taskId={taskId} />
+     
       {/* Today */}
       {data.today.length > 0 && (
         <div>
@@ -189,9 +186,10 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar, use
                 user_info={user_info}
                 task={task}
                 key={`today-${idx}`}
-                setShowEditSidebar={setShowEditSidebar}
-                showEditSidebar={showEditSidebar}
-                setTaskId={setTaskId} task_deletion={task_deletion}
+         
+                setTaskId={setTaskId} 
+                task_deletion={task_deletion}
+                handleEdit={handleEdit}
               />
             ))}
           </div>
@@ -220,8 +218,7 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar, use
                 user_info={user_info}
                 task={task}
                 key={`yesterday-${idx}`}
-                setShowEditSidebar={setShowEditSidebar}
-                showEditSidebar={showEditSidebar}
+               handleEdit={handleEdit}
                 setTaskId={setTaskId}
                 task_deletion={task_deletion}
               />
@@ -257,10 +254,9 @@ const Task_date_categrzn = ({ ALL_task, setShowEditSidebar, showEditSidebar, use
                 user_info={user_info}
                 task={task}
                 key={`other-${date}-${idx}`}
-                setShowEditSidebar={setShowEditSidebar}
-                showEditSidebar={showEditSidebar}
                 setTaskId={setTaskId}
                 task_deletion={task_deletion}
+                 handleEdit={handleEdit}
               />
             ))}
           </div>

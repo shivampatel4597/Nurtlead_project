@@ -38,8 +38,9 @@ const EditCustomer = ({setOpenEditModal, openEditModal, selectedUser}) => {
         return user?.requirements && Array.isArray(user.requirements)
             ? user.requirements.map((req) => ({ value: req, label: req }))
             : [];
-    }, [user]);
+    }, [user]); 
     
+
     // 4. useEffect (This needs to run every render)
     useEffect(() => {
         // Only call reset if 'user' is actually defined
@@ -52,6 +53,7 @@ const EditCustomer = ({setOpenEditModal, openEditModal, selectedUser}) => {
                 requirements: user.requirements
                     ? user.requirements.map((req) => ({ value: req, label: req }))
                     : [], // Initialize requirement for CreatableSelect
+                tag:user.tag? user.tag.map((tag) => ({ value: tag, label: tag })):[],
             });
         }
     }, [user, reset]);
@@ -90,6 +92,7 @@ const EditCustomer = ({setOpenEditModal, openEditModal, selectedUser}) => {
                 requirements: formData.requirements
                     ? formData.requirements.map((item) => item.value)
                     : [],
+                tag:formData.tag? formData.tag.map((item) => item.value):[],    
                 payload
             };
 
@@ -247,6 +250,67 @@ const EditCustomer = ({setOpenEditModal, openEditModal, selectedUser}) => {
                                 )}
                             </div>
                         </div>
+
+     <div className="flex flex-col rounded-lg py-2 px-1 shadow-sm">
+                        <label htmlFor="tag" className="text-md text-gray-500 mb-1">
+                            Create tags 
+                        </label>
+                        <Controller
+                            name="tag"
+                            control={control}
+                            // rules={{ required: 'Requirements are required' }}
+                            render={({ field }) => (
+                                <CreatableSelect
+                                    {...field}
+                                    isMulti
+                                    options={[]}
+                                    onChange={(value) => field.onChange(value)}
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            backgroundColor: '#f9f9f9',
+                                            boxShadow: state.isFocused ? '0 0 0 2px rgba(79,70,229,0.2)' : 'none',
+                                            borderRadius: '8px',
+                                            minHeight: '44px',
+                                        }),
+                                        multiValue: (base) => ({
+                                            ...base,
+                                            backgroundColor: '#4f46e5',
+                                            borderRadius: '16px',
+                                            padding: '0 6px',
+                                        }),
+                                        multiValueLabel: (base) => ({
+                                            ...base,
+                                            color: 'white',
+                                            fontWeight: '600',
+                                            fontSize: '0.85rem',
+                                            paddingRight: '4px',
+                                        }),
+                                        multiValueRemove: (base) => ({
+                                            ...base,
+                                            color: 'white',
+                                            cursor: 'pointer',
+                                        }),
+                                        option: (base, state) => ({
+                                            ...base,
+                                            backgroundColor: state.isFocused ? '#eef2ff' : 'white',
+                                            color: '#111827',
+                                            fontWeight: '500',
+                                            padding: '10px 12px',
+                                            cursor: 'pointer',
+                                        }),
+                                        placeholder: (base) => ({
+                                            ...base,
+                                            color: '#9ca3af',
+                                            fontWeight: '500',
+                                        }),
+                                    }}
+                                    formatCreateLabel={(inputValue) => `Create "${inputValue}"`}
+                                />
+                            )}
+                        />
+                 
+                    </div>
 
                         <div>
                             <label htmlFor="note" className="block mb-1 font-medium text-gray-500">

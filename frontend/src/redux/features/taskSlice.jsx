@@ -21,7 +21,7 @@ export const getTask = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await axiosInstance.get("/task/user_created_task");
-console.log(res.data)
+// console.log(res.data)
       return res.data;
     } catch (err) {
       return rejectWithValue(err.response?.data || "Something went wrong");
@@ -33,6 +33,8 @@ console.log(res.data)
 export const updateTask = createAsyncThunk(
   "/update_task",
   async ({ id, update }, { rejectWithValue }) => {
+
+    console.log(id, update)
     try {
       const res = await axiosInstance.put(`/task/${id}`, update);
       return res.data; // should return { task: {...} }
@@ -46,9 +48,10 @@ export const updateTask = createAsyncThunk(
 export const deleteTask = createAsyncThunk(
   "/delete_task",
   async ({ id }, { rejectWithValue }) => {
+    console.log(id)
     try {
       const res = await axiosInstance.delete(`/task/${id}`);
-      return { id, ...res.data }; // make sure ID is returned for filtering
+      return res.data
     } catch (err) {
       return rejectWithValue(err.response?.data || "Something went wrong");
     }
@@ -160,17 +163,12 @@ const taskSlice = createSlice({
 
       // DELETE SINGLE TASK
       .addCase(deleteTask.fulfilled, (state, action) => {
-        state.task = state.task.filter((t) => t._id !== action.payload.id);
-        state.allotedTask = state.allotedTask.filter((t) => t._id !== action.payload.id);
-        state.allTask = state.allTask.filter((t) => t._id !== action.payload.id);
+        state.task = state.task.filter((t) => t.id !== action.payload.result.id);
+        state.allotedTask = state.allotedTask.filter((t) => t.id !== action.payload.result.id);
+        state.allTask = state.allTask.filter((t) => t.id !== action.payload.id);
       })
 
-      // DELETE COMPLETED TASKS
-      .addCase(deleteCompletedTask.fulfilled, (state, action) => {
-        state.task = state.task.filter((t) => !action.payload.deletedTasks.includes(t._id));
-        state.allotedTask = state.allotedTask.filter((t) => !action.payload.deletedTasks.includes(t._id));
-        state.allTask = state.allTask.filter((t) => !action.payload.deletedTasks.includes(t._id));
-      })
+
 
       // FETCH Assigned TASKS
       .addCase(fetchAssignedTask.pending, (state) => {

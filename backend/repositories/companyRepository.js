@@ -32,15 +32,17 @@ const CompanyRepository = {
             where: { id: companyId },
             select: {
                 leads: true,
+                manualLeads:true,
                 submission: true,
-                customers: true
+                customers: true,
+                manualCustomers:true
             }
         })
     },
 
 
-    async create(data) {
-        return prisma.company.create({
+    async create(data, tx=prisma) {
+        return tx.company.create({
             data, include: { ownedBy: true, users: true }
         })
 

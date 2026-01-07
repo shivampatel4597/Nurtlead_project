@@ -8,7 +8,6 @@ html, body, #root {
   /* overflow: hidden; */
 }
 
-
 /* FOR SCROLL BAR */
 
 .sidebar::-webkit-scrollbar{
@@ -18,8 +17,6 @@ html, body, #root {
   background: white;       /* track color */
 
 }
-
-
 
 .sidebar::-webkit-scrollbar-thumb  {
   background-color: #27232b; /* thumb color */
@@ -56,15 +53,9 @@ html, body, #root {
   transform: translate(32px, 3px) rotate(-35deg);
 }
 
-
-
-
-
 @keyframes rotate {
   100% { transform: rotate(360deg) }
 }
-
-
 
 /* dotted loader  */
 /* HTML: <div class="loader"></div> */
@@ -85,7 +76,6 @@ html, body, #root {
     60%{background-position:0%  50%, 50% 100%,100%   0%}
     80%{background-position:0%  50%, 50%  50%,100% 100%}
 }
-
 
 /* leads loader */
 .leads_loader {
@@ -119,7 +109,6 @@ html, body, #root {
   0%, 25% { transform:translate(-50% , -50% ) rotate(0deg)}
   75%,  100% { transform:translate(-55% , -55% ) rotate(90deg)}
 }
-  
 
 /* Calendar Styles */
 .rbc-header {
@@ -322,6 +311,32 @@ html, body, #root {
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+
+/* for shadcn sidebar  */
+@layer base {
+  :root {
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+  }
+
+  .dark {
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.439 0 0);
+  }
 }
 
 @layer base {

@@ -1,12 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { X, Eye, EyeOff, LoaderCircle } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import { login } from '../redux/features/authSlice';
-import { fetchUser } from '../redux/features/authSlice';
-import { toast } from 'react-toastify';
-import google from '../assets/google.png';
+import React, { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { X, Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { login } from "../redux/features/authSlice";
+import { toast } from "react-toastify";
+import google from "../assets/google.png";
 
 const Sign = () => {
   const navigate = useNavigate();
@@ -15,16 +14,21 @@ const Sign = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [eye, setEye] = useState(false);
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm({defaultValues:{
-    email:"", password:""
-  }});
-  const token = useSelector(state => state.auth.access_token);
-  const role = useSelector(state => state.auth.role);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({
+    defaultValues: { email: "", password: "" },
+  });
+
+  const token = useSelector((state) => state.auth.access_token);
+  const role = useSelector((state) => state.auth.role);
 
   useEffect(() => {
     if (token) {
-      if (role === 'admin') navigate('/admin_dashboard', { replace: true });
-      else if (role === 'superadmin') navigate('/dashboard', { replace: true });
+      navigate("/dashboard", { replace: true });
     }
   }, [token, role, navigate]);
 
@@ -35,11 +39,8 @@ const Sign = () => {
 
     if (login.fulfilled.match(result)) {
       toast.success(result.payload.message);
-      
-      reset({email:"", password:""})
-   setTimeout(() => {
-    navigate('/dashboard', { replace: true });
-  }, 150); 
+      reset();
+      navigate("/dashboard", { replace: true });
     } else {
       toast.error(result.payload?.message || "Login failed");
     }
@@ -51,90 +52,163 @@ const Sign = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-[#F5F6FA] p-4">
-      <div className="w-full max-w-md border-1  shadow-xl shadow-gray-400 overflow-hidden">
-        <div className="w-full p-8">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-3xl font-bold text-black">Login</h1>
-            <button
-              className="p-2 rounded-full hover:bg-red-600 hover:text-white  transition"
-              onClick={() => navigate(-1)}
-            >
-              <X  />
+ <>
+
+<div className="w-full h-screen flex items-center justify-center  px-4 mt-15">
+
+<div className="min-h-screen flex items-center justify-center  px-4">
+  {/* AUTH WRAPPER */}
+  <div className="w-full max-w-4xl bg-white   overflow-hidden grid grid-cols-1 md:grid-cols-2">
+
+    {/* LEFT IMAGE */}
+    <div className="hidden  md:flex  items-center justify-center  p-6">
+      <img
+        src="https://img.freepik.com/free-photo/3d-render-secure-login-password-illustration_107791-16640.jpg?semt=ais_hybrid&w=740&q=80"
+        alt="Login Illustration"
+        className="max-w-sm w-full object-contain  rounded-sm"
+      />
+    </div>
+
+    {/* RIGHT FORM */}
+    <div className="relative p-6 sm:p-8 ">
+
+      {/* CLOSE */}
+      <button
+        onClick={() => navigate(-1)}
+        className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+      >
+        <X size={20} />
+      </button>
+
+      {/* HEADER */}
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">
+          Welcome back 👋
+        </h1>
+        <p className="text-sm text-gray-500 mt-1">
+          Login to continue
+        </p>
+      </div>
+
+      {/* FORM */}
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+
+        {/* EMAIL */}
+        <div>
+          <label className="block text-xs font-medium text-gray-600 mb-1">
+            Email
+          </label>
+          <input
+            type="email"
+            placeholder="you@example.com"
+            {...register("email", { required: "Email is required" })}
+            className="
+              w-full rounded-lg border border-gray-300
+              px-3 py-2.5 text-sm
+              focus:outline-none focus:ring-2 focus:ring-blue-500
+            "
+          />
+          {errors.email && (
+            <p className="text-xs text-red-500 mt-1">
+              {errors.email.message}
+            </p>
+          )}
+        </div>
+
+        {/* PASSWORD */}
+        <div>
+          <label className="block text-xs font-medium text-gray-600 mb-1">
+            Password
+          </label>
+          <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2.5">
+            <input
+              type={eye ? "text" : "password"}
+              placeholder="••••••••"
+              {...register("password", { required: "Password is required" })}
+              className="w-full text-sm outline-none bg-transparent"
+            />
+            <button type="button" onClick={() => setEye(!eye)}>
+              {eye ? (
+                <Eye size={16} className="text-gray-400" />
+              ) : (
+                <EyeOff size={16} className="text-gray-400" />
+              )}
             </button>
           </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* Email */}
-            <div>
-              <label htmlFor="email" className="text-sm text-gray-500 font-medium mb-1 block">Email</label>
-              <input
-                id="email"
-                type="email"
-                {...register("email", { required: "Email is required" })}
-                placeholder="Enter your email"
-                className="w-full px-4 py-2 bg-gray-100 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none"
-              />
-              {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
-            </div>
-
-            {/* Password */}
-            <div>
-              <label htmlFor="password" className="text-sm text-gray-500 font-medium mb-1 block">Password</label>
-              <div className="flex items-center bg-gray-100 border border-gray-300 rounded-md">
-                <input
-                  id="password"
-                  type={eye ? "text" : "password"}
-                  {...register("password", { required: "Password is required" })}
-                  placeholder="Enter your password"
-                  className="w-full px-4 py-2 bg-transparent outline-none"
-                />
-                <button type="button" onClick={() => setEye(!eye)} className="px-2">
-                  {eye ? <Eye className="text-gray-400" /> : <EyeOff className="text-gray-400" />}
-                </button>
-              </div>
-              {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>}
-            </div>
-<div className='flex items-center justify-end '>
-  <button type="button"  onClick={()=> navigate('/mail_resetpassword')} className=" text-sm px-2 text-blue-500 cursor-pointer hover:text-red-500">
-                  Forgot Password?
-                </button>
-</div>  
-            {/* Buttons */}
-            <div className="flex justify-between items-center mt-6">
-              <button
-                type="button"
-                onClick={() => reset()}
-                className="w-[48%] bg-gray-700 text-white py-2 rounded-md hover:bg-gray-600 transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="w-[48%] bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition flex justify-center items-center"
-              >
-                {loading ? <LoaderCircle className="animate-spin" /> : 'Login'}
-              </button>
-            </div>
-
-            {/* Google Login */}
-            {googleLoading ? (
-              <div className="text-center mt-4 text-sm text-gray-400 animate-pulse">
-                Please wait...
-              </div>
-            ) : (
-              <div
-                onClick={googleLogins}
-                className="mt-6 flex items-center justify-center gap-4 bg-red-500 hover:bg-red-600 text-white font-medium py-2 rounded-md cursor-pointer transition"
-              >
-                <img src={google} alt="Google" className="w-6 h-6 bg-white p-1 rounded-full" />
-                <span>Sign in with Google</span>
-              </div>
-            )}
-          </form>
+          {errors.password && (
+            <p className="text-xs text-red-500 mt-1">
+              {errors.password.message}
+            </p>
+          )}
         </div>
-      </div>
+
+        {/* FORGOT */}
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => navigate("/mail_resetpassword")}
+            className="text-xs text-blue-600 hover:underline"
+          >
+            Forgot password?
+          </button>
+        </div>
+
+        {/* ACTION BUTTONS */}
+        <div className="flex gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => reset()}
+            className="w-1/2 rounded-lg border border-gray-300 py-2 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="w-1/2 rounded-lg bg-blue-600 py-2 text-sm text-white font-semibold hover:bg-blue-700 flex items-center justify-center"
+          >
+            {loading ? (
+              <LoaderCircle className="animate-spin" size={16} />
+            ) : (
+              "Login"
+            )}
+          </button>
+        </div>
+
+        {/* DIVIDER */}
+        <div className="flex items-center gap-3 my-4">
+          <div className="h-px bg-gray-200 flex-1" />
+          <span className="text-[10px] text-gray-400">OR</span>
+          <div className="h-px bg-gray-200 flex-1" />
+        </div>
+
+        {/* GOOGLE */}
+        <button
+          type="button"
+          onClick={googleLogins}
+          className="w-full flex items-center justify-center gap-2 rounded-lg border border-gray-300 py-2 text-sm hover:bg-gray-50"
+        >
+          <img src={google} alt="Google" className="w-4 h-4" />
+          <span className="font-medium text-gray-700">
+            Continue with Google
+          </span>
+        </button>
+
+        {googleLoading && (
+          <p className="text-center text-xs text-gray-400 mt-1 animate-pulse">
+            Redirecting…
+          </p>
+        )}
+      </form>
     </div>
+  </div>
+</div>
+
+
+</div>
+
+     
+ </>
   );
 };
 

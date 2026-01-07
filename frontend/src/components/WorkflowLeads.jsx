@@ -44,7 +44,6 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
   const workflowLoading = useSelector((state) => state.workflow.loading);
 
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
-  // const [openEditModal, setOpenEditModal] = useState(false);
   const [showWorkflowForm, setShowWorkflowForm] = useState(false)
   const [rowSelection, setRowSelection] = useState({});
   const [search, setSearch] = useState("");
@@ -337,9 +336,8 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
       {/* lead export filter */}
       {showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedId={selectedWorkflow.id}   onSubmit={(filters) => dispatch(leadExport(filters))} />}
 
-
-
-      <div className="px-3 py-4 border border-gray-700 rounded-t-lg ">
+<div className=" w-full">
+      <div className=" px-3 py-4 border border-gray-700 rounded-t-lg ">
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 items-center mb-4">
           <WorkflowSelect
@@ -412,8 +410,8 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
       </div>
 
 
-      <div className="bg-white border border-gray-700 rounded-b-lg overflow-x-auto py-2">
-        <table className="min-w-full text-gray-700">
+      <div className=" bg-white border border-gray-700 rounded-b-lg overflow-x-auto   py-2">
+        <table className="w-full text-gray-700">  
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
@@ -428,16 +426,16 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
               </tr>
             ))}
           </thead>
-          <tbody>
+          <tbody className="w-full">
             {table.getRowModel().rows.length === 0 ? (
-              <tr>
+              <tr className="w-full">
                 <td colSpan={columns.length} className="text-center py-4 text-gray-500 font-bold text-xl">
                   No leads found.
                 </td>
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="hover:bg-blue-50 transition">
+                <tr key={row.id} className="w-full hover:bg-blue-50 transition">
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="border px-4 py-2 whitespace-nowrap text-sm">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -507,6 +505,9 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
           <span className="text-black text-sm">rows</span>
         </div>
       </div>
+</div>
+
+
     </>
   );
 };

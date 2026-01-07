@@ -10,7 +10,7 @@ import SuperadminDash_Compo from "../components/SuperadminDash_Compo";
 
 
 // Always needed → keep normal import
-import AdminDash_Compo from "../components/AdminDash_Compo";
+import Primarydashboard from "../components/Primarydashboard";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -40,10 +40,7 @@ const Dashboard = () => {
      
 ) : (   
 
-      <AdminDash_Compo
-      role={role}
-       userInfo={userInfo}
-      />
+      <Primarydashboard/>
 
 
   )}

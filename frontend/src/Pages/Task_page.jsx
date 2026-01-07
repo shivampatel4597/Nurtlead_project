@@ -4,6 +4,7 @@ import { Plus, Search } from "lucide-react";
 import { getTask } from "../redux/features/taskSlice";
 import Task_date_categrzn from "../components/Task_date_categrzn";
 import Add_task from "../components/Add_task";
+import Edit_task from "../components/Edit_task";
 
 // ✅ Shimmer component
 const ShimmerTaskCard = () => (
@@ -38,7 +39,7 @@ const Task_page = () => {
   const [showEditSidebar, setShowEditSidebar] = useState(false);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState(search);
-
+  const [taskId, setTaskId] = useState(null)
   const dispatch = useDispatch();
   const user_info = useSelector((state) => state.auth.user);
   const ALL_task = useSelector((state) => state.task.task || []);
@@ -62,11 +63,17 @@ const Task_page = () => {
 
   return (
     <>
-      <div className="flex flex-col min-h-screen">
+      <div className="flex flex-col min-h-screen"> 
+        <Edit_task showEditSidebar={showEditSidebar} 
+        setShowEditSidebar={setShowEditSidebar} 
+        taskId={taskId} />
+
+
         <Add_task
           showRightSidebar={showRightSidebar}
           setShowRightSidebar={setShowRightSidebar}
         />
+{/* edit task */}
 
         <div className="py-4">
           <h1 className="font-bold text-xl text-black">Tasks</h1>
@@ -128,10 +135,13 @@ const Task_page = () => {
             ) : (
               // ✅ Show tasks list
               <Task_date_categrzn
-                ALL_task={filteredTasks}
-                showEditSidebar={showEditSidebar}
-                setShowEditSidebar={setShowEditSidebar}
+                ALL_task={filteredTasks} 
                 user_info={user_info}
+                handleEdit ={(taskId) => {
+                  console.log("calling this", taskId)
+                  setShowEditSidebar(true);
+                  setTaskId(taskId);
+                }}
               />
             )}
           </div>

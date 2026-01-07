@@ -7,7 +7,7 @@ const View_lead = ({ showRightSidebar, setShowRightSidebar, selectedUser }) => {
 // console.log(leads)
   // Use find to get a single user object
   const user = leads.find(lead => lead.id == selectedUser);
-// console.log(user)
+console.log(user)
   if (!user) return null; // handle case if user not found
 
   return (
@@ -42,31 +42,66 @@ const View_lead = ({ showRightSidebar, setShowRightSidebar, selectedUser }) => {
       </div>
 
       {/* Row 2: Lead Requirements */}
-      <div className="flex flex-col mb-4">
-        <div className="flex-1 border rounded-lg p-4 shadow-md bg-gray-50">
-          <div className="text-lg font-bold text-black mb-2">Lead Requirements</div>
-          <div className="flex flex-wrap gap-2">
-            {user?.requirements?.map((item, idx) => (
-              <span
-                key={idx}
-                className="px-2 py-1 rounded-full bg-blue-500 text-white font-semibold"
-              >
-                {item}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+    <div className="flex flex-col mb-4">
+  <div className="flex-1 border rounded-lg p-4 shadow-md bg-gray-50">
+    <div className="text-lg font-bold text-black mb-2">
+      Lead Requirements
+    </div>
+
+    <div className="flex flex-wrap gap-2">
+      {Array.isArray(user?.requirements) && user.requirements.length > 0 ? (
+        user.requirements.map((item, idx) => (
+          <span
+            key={idx}
+            className="px-2 py-1 rounded-full bg-blue-500 text-white font-semibold"
+          >
+            {item}
+          </span>
+        ))
+      ) : (
+        <span className="text-gray-500 italic">
+          No requirements available
+        </span>
+      )}
+    </div>
+  </div>
+</div>
+
+
+           {/* Row 3: Lead tags */}
+  <div className="flex flex-col mb-4">
+  <div className="flex-1 border rounded-lg p-4 shadow-md bg-gray-50">
+    <div className="text-lg font-bold text-black mb-2">Lead Tags</div>
+
+    <div className="flex flex-wrap gap-2">
+      {user?.tag?.length > 0 ? (
+        user.tag.map((item, idx) => (
+          <span
+            key={idx}
+            className="px-2 py-1 rounded-full bg-blue-500 text-white font-semibold"
+          >
+            {item}
+          </span>
+        ))
+      ) : (
+        <span className="text-gray-500 italic">
+          No tags assigned
+        </span>
+      )}
+    </div>
+  </div>
+</div>
+
 
       {/* Row 3: Status & Priority */}
       <div className="flex space-x-4 mb-4">
         <div className="flex-1 border rounded-lg p-4 shadow-md bg-gray-50">
           <div className="text-lg font-bold text-black mb-1">Status</div>
-          <div className="text-md text-gray-700 font-semibold">{user.status}</div>
+          <div className="text-md text-gray-700 font-semibold">{user.status || 'N/A'}</div>
         </div>
         <div className="flex-1 border rounded-lg p-4 shadow-md bg-gray-50">
           <div className="text-lg font-bold text-black mb-1">Priority</div>
-          <div className="text-md text-gray-700 font-semibold">{user.priority}</div>
+          <div className="text-md text-gray-700 font-semibold">{user.priority || 'N/A'}</div>
         </div>
       </div>
 
@@ -74,7 +109,7 @@ const View_lead = ({ showRightSidebar, setShowRightSidebar, selectedUser }) => {
       <div className="flex mb-4">
         <div className="flex-1 border rounded-lg p-4 shadow-md bg-gray-50">
           <div className="text-lg font-bold text-black mb-1">Note</div>
-          <div className="text-md text-gray-700 font-semibold">{user.note}</div>
+          <div className="text-md text-gray-700 font-semibold">{user.note || 'N/A'}</div>
         </div>
       </div>
     </div>

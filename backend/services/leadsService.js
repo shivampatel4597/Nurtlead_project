@@ -129,6 +129,7 @@ const LeadsService = {
                             companyId: updatedLead.companyId,
                             workflowId: updatedLead.workflowId,
                             payload: updatedLead.payload,
+                            tag: updatedLead.tag,
                             requirements: updatedLead.requirement,
                             note: updatedLead.note
                         }
@@ -267,7 +268,7 @@ const LeadsService = {
         // create new leads in DB
         const createdLeads = await leadsRepository.createBulkLead_Csv({ data: leadData });
         
-console.log("createdLeads", createdLeads)
+// console.log("createdLeads", createdLeads)
         // return response with both new and duplicate leads
         return {
             success: true,
@@ -323,6 +324,7 @@ console.log("createdLeads", createdLeads)
 
     const staticFields = [
       { label: "Requirements", value: "requirements" },
+      {label:"Tags", value:"tag"},
       { label: "Status", value: "status" },
       { label: "Priority", value: "priority" },
       { label: "Note", value: "note" },
@@ -332,9 +334,10 @@ console.log("createdLeads", createdLeads)
 
     // ✅ Normalize data for CSV
     const formattedLeads = leads.map(
-      ({ payload = {}, requirements, status, priority, note }) => ({
+      ({ payload = {}, requirements,tag, status, priority, note,  }) => ({
         ...payload,
         requirements: requirements?.join(", ") || "",
+        tag: tag?.join(", ") || "",
         status,
         priority,
         note,

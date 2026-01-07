@@ -12,7 +12,7 @@ const TaskController = {
 
 
       const taskDetails = {
-        title, description, assignedTo: { connect: assignedTo.map(id => ({ id:Number(id) })) }, createdBy: { connect: { id: userId } }, startDate, dueDate, status, category, priority
+        title, description, assignedTo: { connect: assignedTo.map(id => ({ id: Number(id) })) }, createdBy: { connect: { id: userId } }, startDate, dueDate, status, category, priority
       }
       console.log(taskDetails)
       const result = await TaskService.createTask({ taskDetails })
@@ -29,6 +29,59 @@ const TaskController = {
         success: false,
         message: "Something went wrong while creating task",
         error: error.message,
+      });
+    }
+  },
+
+  async DeleteTask(req, res) {
+    const taskId = Number(req.params.id)
+
+    try {
+
+      if (!taskId) {
+        return res.status(400).json({
+          success: false, message: "task id is required"
+        })
+      }
+
+      const result = await TaskService.DeleteTask({ taskId })
+      return res.status(200).json({
+        success: true,
+        message: "Task deleted successfully",
+        result
+      })
+
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Internal server error"
+      });
+    }
+  },
+
+  async EditTask(req, res) {
+    const taskId = Number(req.params.id)
+    console.log(taskId)
+    const updatedTask = req.body
+    try {
+
+      if (!taskId) {
+        return res.status(400).json({
+          success: false, message: "task id is required"
+        })
+      }
+
+      const result = await TaskService.EditTask({ taskId, updatedTask })
+      return res.status(200).json({
+        success: true,
+        message: "Task updated successfully",
+        result
+      })
+
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({
+        success: false,
+        message: error.message || "Internal server error"
       });
     }
   },

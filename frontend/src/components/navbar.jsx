@@ -15,119 +15,114 @@ const Navbar = () => {
   };
 
   return (
-    <nav className=" fixed top-0 w-full bg-gray-50  text-black border-b border-gray-200 px-13 py-3 shadow-lg">
-      <div className="max-w-7xl mx-auto flex justify-between items-center">
-        {/* Logo */}
-        <div className="text-2xl font-extrabold tracking-wide cursor-pointer">
-       <span className=" text-black font-medium">Scalo</span>
-        </div>
+<nav className="fixed top-0 z-50 w-full bg-white/90 backdrop-blur border-b border-gray-200">
+  <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
 
-        {/* Desktop Menu */}
-        <ul className="hidden md:flex gap-8 text-sm text-gray-600 font-medium">
-          <li>
-            <Link to="/dashboard" className="hover:text-blue-400 transition">
-              Dashboard
-            </Link>
-          </li>
-          <li>
-            <Link to="/services" className="hover:text-blue-400 transition">
+    {/* LOGO */}
+    <div
+      onClick={() => navigate("/")}
+      className="text-xl font-bold tracking-tight cursor-pointer text-gray-900"
+    >
+      Nur<span className="text-blue-600">tlead</span>
+    </div>
+
+    {/* DESKTOP LINKS */}
+    <ul className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+      <li>
+        <Link to="/dashboard" className="hover:text-blue-600 transition">
+          Dashboard
+        </Link>
+      </li>
+      <li>
+        <Link to="/services" className="hover:text-blue-600 transition">
+          Services
+        </Link>
+      </li>
+      <li>
+        <Link to="/dashboard" className="hover:text-blue-600 transition">
+          Get Started
+        </Link>
+      </li>
+    </ul>
+
+    {/* DESKTOP ACTIONS */}
+    <div className="hidden md:flex items-center gap-3">
+      <button
+        onClick={() => navigate("/signin")}
+        className="text-sm font-medium text-gray-700 hover:text-blue-600 transition"
+      >
+        Sign in
+      </button>
+
+      <button
+        className="px-5 py-2 rounded-full bg-blue-600 text-white text-sm font-semibold
+                   hover:bg-blue-700 shadow-sm transition"
+      >
+        Start free trial
+      </button>
+    </div>
+
+    {/* MOBILE TOGGLE */}
+    <button
+      onClick={() => setIsOpen(!isOpen)}
+      className="md:hidden text-gray-700"
+    >
+      {isOpen ? <X size={26} /> : <Menu size={26} />}
+    </button>
+  </div>
+
+  {/* MOBILE MENU */}
+  {isOpen && (
+    <div className="md:hidden bg-white border-t border-gray-200 shadow-lg">
+      <ul className="flex flex-col gap-4 px-6 py-6 text-sm font-medium text-gray-700">
+        <li>
+          <Link
+            to="/dashboard"
+            onClick={() => setIsOpen(false)}
+            className="hover:text-blue-600 transition"
+          >
+            Dashboard
+          </Link>
+        </li>
+        <li>
+          <Link
+            to="/services"
+            onClick={() => setIsOpen(false)}
+            className="hover:text-blue-600 transition"
+          >
             Services
-            </Link>
-          </li>
-          <li>
-            <Link to="/dashboard" className="hover:text-blue-400 transition">
-             Get Started
-            </Link>
-          </li>
-       
-         
-        </ul>
-
-<div className="flex">
- {/* Action Buttons */}
-        <div className="hidden md:flex items-center gap-4">
-          <button
-            onClick={() => navigate("/signin")}
-            className="px-5 py-2 text-black text-sm  rounded-full font-semibold transition"
+          </Link>
+        </li>
+        <li>
+          <Link
+            to="/dashboard"
+            onClick={() => setIsOpen(false)}
+            className="hover:text-blue-600 transition"
           >
-           Sign In
+            Get Started
+          </Link>
+        </li>
+
+        <div className="pt-4 border-t border-gray-200 flex flex-col gap-3">
+          <button
+            onClick={() => {
+              setIsOpen(false);
+              navigate("/signin");
+            }}
+            className="w-full py-2 rounded-lg border border-gray-300 text-gray-700"
+          >
+            Sign in
+          </button>
+
+          <button className="w-full py-2 rounded-lg bg-blue-600 text-white font-semibold">
+            Start free trial
           </button>
         </div>
-   <div className="hidden md:flex items-center gap-4">
-          <button
-          
-            className="px-5 py-2 bg-black text-white text-sm rounded-md font-semibold transition"
-          >
-            Start Free Trial
-          </button>
-        </div>
-</div>
-       
+      </ul>
+    </div>
+  )}
+</nav>
 
-        {/* Mobile Menu Button */}
-        <button
-          className="md:hidden flex items-center text-white"
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
-      </div>
-
-      {/* Mobile Dropdown */}
-      {isOpen && (
-        <div className="md:hidden mt-3 bg-gray-800 rounded-lg shadow-md">
-          <ul className="flex flex-col gap-4 p-4 text-lg font-medium">
-            <li>
-              <Link
-                to="/dashboard"
-                className="hover:text-blue-400 transition"
-                onClick={() => setIsOpen(false)}
-              >
-                Dashboard
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/services"
-                className="hover:text-blue-400 transition"
-                onClick={() => setIsOpen(false)}
-              >
-                Services
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/reports"
-                className="hover:text-blue-400 transition"
-                onClick={() => setIsOpen(false)}
-              >
-                Reports
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/settings"
-                className="hover:text-blue-400 transition"
-                onClick={() => setIsOpen(false)}
-              >
-                Settings
-              </Link>
-            </li>
-            <li>
-              <button
-                onClick={() => {
-                  setIsOpen(false);
-                  navigate("/signin");
-                }}
-                className="w-full px-4 py-2 bg-blue-500 hover:bg-blue-600 rounded-full font-semibold transition"
-              >
-                Log In
-              </button>
-            </li>
-          </ul>
-        </div>
-      )}
-    </nav>
   );
 };
 

@@ -18,7 +18,7 @@ export const fetchTicket = createAsyncThunk("tickets/fetch_ticket", async (_, { 
   console.log("hitting fetch ticket")
   try {
     const res = await axiosInstance.get("/ticket");
-    console.log(res.data)
+    // console.log(res.data)
     return res.data;
   } catch (err) {
     return rejectWithValue(err.response.data);

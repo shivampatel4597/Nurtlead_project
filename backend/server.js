@@ -36,7 +36,7 @@ const emails = require('./routes/frontend/emailRoutes')
 const company = require('./routes/frontend/company')
 const calendar = require('./routes/frontend/calendarRoutes')
 const ticket = require('./routes/frontend/ticketRoutes')
-const admin = require('./routes/frontend/adminRoutes')
+const dashboard = require('./routes/frontend/dashboardRoutes')
 const superadmin = require('./routes/frontend/superadminRoutes')
 const announcement = require('./routes/frontend/announcementRoutes')
 
@@ -85,7 +85,7 @@ app
 app.use("/api/submission", authMiddleware, submissionRoute);
 app.use("/api/email",  emails);
 app.use("/api/leads", authMiddleware, leads);
-app.use("/api/adminDashboard", authMiddleware, admin);
+app.use("/api/adminDashboard", authMiddleware, dashboard);
 app.use("/api/superadminDashboard", authMiddleware, superadmin);
 app.use("/api/customers", authMiddleware, customers);
 app.use("/api/manual_customers", authMiddleware, manualCustomerRoutes);

@@ -132,6 +132,7 @@ const ManualLeadsService = {
                             companyId: updatedLead.companyId,
                             manualLeadCategoryId: updatedLead.manualLeadCategoryId,
                             payload: updatedLead.payload,
+                            tag: updatedLead.tag,
                             requirements: updatedLead.requirements,
                             note: updatedLead.note
                         }
@@ -362,6 +363,7 @@ const ManualLeadsService = {
 
             const staticFields = [
                 { label: "Requirement", value: "requirement" },
+                {label:"Tags", value:"tag"},
                 { label: "Status", value: "status" },
                 { label: "Priority", value: "priority" },
                 { label: "Note", value: "note" },
@@ -371,9 +373,10 @@ const ManualLeadsService = {
 
             // ✅ Normalize data for CSV (IMPORTANT)
             const formattedLeads = leads.map(
-                ({ payload = {}, requirement, status, priority, note }) => ({
+                ({ payload = {}, requirement, tag,status, priority, note }) => ({
                     ...payload,
                     requirement: requirement?.join(", ") || "",
+                    tag: tag?.join(", ") || "",
                     status,
                     priority,
                     note,

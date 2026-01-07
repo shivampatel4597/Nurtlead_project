@@ -91,8 +91,8 @@ const UserAuthRepository = {
         })
     },
 
-    async updateUser({ userId, companyId }) {
-        return prisma.userAuth.update({
+    async updateUser({ userId, companyId }, tx=prisma) {
+        return tx.userAuth.update({
             where: { id: userId },
             data: {
                 companyId

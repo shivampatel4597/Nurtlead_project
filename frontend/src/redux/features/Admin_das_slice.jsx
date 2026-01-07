@@ -8,9 +8,9 @@ export const admin_dashboard_cards = createAsyncThunk(
   'adminDashboard/cards',
   async (_, { rejectWithValue }) => {
     try {
-      console.log("inside cards")
+    
       const res = await axiosInstance.get('/adminDashboard/cards');
-      console.log(res.data);
+  
       return res.data;
     } catch (err) {
       return rejectWithValue(err.response?.data || err.message);
@@ -18,7 +18,21 @@ export const admin_dashboard_cards = createAsyncThunk(
   }
 );
 
-// Async Thunk to fetch performance data
+export const PrimaryDashboardcards = createAsyncThunk(
+  'adminDashboard/primary_dashboard_cards',
+  async (_, { rejectWithValue }) => {
+    try {
+
+      const res = await axiosInstance.get('/adminDashboard/primary_dashboard_cards');
+ 
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || err.message);
+    }
+  }
+);
+
+// Async Thunk to fetch workflow dashboard performance data
 export const admin_dashboard_performance = createAsyncThunk(
   'adminDashboard/performance',
   async (performanceRange, { rejectWithValue }) => {
@@ -33,13 +47,28 @@ export const admin_dashboard_performance = createAsyncThunk(
   }
 );
 
+// Async Thunk to fetch primary dashboard performance data
+export const PrimaryDashboardPerformance = createAsyncThunk(
+  'adminDashboard/primary_dashboard_performance',
+  async (performanceRange, { rejectWithValue }) => {
+    try {
+    
+      const res = await axiosInstance.post('/adminDashboard/primary_dashboard_performance', performanceRange);
+
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || err.message);
+    }
+  }
+);
+
+
 export const admin_dashboard_submissions = createAsyncThunk(
   'adminDashboard/submission',
   async (submissionRange, { rejectWithValue }) => {
     try {
-      console.log("inside submison range", submissionRange)
+
       const res = await axiosInstance.post('/adminDashboard/submission', submissionRange);
-      // console.log(res.data);
       return res.data;
     } catch (err) {
       return rejectWithValue(err.response?.data || err.message);
@@ -52,8 +81,10 @@ const admin_dashboard_slice = createSlice({
   name: 'adminDashboard',
   initialState: {
     performance: [],
+    primaryDashboardPerformance:[],
     submission: {},
     cards: {},
+    primaryDashboardCards:{},
     loading: false,
     cardsLoading: false,
     cardsError: null,
@@ -66,7 +97,7 @@ const admin_dashboard_slice = createSlice({
     builder
 
 
-      // For fetching performance data
+      // For fetching workflow performance data
       .addCase(admin_dashboard_performance.pending, (state) => {
         state.loading = true;
       })
@@ -79,9 +110,21 @@ const admin_dashboard_slice = createSlice({
         state.error = action.payload || action.error.message;
       })
 
+       // For fetching primary dashboard performance data
+      .addCase(PrimaryDashboardPerformance.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(PrimaryDashboardPerformance.fulfilled, (state, action) => {
+        state.loading = false;
+        state.primaryDashboardPerformance = action.payload.result || [];
+      })
+      .addCase(PrimaryDashboardPerformance.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error.message;
+      })
 
 
-      // For fetching performance data
+      // For fetching workflow submission data
       .addCase(admin_dashboard_submissions.pending, (state) => {
         state.submissionLoading = true;
       })
@@ -94,9 +137,10 @@ const admin_dashboard_slice = createSlice({
         state.submissionError = action.payload || action.error.message;
       })
 
+      
 
 
-          // For fetching cards data
+          // For fetching workflow dashboard cards data
       .addCase(admin_dashboard_cards.pending, (state) => {
         state.cardsLoading = true;
       })
@@ -107,7 +151,21 @@ const admin_dashboard_slice = createSlice({
       .addCase(admin_dashboard_cards.rejected, (state, action) => {
         state.cardsLoading = false;
         state.cardsError = action.payload || action.error.message;
-      });
+      })
+
+
+             // For fetching Primary dashboard cards data
+      .addCase(PrimaryDashboardcards.pending, (state) => {
+        state.cardsLoading = true;
+      })
+      .addCase(PrimaryDashboardcards.fulfilled, (state, action) => {
+        state.cardsLoading= false;
+        state.primaryDashboardCards = action.payload.result;
+      })
+      .addCase(PrimaryDashboardcards.rejected, (state, action) => {
+        state.cardsLoading = false;
+        state.cardsError = action.payload || action.error.message;
+      })
   },
 });
 

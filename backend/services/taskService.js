@@ -16,7 +16,68 @@ const TaskService = {
         }
 
     },
-async UserCreatedTask(userId){
+
+    async DeleteTask({ taskId }) {
+        try {
+
+            const taskExit = await TaskRepository.FindTaskById({ taskId })
+
+            if (!taskExit) {
+                const error = new Error("Task not found");
+                error.statusCode = 404;
+                throw error;
+            }
+
+            const deletedTask = await TaskRepository.DeleteTask({ taskId })
+            if (!deletedTask) throw new Error("failed to delete task")
+
+            return deletedTask
+
+        }
+        catch (error) {
+            throw new Error(error.message || "failed to delete task")
+        }
+
+    },
+async EditTask({ taskId, updatedTask }) {
+  try {
+    const taskExit = await TaskRepository.FindTaskById({ taskId });
+
+    if (!taskExit) {
+      const error = new Error("Task not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    // 🔑 Convert assignedTo array → Prisma relation format
+    const prismaPayload = {
+      ...updatedTask,
+      ...(updatedTask.assignedTo && {
+        assignedTo: {
+          set: updatedTask.assignedTo.map(id => ({ id })),
+        },
+      }),
+
+      startDate: new Date(updatedTask.startDate),
+      dueDate: new Date(updatedTask.dueDate),
+    };
+
+    const updateTask = await TaskRepository.UpdateTask({
+      taskId,
+      updatedTask: prismaPayload,
+    });
+
+    if (!updateTask) throw new Error("failed to update task");
+
+    return updateTask;
+  } catch (error) {
+    console.log(error);
+    throw new Error(error.message || "failed to update task");
+  }
+}
+
+,
+    async UserCreatedTask(userId) {
         try {
             const User = await UserAuthRepository.findById(userId)
             const createdTask = User.createdTask
@@ -29,8 +90,8 @@ async UserCreatedTask(userId){
         catch (error) {
             throw new Error(error.message || "failed to fetch created task")
         }
-},
-async UserAssignedTask(userId){
+    },
+    async UserAssignedTask(userId) {
         try {
             const User = await UserAuthRepository.findById(userId)
             // console.log("inside user assigned", User)
@@ -44,8 +105,8 @@ async UserAssignedTask(userId){
         catch (error) {
             throw new Error(error.message || "failed to fetch assigned task")
         }
-},
-async UserAllottedTask(userId){
+    },
+    async UserAllottedTask(userId) {
         try {
             const User = await UserAuthRepository.findById(userId)
             // console.log("inside user allotted", User)
@@ -59,32 +120,32 @@ async UserAllottedTask(userId){
         catch (error) {
             throw new Error(error.message || "failed to fetch allotted task")
         }
-},
+    },
 
-async allCreatedTask(userId) {
-  const user = await UserAuthRepository.findById(userId);
+    async allCreatedTask(userId) {
+        const user = await UserAuthRepository.findById(userId);
 
-  if (!user) throw new Error("User not found");
+        if (!user) throw new Error("User not found");
 
-  switch(user.role) {
-    case "ADMIN":
-      // Admin sees tasks assigned to MANAGERs and EMPLOYEEs in same company
-      return await TaskRepository.findTaskByRoles(
-        ["MANAGER", "EMPLOYEE"],
-        user.companyId
-      );
+        switch (user.role) {
+            case "ADMIN":
+                // Admin sees tasks assigned to MANAGERs and EMPLOYEEs in same company
+                return await TaskRepository.findTaskByRoles(
+                    ["MANAGER", "EMPLOYEE"],
+                    user.companyId
+                );
 
-    case "MANAGER":
-      // Manager sees tasks assigned to EMPLOYEEs in same company
-      return await TaskRepository.findTaskByRoles(
-        ["EMPLOYEE"],
-        user.companyId
-      );
+            case "MANAGER":
+                // Manager sees tasks assigned to EMPLOYEEs in same company
+                return await TaskRepository.findTaskByRoles(
+                    ["EMPLOYEE"],
+                    user.companyId
+                );
 
-    default:
-      return [];
-  }
-}
+            default:
+                return [];
+        }
+    }
 
 }
 

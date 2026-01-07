@@ -78,38 +78,45 @@ const PerformanceChart = ({ performance, loading }) => {
   // 📊 Chart data
   const data = {
     labels,
-    datasets: [
-      {
-        label: 'Leads',
-        data: leads,
-        borderColor: 'rgb(255, 99, 132)',
-        backgroundColor: 'rgba(255, 99, 132, 0.1)',
-        tension: 0.4,
-        fill: false,
-        pointRadius: 4,
-        pointHoverRadius: 6,
-      },
-      {
-        label: 'Submissions',
-        data: submissions,
-        borderColor: 'rgb(54, 162, 235)',
-        backgroundColor: 'rgba(54, 162, 235, 0.1)',
-        tension: 0.4,
-        fill: false,
-        pointRadius: 4,
-        pointHoverRadius: 6,
-      },
-      {
-        label: 'Customers',
-        data: customers,
-        borderColor: 'rgb(75, 192, 192)',
-        backgroundColor: 'rgba(75, 192, 192, 0.1)',
-        tension: 0.4,
-        fill: false,
-        pointRadius: 4,
-        pointHoverRadius: 6,
-      },
-    ],
+datasets: [
+  {
+    label: 'Leads',
+    data: leads,
+    borderColor: '#e54a48',
+    backgroundColor: 'rgba(229, 74, 72, 0.2)', // softer fill
+    tension: 0.45,
+    fill: true,
+
+    borderWidth: 3,
+    pointRadius: 0,          // cleaner line
+    pointHoverRadius: 6,
+  },
+  {
+    label: 'Submissions',
+    data: submissions,
+    borderColor: '#36a2eb',
+    backgroundColor: 'rgba(54, 162, 235, 0.15)',
+    tension: 0.45,
+    fill: true,              // enable fill
+    borderWidth: 2,
+
+    pointRadius: 0,
+    pointHoverRadius: 6,
+  },
+  {
+    label: 'Customers',
+    data: customers,
+    borderColor: '#4bc0c0',
+    backgroundColor: 'rgba(75, 192, 192, 0.15)',
+    tension: 0.45,
+    fill: true,              // enable fill
+    borderWidth: 2,
+
+    pointRadius: 0,
+    pointHoverRadius: 6,
+  },
+],
+
   };
 
   // ⚙️ Chart options

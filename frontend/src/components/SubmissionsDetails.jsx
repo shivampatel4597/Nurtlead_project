@@ -27,48 +27,77 @@ export const SubmissionsDetails = ({ submissions, submissionLoading }) => {
     totalSubmissions > 0 ? ((count / totalSubmissions) * 100).toFixed(1) : 0;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-      {/* Total Submissions */}
-      <div className="border border-blue-400 border-[3px] rounded-lg p-4 bg-white shadow-md text-left">
-        <h3 className="font-semibold text-gray-800 ml-3">Total Submissions</h3>
-        <div className="text-2xl font-bold text-red-500 ml-3 mt-2">
-          {totalSubmissions}
-        </div>
-        <p className="text-gray-500 text-sm ml-3">100%</p>
-      </div>
+<div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
 
-      {/* In Progress */}
-      <div className="border border-gray-200 border-l-[5px] border-l-yellow-400 rounded-lg p-4 bg-white shadow-md text-left">
-        <h3 className="font-semibold text-gray-800 ml-3">IN PROGRESS</h3>
-        <div className="text-2xl font-bold text-yellow-500 ml-3 mt-2">
-          {inProgress}
-        </div>
-        <p className="text-gray-500 text-sm ml-3">
-          {calculatePercent(inProgress)}% of total
-        </p>
-      </div>
+  {/* TOTAL SUBMISSIONS */}
+  <div className="border-4 border-blue-500 rounded-3xl bg-blue-50 p-6 shadow-sm">
 
-      {/* Converted */}
-      <div className="border border-gray-200 border-l-[5px] border-l-orange-400 rounded-lg p-4 bg-white shadow-md text-left">
-        <h3 className="font-semibold text-gray-800 ml-3">CONVERTED</h3>
-        <div className="text-2xl font-bold text-orange-500 ml-3 mt-2">
-          {converted}
-        </div>
-        <p className="text-gray-500 text-sm ml-3">
-          {calculatePercent(converted)}% of total
-        </p>
-      </div>
 
-      {/* Closed */}
-      <div className="border border-gray-200 border-l-[5px] border-l-green-400 rounded-lg p-4 bg-white shadow-md text-left">
-        <h3 className="font-semibold text-gray-800 ml-3">CLOSED</h3>
-        <div className="text-2xl font-bold text-green-500 ml-3 mt-2">
-          {closed}
-        </div>
-        <p className="text-gray-500 text-sm ml-3">
-          {calculatePercent(closed)}% of total
-        </p>
-      </div>
+    <h3 className="text-sm font-semibold text-gray-600 tracking-wide ml-3">
+      TOTAL SUBMISSIONS
+    </h3>
+
+    <div className="text-4xl font-bold text-blue-600 ml-3 mt-3">
+      {totalSubmissions}
     </div>
+
+    <p className="text-gray-500 text-sm ml-3 mt-1">
+      100%
+    </p>
+  </div>
+
+  {/* IN PROGRESS */}
+  <div className="   border-l-4 border-yellow-500 rounded-3xl bg-yellow-50 p-6 shadow-sm">
+  
+
+    <h3 className="text-sm font-semibold text-gray-600 tracking-wide ml-3">
+      IN PROGRESS
+    </h3>
+
+    <div className="text-4xl font-bold text-yellow-500 ml-3 mt-3">
+      {inProgress}
+    </div>
+
+    <p className="text-gray-500 text-sm ml-3 mt-1">
+      {calculatePercent(inProgress)}% of total
+    </p>
+  </div>
+
+  {/* CONVERTED */}
+  <div className="border-l-4 border-red-500 rounded-3xl bg-red-50 p-6 shadow-sm">
+ 
+
+    <h3 className="text-sm font-semibold text-gray-600 tracking-wide ml-3">
+      CONVERTED
+    </h3>
+
+    <div className="text-4xl font-bold text-red-500 ml-3 mt-3">
+      {converted}
+    </div>
+
+    <p className="text-gray-500 text-sm ml-3 mt-1">
+      {calculatePercent(converted)}% of total
+    </p>
+  </div>
+
+  {/* CLOSED */}
+  <div className="border-l-4 border-green-500 rounded-3xl bg-green-50 p-6 shadow-sm">
+   
+
+    <h3 className="text-sm font-semibold text-gray-600 tracking-wide ml-3">
+      CLOSED
+    </h3>
+
+    <div className="text-4xl font-bold text-green-500 ml-3 mt-3">
+      {closed}
+    </div>
+
+    <p className="text-gray-500 text-sm ml-3 mt-1">
+      {calculatePercent(closed)}% of total
+    </p>
+  </div>
+
+</div>
+
   );
 };

@@ -62,14 +62,14 @@ export default function PerformanRangeSelector({name,  onRangeChange }) {
   }
 
   return (
-    <div className="rounded flex lg:items-center gap-9 mt-3 justify-between space-x-2 text-sm px-2  ">
+    <div className="rounded flex lg:items-center gap-9 mt-3 justify-end space-x-2 text-sm px-2  ">
       {/* Quick Range Dropdown */}
    <Select value={selectedRange} onValueChange={handlePresetChange}>
   {/* ===== TRIGGER ===== */}
   <SelectTrigger
     className="
       lg:w-[125px] lg:text-lg
-      bg-red-400
+      bg-red-500
       shadow-md shadow-gray-400
       border-0 rounded-md px-3 py-2
      

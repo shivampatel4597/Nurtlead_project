@@ -17,7 +17,7 @@ const UserAuthRepository = require('../repositories/userAuthRepository')
 const CompanyRepository = require('../repositories/companyRepository')
 
 
-const AdminDashboard_Service = {
+const WorkflowDashboardService = {
   async PerformanceMatrices({ startDate, endDate, rangeType, userId }) {
 
     const user = await UserAuthRepository.findById(userId);
@@ -72,6 +72,7 @@ const AdminDashboard_Service = {
 
     // ⏰ HOURLY AGGREGATION (for today or yesterday)
     if (totalDays <= 1) {
+      
       const hours = eachHourOfInterval({ start, end });
 
       result = await Promise.all(
@@ -243,7 +244,7 @@ const AdminDashboard_Service = {
   }
   ,
 
-  async adminDashboardCards({ userId }) {
+  async WorkflowDashboardCards({ userId }) {
     try {
 
       const user = await UserAuthRepository.findById(userId);
@@ -254,11 +255,11 @@ const AdminDashboard_Service = {
       const leadsCount = company.leads.length
       const submissionsCount = company.submission.length
       const customersCount = company.customers.length
-      const createdTask = user.createdTask
-      const allottedTask = user.assignedTask
-      console.log(createdTask)
+      // const createdTask = user.createdTask
+      // const allottedTask = user.assignedTask
+      
 
-      return { leadsCount, submissionsCount, customersCount, createdTask, allottedTask }
+      return { leadsCount, submissionsCount, customersCount }
     } catch (error) {
       throw new Error("getting error while fetching cards data" || error)
     }
@@ -271,4 +272,4 @@ const AdminDashboard_Service = {
 
 };
 
-module.exports = AdminDashboard_Service;
+module.exports = WorkflowDashboardService;

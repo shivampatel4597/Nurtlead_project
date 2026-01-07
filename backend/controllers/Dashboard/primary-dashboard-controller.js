@@ -1,5 +1,5 @@
 // controllers/leadsController.js
-const AdminDashboard_Service = require('../../services/adminDashboardService')
+const PrimaryDashboardService = require('../../services/primary-dashboard-service')
 
 
 
@@ -7,7 +7,7 @@ const AdminDashboard_Service = require('../../services/adminDashboardService')
 
 
 
-const AdminController = {
+const PrimaryDashboardController = {
 
 
     async PeroformanceMatrices(req, res) {
@@ -16,7 +16,7 @@ const AdminController = {
 
         const { performance } = req.body
         try {
-            const result = await AdminDashboard_Service.PerformanceMatrices({ rangeType: performance.rangeType, startDate: performance.startDate, endDate: performance.endDate, userId })
+            const result = await PrimaryDashboardService.PerformanceMatrices({ rangeType: performance.rangeType, startDate: performance.startDate, endDate: performance.endDate, userId })
 
 
             return res.status(200).json({
@@ -41,7 +41,7 @@ const AdminController = {
         const { submission } = req.body
 
         try {
-            const result = await AdminDashboard_Service.SubmissionMatrices({ rangeType: submission.rangeType, startDate: submission.startDate, endDate: submission.endDate, userId })
+            const result = await PrimaryDashboardService.SubmissionMatrices({ rangeType: submission.rangeType, startDate: submission.startDate, endDate: submission.endDate, userId })
 
             //   console.log("submission result", result)
             return res.status(200).json({
@@ -63,12 +63,12 @@ const AdminController = {
     ,
 
 
-    async adminDashboardCards(req, res) {
+    async PrimaryDashboardCards(req, res) {
         const userId = Number(req.user.id);
 
 
         try {
-            const result = await AdminDashboard_Service.adminDashboardCards({ userId })
+            const result = await PrimaryDashboardService.PrimaryDashboardCards({ userId })
 
           
             return res.status(200).json({
@@ -88,4 +88,4 @@ const AdminController = {
     }
 }
 
-module.exports = AdminController
+module.exports = PrimaryDashboardController

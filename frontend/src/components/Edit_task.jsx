@@ -32,21 +32,24 @@ import { format } from "date-fns";
 import Select from 'react-select';
 
 const Edit_task = ({ showEditSidebar, setShowEditSidebar, taskId }) => {
+  
   const dispatch = useDispatch();
   const users = useSelector((state) => state.user.users);
+// console.log(users)
   const ALL_task = useSelector((state) => state.task.task);
-  const editableTask = ALL_task.find((task) => task._id === taskId);
-
+  // console.log("ALL_task", ALL_task)
+  const editableTask = ALL_task.find((task) => task.id === taskId);
+// console.log("editableTask", editableTask)
   const { register, handleSubmit, control, reset, setValue, watch } = useForm();
 
   useEffect(() => {
     dispatch(fetchUsers());
   }, [dispatch]);
 
-  const options = users.map((user) => ({
-    value: user.userId,
-    label: user.name,
-  }));
+const options = users&&users.map((user)=>({
+     value:user.details.userId,  label: user.details.name
+}))
+
 
   const categoryOptions = [
     { value: 'Content & Design', label: 'Content & Design' },
@@ -70,9 +73,9 @@ const Edit_task = ({ showEditSidebar, setShowEditSidebar, taskId }) => {
       reset({
         title: editableTask.title,
         category: editableTask.category,
-        assignedTo: editableTask.assignedTo.map((userId) => {
-          const user = users.find((u) => u.userId === userId);
-          return { value: userId, label: user?.name || 'Unknown' };
+        assignedTo: (editableTask?.assignedTo || []).map((user) => {
+          const foundUser = users.find((u) => u.details.userId === user.details.userId);
+          return { value: foundUser?.details?.userId, label: foundUser?.details?.name || 'Unknown' };
         }),
         startDate: editableTask.startDate?.split('T')[0],
         dueDate: editableTask.dueDate?.split('T')[0],
@@ -83,13 +86,20 @@ const Edit_task = ({ showEditSidebar, setShowEditSidebar, taskId }) => {
   }, [editableTask, reset, users]);
 
   const onSubmit = async (data) => {
-    const payload = {
-      ...data,
-      assignedTo: data.assignedTo.map((item) => item.value),
+
+    // console.log(data)
+const payload = {
+  ...data,
+    assignedTo: data.assignedTo?.map(
+      item => item.value 
+    ),
+    
       category: data.category,
     };
+
+    // console.log("payload", payload)
     setShowEditSidebar(false);
-    const result = await dispatch(updateTask({ update: payload, id: editableTask._id }));
+    const result = await dispatch(updateTask({ update: payload, id: editableTask.id }));
     dispatch(getTask());
 
     if (updateTask.fulfilled.match(result)) {
@@ -172,55 +182,80 @@ const Edit_task = ({ showEditSidebar, setShowEditSidebar, taskId }) => {
         </div>
 
         {/* Dates using Popover + Calendar */}
-        <div className="flex gap-4">
-          <div className="flex-1 space-y-2">
-            <Label>Start Date</Label>
-            <Controller
-              name="startDate"
-              control={control}
-              render={({ field }) => (
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline" className="w-full justify-start">
-                      {field.value ? format(new Date(field.value), "PPP") : "Pick a date"}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent>
-                    <Calendar
-                      mode="single"
-                      selected={field.value ? new Date(field.value) : undefined}
-                      onSelect={(date) => field.onChange(date ? date.toISOString().split('T')[0] : '')}
-                    />
-                  </PopoverContent>
-                </Popover>
-              )}
-            />
-          </div>
+      <div className="flex gap-4">
 
-          <div className="flex-1 space-y-2">
-            <Label>Due Date</Label>
-            <Controller
-              name="dueDate"
-              control={control}
-              render={({ field }) => (
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline" className="w-full justify-start">
-                      {field.value ? format(new Date(field.value), "PPP") : "Pick a date"}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent>
-                    <Calendar
-                      mode="single"
-                      selected={field.value ? new Date(field.value) : undefined}
-                      onSelect={(date) => field.onChange(date ? date.toISOString().split('T')[0] : '')}
-                    />
-                  </PopoverContent>
-                </Popover>
-              )}
+  {/* ---------- START DATE ---------- */}
+  <div className="flex-1 space-y-2">
+    <Label>Start Date</Label>
+
+    <Controller
+      name="startDate"
+      control={control}
+      render={({ field }) => (
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              className="w-full justify-start text-left"
+            >
+              {field.value
+                ? format(field.value, "PPP")
+                : "Pick a date"}
+            </Button>
+          </PopoverTrigger>
+
+          <PopoverContent align="start" className="p-0">
+            <Calendar
+              mode="single"
+              selected={field.value}
+              onSelect={field.onChange}
+              initialFocus
             />
-          </div>
-        </div>
+          </PopoverContent>
+        </Popover>
+      )}
+    />
+  </div>
+
+  {/* ---------- DUE DATE ---------- */}
+  <div className="flex-1 space-y-2">
+    <Label>Due Date</Label>
+
+    <Controller
+      name="dueDate"
+      control={control}
+      render={({ field }) => (
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              className="w-full justify-start text-left"
+            >
+              {field.value
+                ? format(field.value, "PPP")
+                : "Pick a date"}
+            </Button>
+          </PopoverTrigger>
+
+          <PopoverContent align="start" className="p-0">
+            <Calendar
+              mode="single"
+              selected={field.value}
+              onSelect={field.onChange}
+              disabled={(date) =>
+                control._formValues.startDate &&
+                date < control._formValues.startDate
+              }
+              initialFocus
+            />
+          </PopoverContent>
+        </Popover>
+      )}
+    />
+  </div>
+
+</div>
+
 
   {/* Priority */}
 <div className="space-y-2 w-full">
@@ -237,9 +272,9 @@ const Edit_task = ({ showEditSidebar, setShowEditSidebar, taskId }) => {
           <SelectValue placeholder="Select..." />
         </SelectTrigger>
         <SelectContent className="w-full">
-          <SelectItem value="high">High</SelectItem>
-          <SelectItem value="medium">Medium</SelectItem>
-          <SelectItem value="low">Low</SelectItem>
+          <SelectItem value="HIGH">High</SelectItem>
+          <SelectItem value="MEDIUM">Medium</SelectItem>
+          <SelectItem value="LOW">Low</SelectItem>
         </SelectContent>
       </ShadSelect>
     )}
@@ -262,9 +297,9 @@ const Edit_task = ({ showEditSidebar, setShowEditSidebar, taskId }) => {
           <SelectValue placeholder="Select..." />
         </SelectTrigger>
         <SelectContent className="w-full">
-     
-          <SelectItem value="inprogress">In Progress</SelectItem>
-          <SelectItem value="completed">Completed</SelectItem>
+            <SelectItem value="PENDING">PENDING</SelectItem>
+          <SelectItem value="INPROGRESS">In Progress</SelectItem>
+          <SelectItem value="COMPLETED">Completed</SelectItem>
         </SelectContent>
       </ShadSelect>
     )}

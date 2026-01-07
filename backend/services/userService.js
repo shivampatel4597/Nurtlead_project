@@ -20,7 +20,12 @@ const UserService = {
 
             const { isValid, formattedNumber } = ValidatePhoneNumber(userData.userDetails.phone, userData.userDetails.isoCountry);
 
-            if (!isValid) throw new Error("phone no is not valid")
+            if (!isValid) {
+                const err = new Error("Phone number is not valid");
+                err.statusCode = 400;
+                throw err;
+            }
+
 
 
             const hashedPassword = await bcrypt.hash(userData.password, 10);
@@ -61,7 +66,7 @@ const UserService = {
 
             })
 
-                    return {
+            return {
                 success: true,
                 message: "Employee registered successfully",
                 user: {
@@ -69,7 +74,8 @@ const UserService = {
 
                     details: result.userDetails
 
-                }}
+                }
+            }
 
         } catch (error) {
             console.error("Error in RegisterEmployee:", error.message);
@@ -98,16 +104,20 @@ const UserService = {
     ,
 
     async updateUserProfile({ userId, updatedData, file }) {
-        // console.log(updatedData)
+        console.log(updatedData)
         try {
 
-          
+
 
             const User = await UserAuthRepository.findById(userId);
 
-                const { isValid, formattedNumber } = ValidatePhoneNumber(updatedData.phone, updatedData.isoCountry);
+            const { isValid, formattedNumber } = ValidatePhoneNumber(updatedData.phone, updatedData.isoCountry);
 
-            if (!isValid) throw new Error("phone no is not valid")
+         if (!isValid) {
+    const error = new Error("Phone number is not valid");
+    error.statusCode = 400;
+    throw error;
+  }
 
             // ImageKit config
             const imagekit = new ImageKit({
@@ -147,7 +157,7 @@ const UserService = {
             }
             // update user with new data
 
-             updatedData.phone = formattedNumber
+            updatedData.phone = formattedNumber
 
             const updateUser = await UserDetailsRepository.updateDetails({ userId, updatedData })
             return updateUser
@@ -158,7 +168,7 @@ const UserService = {
         }
     },
 
-    
+
 };
 
 module.exports = UserService;

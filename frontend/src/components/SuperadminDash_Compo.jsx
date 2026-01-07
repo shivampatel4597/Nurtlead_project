@@ -15,7 +15,7 @@ const SuperadminDash_Compo = ({userInfo}) => {
   const navigate = useNavigate();
   const { cards, loading } = useSelector((state) => state.superadminDashboard)
     const {companies}  = useSelector((state)=> state.superadminDashboard)
-    console.log(companies)
+    console.log(cards)
 
 
 
@@ -54,6 +54,7 @@ const SuperadminDash_Compo = ({userInfo}) => {
       title: "Support Tickets",
       value: cards?.totalTickets || 0,
       totalResolvedTickets: cards?.resolvedTickets,
+      openTickets: cards?.openTickets,
       bg: "bg-yellow-500",
       borderColor: "border-yellow-500",
       icon: <Tickets size={68} color="white" />,
@@ -153,10 +154,18 @@ const SuperadminDash_Compo = ({userInfo}) => {
                         </h4>
                         <div className='flex items-center gap-8'>
                           <p className="text-4xl font-bold text-black">{card.value}</p>
-                          {/* {card.totalResolvedTickets} */}
+
+                          <div className='flex flex-col'>
+     {/* {card.totalResolvedTickets} */}
                           <div>
-                            {card.totalResolvedTickets !== undefined && (<span className='text-md text-green-500'>{card.totalResolvedTickets}  Reoslved Ticket</span>)}
+                            {card.totalResolvedTickets !== undefined && (<span className='text-md text-blue-500 '> <span className='font-bold'>{card.totalResolvedTickets} </span>Reoslved Ticket</span>)}
                           </div>
+                           <div>
+                            {card.openTickets !== undefined && (<span className='text-md text-pink-500'> <span className='font-bold'>{card.openTickets} </span>  Open Ticket</span>)}
+                          </div>
+
+                            </div>
+                     
 
                         </div>
 

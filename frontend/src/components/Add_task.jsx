@@ -13,6 +13,7 @@ import { LoaderCircle } from 'lucide-react';
 const Add_task = ({ showRightSidebar, setShowRightSidebar }) => {
   const dispatch = useDispatch()
   const users = useSelector((state)=>state.user.users)
+  // console.log(users)
  const [loading, setLoading] = React.useState(false)
 
 
@@ -56,7 +57,10 @@ const categoryOptions = [
     setLoading(true)
  const payload = {
   ...data,
-  assignedTo: data?.assignedTo?.map((item) => Number(item.value)),
+  assignedTo:
+    data.assignedTo?.map(
+      item => item.value
+    ),
   category: data?.category.value,
   startDate: new Date(data.startDate).toISOString(),
   dueDate: new Date(data.dueDate).toISOString(),

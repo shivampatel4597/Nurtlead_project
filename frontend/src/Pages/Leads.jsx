@@ -70,6 +70,8 @@ const [openAddManualLeadModal, setOpenAddManualLeadModal] = useState(false);
       setOpenAddLeadModal={setOpenAddLeadModal} 
       />
 
+
+    
       {/* Select Lead Category */}
       <div className="mb-2 mt-2 flex items-center justify-between">
         <p className="font-medium text-xl text-gray-600 ml-10">
@@ -100,13 +102,18 @@ const [openAddManualLeadModal, setOpenAddManualLeadModal] = useState(false);
 </Select>
 
       </div>
-
+<div className="w-full">
       {/* 🔥 Pass handleEditLead to BOTH components */}
       {selectedLeadType === "Workflow Leads" ? (
         <WorkflowLeads onEdit={handleEditLead} onAddLead = {handleAddLead} />
       ) : (
         <ManualLeads onEdit={handleEdit_ManualLead} />
       )}
+</div>
+      
+
+
+
     </>
   );
 };

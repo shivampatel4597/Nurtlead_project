@@ -14,6 +14,8 @@ import DesignEmail_Template from "./components/DesignEmail_Template";
 import SendCampaign_Mails from "./Pages/SendCampaign_Mails";
 import CreateManualLead from "./Pages/CreateManual_lead";
 import VerifiedDomain from "./Pages/VerifiedDomain";
+import Primarydashboard from "./components/Primarydashboard";
+import Workflowdashboard from "./Pages/Workflowdashboard";
 // Lazy-loaded Pages (Code Splitting)
 const Home = lazy(() => import("./Pages/Home"));
 const Leads = lazy(() => import("./Pages/Leads"));
@@ -89,10 +91,27 @@ function App() {
               path="/dashboard"
               element={
                 <Role_protectedroute allowedRoles={["admin", "superadmin", "employee", "manager"]}>
-                  <Dashboard />
+               <Dashboard/>
                 </Role_protectedroute>
               }
             />
+
+
+                       {/*workflow Dashboard */}
+            <Route
+              path="/workflow_dashboard"
+              element={
+                <Role_protectedroute allowedRoles={["admin",  "employee", "manager"]}>
+                 <Workflowdashboard/>
+                </Role_protectedroute>
+              }
+            />
+
+
+            
+
+
+            
 
             {/* Leads */}
             <Route

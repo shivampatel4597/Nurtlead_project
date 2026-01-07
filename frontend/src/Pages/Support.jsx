@@ -15,6 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { updateTicket } from '../redux/features/ticketSlice';
 import { toast } from 'react-toastify';
+import { Switch } from "@/components/ui/switch"
 const columnHelper = createColumnHelper();
 
 const getStatusColor = (status) => {
@@ -73,6 +74,8 @@ const filteredTickets = useMemo(() => {
 // close the ticket by superadmin
 const  handleCloseTicket = useCallback(
   async(status, ticketId)=>{
+
+    status = status === "CLOSED" ? "OPEN" : "CLOSED"
 const result = await dispatch(updateTicket({update:status, ticketId}))
 if(updateTicket.fulfilled.match(result)){
    toast.success(result.payload?.message)
@@ -116,13 +119,25 @@ if(updateTicket.fulfilled.match(result)){
 
     
         return (
-          <button
-            className={`px-2 py-1 rounded text-xs text-white font-medium cursor-pointer hover:bg-red-500 ${getStatusColor(status)}`}
-            onClick={() => handleCloseTicket("CLOSED",ticketId)}
-             disabled={status === "CLOSED"}
+          <div className='flex items-center justify-between'>
+      <button
+            className={`px-2 py-1 rounded text-xs text-white font-medium cursor-pointer  ${getStatusColor(status)}`}
+            // onClick={() => handleCloseTicket("CLOSED",ticketId)}
+            //  disabled={status === "CLOSED"}
           >
             {status}
           </button>
+
+          <Switch  className="
+    data-[state=checked]:bg-blue-600
+    data-[state=unchecked]:bg-red-400
+  " checked={status === "OPEN"} onCheckedChange={() => handleCloseTicket(status, ticketId)} />
+          </div>
+    
+
+          
+
+
         );
       
     },

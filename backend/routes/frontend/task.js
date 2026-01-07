@@ -16,7 +16,7 @@ router.get('/user_assigned_task', TaskController.getUserAssignedTask)
 router.get('/user_allotted_task',TaskController.getUserAllottedTask)
 router.get('/all_task_created',TaskController.allCreatedTask)
 router.delete('/deleteCompleted_task', deleteCompleted_Task)
-router.put('/:id', update_task)
-router.delete('/:id', delete_task)
+router.put('/:id', TaskController.EditTask)
+router.delete('/:id',  TaskController.DeleteTask)
 
-module.exports = router
+module.exports = router   

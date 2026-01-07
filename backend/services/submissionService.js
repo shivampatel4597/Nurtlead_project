@@ -145,6 +145,7 @@ const SubmissionService = {
                 // { label: "date", value: "date" },
                 // { label: "Time", value: "time" },
                 { label: "Requirements", value: "requirements" },
+                {label:"Tags", value:"tag"},
                 { label: "Status", value: "status" },
                 { label: "Priority", value: "priority" },
                 { label: "Note", value: "note" },
@@ -157,11 +158,11 @@ const SubmissionService = {
 
 
             //   formatted fields
-            const formattedSubmissions = submissions.map(({ payload, requirements, status, priority, note, }) => ({
+            const formattedSubmissions = submissions.map(({ payload,tag, requirements, status, priority, note, }) => ({
 
                 ...payload,
                 requirements: requirements?.join(", "), status, priority, note
-
+, tag: tag?.join(", ")
             }));
 
 

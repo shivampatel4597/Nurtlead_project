@@ -1,73 +1,94 @@
-import React from 'react'
+import React from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
   LinearScale,
   BarElement,
-  Title,
   Tooltip,
-  Legend
+  Legend,
+  Title,
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 
-// Register Chart.js components
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+// Register Bar chart components
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Tooltip,
+  Legend,
+  Title
+);
 
+const SubmissionBar = ({ submissions }) => {
+  const values = [
+    submissions?.closed || 0,
+    submissions?.inprogress || 0,
+    submissions?.converted || 0,
+  ];
 
-const Submission_bar = ({submissions}) => {
-
-      const result =  submissions.reduce((acc, item) => {
-    acc[item.priority] = (acc[item.priority] || 0) + 1;
-    return acc;
-  }, { high: 0, medium: 0, low: 0 });
+  const hasData = values.some(v => v > 0);
 
   const data = {
-    labels: ['High', 'Medium', 'Low'],
+    labels: ['Closed', 'In Progress', 'Converted'],
     datasets: [
       {
-        label: 'Submissions ',
-        data: [result.high, result.medium, result.low],
-      backgroundColor: ['#e60026', '#f39c12', '#3498db'],
+        label: 'Submissions',
+        data: hasData ? values : [0, 0, 0],
+        backgroundColor: ['#2563eb', '#f59e0b', '#10b981'],
+        borderRadius: 8,
         barThickness: 40,
-        categoryPercentage: 0.5,
-        barPercentage: 0.4
       },
     ],
   };
 
   const options = {
-    indexAxis: 'x', // horizontal bar chart use 'y'
     responsive: true,
-    maintainAspectRatio: false, // ✅ allows full height
+    maintainAspectRatio: false,
     plugins: {
-      legend: { display: false },
+      legend: {
+        display: false,
+      },
       title: {
         display: true,
-        text: 'Submission Priority',
-        color: '#fff',
-        font: { size: 18 }
-      }
+        text: 'Submission Status',
+        font: { size: 18, weight: 'bold' },
+        color: 'black',
+        padding: { bottom: 16 },
+      },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => `${ctx.label}: ${ctx.parsed.y}`,
+        },
+      },
     },
     scales: {
       x: {
-        grid: { color: '#444' },
-        ticks: { color: '#fff' }
+        ticks: {
+          color: '#111827',
+          font: { size: 13, weight: '600' },
+        },
+        grid: {
+          display: false,
+        },
       },
       y: {
-        grid: { display: false },
-        ticks: { color: '#fff' }
-      }
+        beginAtZero: true,
+        ticks: {
+          color: '#6b7280',
+        },
+        grid: {
+          color: 'rgba(0,0,0,0.08)',
+        },
+      },
     },
-    elements: {
-      bar: { barThickness: 30 }
-    }
   };
 
   return (
-     <div className="w-full h-[400px] md:h-[350px] p-4  rounded-lg flex items-center justify-center">
-       <Bar data={data} options={options} />
-     </div>
-   );
-}
+    <div className="w-full h-[380px] bg-white rounded-lg p-4">
+      <Bar data={data} options={options} />
+    </div>
+  );
+};
 
-export default Submission_bar
+export default SubmissionBar;

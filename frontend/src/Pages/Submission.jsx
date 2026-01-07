@@ -6,10 +6,10 @@ import {
   createColumnHelper,
   getPaginationRowModel,
 } from "@tanstack/react-table";
-import { fetchSubmission, deleteSubmissions } from "../redux/features/submissionSlice";
+import { fetchSubmission, deleteSubmissions, fetchWorkflow_Submission } from "../redux/features/submissionSlice";
 import { fetchWorkflows } from "../redux/features/Workflow_Slice";
 import { useDispatch, useSelector } from "react-redux";
-import { EyeIcon, PenBox, Beer,FileDown } from "lucide-react";
+import { EyeIcon, PenBox, Beer, FileDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
@@ -25,42 +25,55 @@ const columnHelper = createColumnHelper();
 
 const Submission = () => {
   // Redux state
-  const submissions = useSelector(
-    (state) => state.submission?.submissions?.data?.companySubmission?.submission || []
-  );
+
   const [showRightSidebar, setShowRightSidebar] = useState(false);
   const [openEditModal, setOpenEditModal] = useState(false)
   const [selectedUser, setSelectedUser] = useState(null);
-    const user_info = useSelector(state => state.auth.user);
+
+
+  const user_info = useSelector(state => state.auth.user);
+
   const workflows = useSelector((state) => state.workflow.workflows || []);
-  const submissionLoading = useSelector((state) => state.submission.loading);
-  const submissionError = useSelector((state) => state.submission.error);
   const workflowLoading = useSelector((state) => state.workflow.loading);
   const workflowError = useSelector((state) => state.workflow.error);
+
+  const submission = useSelector((state) => state.submission.submissions);
+  const submissionLoading = useSelector((state) => state.submission.loading);
+  const submissionError = useSelector((state) => state.submission.error);
+
+  const workflowSubmission = useSelector((state) => state.submission.workflowSubmission);
+  const workflowSubmissionLoading = useSelector((state) => state.submission.workflowSubmissionLoading);
+  const workflowSubmissionError = useSelector((state) => state.submission.workflowSubmissionError);
+
+
+
+
   const [showExportFilter, setShowExportFilter] = useState(false)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState(search);
-  const [selectedWorkflow, setSelectedWorkflow] = useState(
-    workflows[workflows.length - 1] || null
-  );
-  // console.log(selectedWorkflow)
+
+  const [selectedWorkflow, setSelectedWorkflow] = useState({
+  id: "all_submissions",
+  name: "All Submissions",
+});
+
+
   // New state to manage selected columns
   const [selectedColumns, setSelectedColumns] = useState([]);
   const permissions = rolePermissions[user_info?.role.toLowerCase()];
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+
 
   // Combined loading and error states
   const isLoading = submissionLoading || workflowLoading;
   const error = submissionError || workflowError;
 
   // Set default selected workflow once workflows are loaded
-  useEffect(() => {
-    if (workflows.length && !selectedWorkflow) {
-      setSelectedWorkflow(workflows[workflows.length - 1]);
-    }
-  }, [workflows, selectedWorkflow]);
+useEffect(() => {
+  if (!user_info?.company?.id) return;
+  dispatch(fetchWorkflows());
+}, [dispatch, user_info?.company?.id]);
 
   // Debounce search
   useEffect(() => {
@@ -69,10 +82,20 @@ const Submission = () => {
   }, [search]);
 
   // Fetch submissions and workflows
-  useEffect(() => {
+useEffect(() => {
+  if (!selectedWorkflow?.id || !user_info?.company?.id) return;
+
+  if (selectedWorkflow.id === "all_submissions") {
     dispatch(fetchSubmission());
-    dispatch(fetchWorkflows());
-  }, [dispatch]);
+  } else {
+    dispatch(
+      fetchWorkflow_Submission({
+        workflowId: selectedWorkflow.id,
+        companyId: user_info.company.id,
+      })
+    );
+  }
+}, [dispatch, selectedWorkflow?.id, user_info?.company?.id]);
 
   // Sorting by createdAt
   const sortByDate = (data) =>
@@ -100,12 +123,21 @@ const Submission = () => {
   };
 
   // Combine filters
-  const data = useMemo(() => {
-    let filteredData = sortByDate(submissions);
-    filteredData = filterWorkflow(filteredData);
-    filteredData = searchFilter(filteredData, debounced);
-    return filteredData;
-  }, [submissions, debounced, selectedWorkflow]);
+const data = useMemo(() => {
+  const baseData =
+    selectedWorkflow.id === "all_submissions"
+      ? submission
+      : workflowSubmission;
+
+      console.log("Base Data:", baseData);
+  let filtered = [...baseData].sort(
+    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+  );
+
+  filtered = searchFilter(filtered, debounced);
+  return filtered;
+}, [submission, workflowSubmission, debounced, selectedWorkflow]);
+
 
 
   // view submissions
@@ -127,18 +159,25 @@ const Submission = () => {
   };
 
   // handle edit 
-const handleEdit = useCallback((id) =>{
-setSelectedUser(id)
-setOpenEditModal(true)
+  const handleEdit = useCallback((id) => {
+    setSelectedUser(id)
+    setOpenEditModal(true)
 
-}, []);
+  }, []);
 
   // Dynamic columns
   const allColumns = useMemo(() => {
- const payloadKeys =
-  Array.isArray(selectedWorkflow?.triggerConfig?.fieldMappings?.fields)
-    ? selectedWorkflow.triggerConfig.fieldMappings.fields
-    : [];
+const extraFields = Array.isArray(
+  selectedWorkflow?.triggerConfig?.fieldMappings?.fields
+)
+  ? selectedWorkflow.triggerConfig.fieldMappings.fields
+  : [];
+
+const payloadKeys =
+  selectedWorkflow.id === "all_submissions"
+    ? ["name", "email", "phone"]
+    : ["name", "email", "phone", ...extraFields];
+
 
     // console.log(payloadKeys)
     const payloadColumns = payloadKeys?.map((key) =>
@@ -149,7 +188,7 @@ setOpenEditModal(true)
       })
     );
 
-    // console.log(payloadColumns)
+    console.log(payloadColumns)
     return [
       columnHelper.accessor("createdAt", {
         id: "date",
@@ -174,6 +213,29 @@ setOpenEditModal(true)
         header: "Requirements",
         cell: (info) => info.getValue() ?? "—",
       }),
+      columnHelper.accessor("tag", {
+        header: "Tags",
+        cell: (info) => {
+          const tags = info.getValue();
+
+          if (!Array.isArray(tags) || tags.length === 0) return "—";
+
+          return (
+            <div className="flex flex-wrap gap-1">
+              {tags.map((tag, idx) => (
+                <span
+                  key={idx}
+                  className="px-2 py-0.5 text-xs font-semibold
+                       bg-purple-500 text-white rounded-full"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          );
+        },
+      }),
+
 
       columnHelper.accessor("note", {
         header: "Note",
@@ -240,10 +302,10 @@ setOpenEditModal(true)
         selectedUser={selectedUser}
       />
 
-      <EditSubmission openEditModal={openEditModal} setOpenEditModal={setOpenEditModal}  selectedUser={selectedUser}/>
+      <EditSubmission openEditModal={openEditModal} setOpenEditModal={setOpenEditModal} selectedUser={selectedUser} />
 
 
-  { submissions.length > 0 && showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedId={selectedWorkflow.id} onSubmit = {(filters)=> dispatch(submissionExport(filters))} />} 
+      {submission.length > 0 && showExportFilter && <Export_filter setShowExportFilter={setShowExportFilter} showExportFilter={showExportFilter} selectedId={selectedWorkflow.id} onSubmit={(filters) => dispatch(submissionExport(filters))} />}
 
 
 
@@ -263,13 +325,14 @@ setOpenEditModal(true)
             selected={selectedColumns}
             setSelected={setSelectedColumns}
           />
-          <WorkflowSelect
-            options={workflows}
-            selected={selectedWorkflow}
-            setSelected={setSelectedWorkflow}
-          />
+   <WorkflowSelect
+  options={[{ id: "all_submissions", name: "All Submissions" }, ...workflows]}
+  selected={selectedWorkflow}
+  setSelected={setSelectedWorkflow}
+/>
 
-           {permissions.canExportLead && (
+
+          {permissions.canExportLead && (
             <Button
               variant="none"
               onClick={() => setShowExportFilter(!showExportFilter)}

@@ -2,12 +2,16 @@ import React from 'react';
 import { useSelector } from 'react-redux';
 
 const View_submission = ({ showRightSidebar, setShowRightSidebar, selectedUser }) => {
+
+
   const submissions = useSelector((state) => state.submission.submissions);
 
   // Get the selected submission object safely
-  const user = submissions?.data?.companySubmission?.submission?.find(
+  const user = submissions?.find(
     (submission) => String(submission.id) === String(selectedUser)
   );
+
+  console.log(user)
 
   if (!user) return null; // No submission found
 
@@ -35,30 +39,57 @@ const View_submission = ({ showRightSidebar, setShowRightSidebar, selectedUser }
               <div className="text-lg font-bold text-black mb-1">
                 {key.charAt(0).toUpperCase() + key.slice(1).toLowerCase()}
               </div>
-              <div className="text-md text-gray-700 font-semibold">{value || "----------"}</div>
+              <div className="text-md text-gray-700 font-semibold">{value || "N/A"}</div>
             </div>
           ))}
         </div>
       )}
 
       {/* Row 2: Lead Requirements */}
-      {user.requirement && user.requirement.length > 0 && (
+     
         <div className="flex flex-col mb-4">
           <div className="flex-1 border rounded-lg p-4 shadow-md bg-gray-50">
             <div className="text-lg font-bold text-black mb-2">Lead Requirements</div>
             <div className="flex flex-wrap gap-2">
-              {user.requirement.map((item, idx) => (
-                <span
-                  key={idx}
-                  className="px-2 py-1 rounded-full bg-blue-500 text-white font-semibold"
-                >
-                  {item}
+              {Array.isArray(user?.requirements) && user.requirements.length > 0 ?
+              
+              
+               (
+                user.requirements.map((item, idx) => (
+                  <span
+                    key={idx}
+                    className="px-2 py-1 rounded-full bg-blue-500 text-white font-semibold"
+                  >
+                        {item}  
                 </span>
-              ))}
+              ))) :  (  <span className="text-gray-500 italic">
+          No requirements available
+        </span>)}
             </div>
           </div>
         </div>
-      )}
+      {/* tags */}
+          <div className="flex flex-col mb-4">
+          <div className="flex-1 border rounded-lg p-4 shadow-md bg-gray-50">
+            <div className="text-lg font-bold text-black mb-2">Lead Tags</div>
+            <div className="flex flex-wrap gap-2">
+              {Array.isArray(user?.tag) && user.tag.length > 0 ?
+              
+              
+               (
+                user.tag.map((item, idx) => (
+                  <span
+                    key={idx}
+                    className="px-2 py-1 rounded-full bg-blue-500 text-white font-semibold"
+                  >
+                        {item}  
+                </span>
+              ))) :  (  <span className="text-gray-500 italic">
+          No tags available
+        </span>)}
+            </div>
+          </div>
+        </div>
 
       {/* Row 3: Status & Priority */}
       <div className="flex space-x-4 mb-4">

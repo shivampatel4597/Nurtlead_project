@@ -24,7 +24,7 @@ const Ticket_ChatPage = () => {
   const tickets = useSelector((state) => state.ticket.tickets || []);
   const chatMessages = useSelector((state) => state.ticket.ticketChats || []);
   const user = useSelector((state) => state.auth.user);
-  console.log(user)
+  // console.log(user)
 
   const openTicket = tickets.find(
     (ticket) => String(ticket.id) === String(ticketId)
@@ -122,7 +122,7 @@ useEffect(() => {
         {/* HEADER */}
         <div className="p-4 border-b">
           <button
-            onClick={() => navigate("/support")}
+            onClick={() => navigate("/support_ticket")}
             className="text-blue-500 text-sm hover:underline"
           >
             ← Back to Tickets

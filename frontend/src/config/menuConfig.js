@@ -36,7 +36,7 @@ export const menuItems = {
 
 
   manager: [
-    { name: "Dashboard", icon: Home, children: [{ name: "Primary Dashboard", path: "/dashboard" }] },
+    { name: "Dashboard", icon: Home, children: [{ name: "Primary Dashboard", path: "/dashboard" }, { name: "Workflow Dashboard", path: "/workflow_dashboard" }] },
 
     { name: "Lead Manage", icon: Users, children: [{ name: "Leads", path: "/leads" }, { name: "Customers", path: "/customers" }, { name: "Submissions", path: "/submission" }] },
 
@@ -51,7 +51,7 @@ export const menuItems = {
   ],
 
   employee: [
-    { name: "Dashboard", icon: Home, children: [{ name: "Primary Dashboard", path: "/dashboard" }] },
+    { name: "Dashboard", icon: Home, children: [{ name: "Primary Dashboard", path: "/dashboard" },{ name: "Workflow Dashboard", path: "/workflow_dashboard" }] },
     { name: "Lead Manage", icon: Users, children: [{ name: "Leads", path: "/leads" }, { name: "Customers", path: "/customers" }, { name: "Submissions", path: "/submission" }] },
     { name: "Task Manage", icon: ListChecks, children: [{ name: "Create Task", path: "/create_task" }, { name: "Alloted Task", path: "alloted_task" }] },
     // {name:"Todo", path:"/manage_todo", icon: ListCheck},

@@ -25,10 +25,12 @@ const Register_companies = () => {
   }, [dispatch]);
 
 
+  
   const filteredCompanies = useMemo(() => {
-    if (!searchQuery.trim()) return companies;
+    const registerCompany = [...companies].sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt))
+    if (!searchQuery.trim()) return registerCompany;
 
-    return companies?.filter((company) => {
+    return registerCompany?.filter((company) => {
       const name = company?.name?.toLowerCase() || '';
       const companyName = company?.companyName?.toLowerCase() || '';
       const email = company?.email?.toLowerCase() || '';

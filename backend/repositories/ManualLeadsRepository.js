@@ -42,11 +42,11 @@ return prisma.manualLeads.findMany({
                 updatedData,
         })
     },
-    // async getAllLeadCount(dayStart,dayEnd, companyId) {
-    //     return prisma.leads.count({
-    //   where:{createdAt:{gte:dayStart, lte:dayEnd}, companyId}
-    //     })
-    // },
+    async GetAllManualLeadCount(dayStart,dayEnd, companyId) {
+        return prisma.manualLeads.count({
+      where:{createdAt:{gte:dayStart, lte:dayEnd}, companyId}
+        })
+    },
 
     async findManualLead_ById({ manualLeadId }) {
 

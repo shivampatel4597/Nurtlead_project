@@ -25,11 +25,18 @@ export const createUserEmployee = createAsyncThunk('users/create_employee',    a
 
 });
   
-export const updateUser = createAsyncThunk('users/update', async ({ id, update }) => {
+export const updateUser = createAsyncThunk(
+  'users/update',
+  async ({ id, update }, { rejectWithValue }) => {   // ✅ FIXED
+    try {
+      const res = await axiosInstance.put(`/users/${id}`, update);
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response.data);     // ✅ WORKS
+    }
+  }
+);
 
-  const res = await axiosInstance.put(`/users/${id}`, update);
-  return res.data;
-});
 
 
 export const updateProfile = createAsyncThunk('user/updateProfile', async(profileData)=>{
