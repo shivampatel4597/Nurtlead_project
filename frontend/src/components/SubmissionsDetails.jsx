@@ -3,7 +3,7 @@ import React from "react";
 export const SubmissionsDetails = ({ submissions, submissionLoading }) => {
   if (submissionLoading) {
     // 🌟 Shimmer (Skeleton) Loading UI
-    console.log("inside shimmer effect")
+  
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         {[1, 2, 3, 4].map((i) => (

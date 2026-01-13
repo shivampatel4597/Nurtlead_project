@@ -16,6 +16,7 @@ import CreateManualLead from "./Pages/CreateManual_lead";
 import VerifiedDomain from "./Pages/VerifiedDomain";
 import Primarydashboard from "./components/Primarydashboard";
 import Workflowdashboard from "./Pages/Workflowdashboard";
+import ManualWorkflow from "./Pages/ManualWorkflow";
 // Lazy-loaded Pages (Code Splitting)
 const Home = lazy(() => import("./Pages/Home"));
 const Leads = lazy(() => import("./Pages/Leads"));
@@ -422,11 +423,27 @@ function App() {
                 </Role_protectedroute>
               }
             />
+  
+        
+
             <Route
               path="/workflows/:workflow_id"
               element={
                 <Role_protectedroute allowedRoles={["admin"]}>
                   <Workflowdetails />
+                </Role_protectedroute>
+              }
+            />
+
+
+
+            {/* Manual workflow */}
+
+                     <Route
+              path="/manual_workflow"
+              element={
+                <Role_protectedroute allowedRoles={["admin"]}>
+                  <ManualWorkflow/>
                 </Role_protectedroute>
               }
             />

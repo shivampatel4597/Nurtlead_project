@@ -35,32 +35,32 @@ const PrimaryDashboardController = {
 
     },
 
-    async SubmissionMatrices(req, res) {
-        const userId = Number(req.user.id);
-        // console.log("hitting submission matrices")
-        const { submission } = req.body
+    // async SubmissionMatrices(req, res) {
+    //     const userId = Number(req.user.id);
+    //     console.log("hitting submission matrices")
+    //     const { submission } = req.body
 
-        try {
-            const result = await PrimaryDashboardService.SubmissionMatrices({ rangeType: submission.rangeType, startDate: submission.startDate, endDate: submission.endDate, userId })
+    //     try {
+    //         const result = await PrimaryDashboardService.SubmissionMatrices({ rangeType: submission.rangeType, startDate: submission.startDate, endDate: submission.endDate, userId })
 
-            //   console.log("submission result", result)
-            return res.status(200).json({
-                success: true,
-                message: "submission chart data",
-                result
-            })
-        } catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: "Something went wrong evaluating submission",
-                error: error.message,
-            });
-        }
+    //         //   console.log("submission result", result)
+    //         return res.status(200).json({
+    //             success: true,
+    //             message: "submission chart data",
+    //             result
+    //         })
+    //     } catch (error) {
+    //         return res.status(500).json({
+    //             success: false,
+    //             message: "Something went wrong evaluating submission",
+    //             error: error.message,
+    //         });
+    //     }
 
 
-    }
+    // }
 
-    ,
+    // ,
 
 
     async PrimaryDashboardCards(req, res) {

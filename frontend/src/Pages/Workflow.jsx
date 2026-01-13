@@ -29,7 +29,7 @@ const Workflow = () => {
   const dispatch = useDispatch();
 
   const workflows = useSelector(state => state.workflow.workflows || []);
-  // console.log("Workflows data:", workflows);
+  console.log("Workflows data:", workflows);
 
   const loading = useSelector(state => state.workflow.loading);
   const error = useSelector(state => state.workflow.error);
@@ -89,14 +89,7 @@ const Workflow = () => {
       )
     }),
 
-
-
-    columnHelper.accessor("name", { 
-      header: "Workflow Name",
-      cell: info => info.getValue() || "Unnamed Workflow"
-    }),
-
-    columnHelper.accessor("createdAt", {
+ columnHelper.accessor("createdAt", {
       header: "Date",
       cell: info => {
         try {
@@ -120,6 +113,28 @@ const Workflow = () => {
         }
       },
     }),
+
+    columnHelper.accessor("name", { 
+      header: "Workflow Name",
+      cell: info => info.getValue() || "Unnamed Workflow"
+    }),
+
+        columnHelper.accessor("_count.submission", { 
+      header: "Workflow Submission",
+      cell: info => info.getValue() || "-"
+    }),
+
+         columnHelper.accessor("_count.leads", { 
+      header: "Workflow Leads",
+      cell: info => info.getValue() || "-"
+    }),
+
+         columnHelper.accessor("_count.customers", { 
+      header: "Workflow Customers",
+      cell: info => info.getValue() || "-"
+    }),
+
+   
 
     columnHelper.accessor("isActive", {
       header: "Status",
@@ -177,6 +192,7 @@ const Workflow = () => {
   return (
     <>
     <CreateWorkflow_form showWorkflowForm={showWorkflowForm} setShowWorkflowForm={setShowWorkflowForm} formName={"Workflow"} onSubmit = {(title)=> dispatch(createWorkflow(title))} />
+         <p className="font-black font text-3xl mb-5">Normal Workflow</p>
       <div className="px-3 py-4 border border-gray-300 rounded-t-lg flex flex-col md:flex-row gap-3 md:gap-0 items-center justify-between bg-white">
         <input
           type="text"
@@ -205,7 +221,7 @@ const Workflow = () => {
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-6 py-3 text-left text-xs font-medium bg-blue-500 text-white uppercase tracking-wider"
                   >
                     {flexRender(header.column.columnDef.header, header.getContext())}
                   </th>

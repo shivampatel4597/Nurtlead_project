@@ -70,6 +70,23 @@ const TicketService = {
       throw error; // rethrow so controller can handle response
     }
   },
+
+    async FetchUnreadTickets(userId) {
+    try {
+      const user = await UserAuthRepository.findById(userId);
+      if (!user) {
+        throw new Error("User not found");
+      }
+        const tickets = await TicketRepository.fetchingTickets({isRead: false})
+        // console.log("unread tickets", tickets)
+        return tickets;
+      
+
+    } catch (error) {
+      console.error("❌ Fetch unread Tickets error:", error.message);
+      throw error; // rethrow so controller can handle response
+    }
+  },
   async TicketChats_ById(ticketId) {
 
     try {
@@ -97,7 +114,7 @@ const TicketService = {
       }
 
 
-      const ticket = await TicketRepository.UpdateTicket({ ticketId, update: { status: update } });
+      const ticket = await TicketRepository.UpdateTicket({ ticketId, update });
           // console.log(ticket)
 
       return ticket;

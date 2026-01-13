@@ -417,7 +417,7 @@ const ManualLeads = ({onEdit}) => {
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="bg-gray-200 px-4 py-2 text-black    font-medium  tracking-wide  border border-gray-300"
+                    className="bg-blue-500 px-4 py-2 text-white    font-medium  tracking-wide  border border-gray-300"
                   >
                     {flexRender(header.column.columnDef.header, header.getContext())}
                   </th>

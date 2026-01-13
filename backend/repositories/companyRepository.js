@@ -69,6 +69,13 @@ const CompanyRepository = {
             where: { id: companyId }, include: {
                 workflow: {
                     include: {
+                        _count:{
+                          select:{
+                            leads:true,
+                            submission:true,
+                            customers:true
+                          }  
+                        },
                         leadFieldMappingConfig: true,
                         AppConnection: {
                             select: {
@@ -103,7 +110,13 @@ const CompanyRepository = {
             where: { id: companyId }, include: {
                 manual_leads_category: {
                     include: {
-                        manualLeadsFieldMappingConfig: true
+                        manualLeadsFieldMappingConfig: true,
+                        _count:{
+                            select:{
+                                manualLeads:true,
+                                manualCustomers:true
+                            }
+                        }
                     }
                 }
 

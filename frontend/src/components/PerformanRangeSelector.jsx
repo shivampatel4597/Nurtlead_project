@@ -3,6 +3,7 @@
 import React, { useState } from "react"
 import { ChevronDownIcon } from "lucide-react"
 import { format } from "date-fns";
+import { useSelector, useDispatch } from "react-redux"
 import {
   Select,
   SelectContent,
@@ -19,8 +20,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 
+
 export default function PerformanRangeSelector({name,  onRangeChange }) {
- 
+
+  const userInfo = useSelector((state) => state.auth.user);
+
+  // console.log(userInfo)
   const [selectedRange, setSelectedRange] = useState("")
   const [customRange, setCustomRange] = useState({
     from: null,
@@ -29,6 +34,7 @@ export default function PerformanRangeSelector({name,  onRangeChange }) {
   const [openPopover, setOpenPopover] = useState(null) // "from" or "to" or null
 
   const options = [
+    {label:"All Time", value:"allTime"},
     { label: "Today", value: "today" },
     { label: "Yesterday", value: "yesterday" },
     { label: "Last 7", value: "7days" },
@@ -67,15 +73,21 @@ export default function PerformanRangeSelector({name,  onRangeChange }) {
    <Select value={selectedRange} onValueChange={handlePresetChange}>
   {/* ===== TRIGGER ===== */}
   <SelectTrigger
-    className="
-      lg:w-[125px] lg:text-lg
-      bg-red-500
-      shadow-md shadow-gray-400
-      border-0 rounded-md px-3 py-2
-     
-      !text-white
-      focus:ring-0 focus:ring-offset-0
-    "
+
+      className="
+    lg:w-[125px] lg:text-lg
+    bg-red-500
+    shadow-md shadow-gray-400
+    border-0 rounded-md px-3 py-2
+    text-white
+    [&_svg]:!text-white
+    [&_svg]:opacity-100
+    [&_span]:text-white
+    focus:ring-0 focus:ring-offset-0
+  "
+
+
+    
   >
     <SelectValue
       placeholder="Range"
@@ -127,6 +139,10 @@ export default function PerformanRangeSelector({name,  onRangeChange }) {
                 mode="single"
                 selected={customRange.from}
                 captionLayout="dropdown"
+
+                  disabled={(date) =>
+    date < new Date(userInfo.createdAt) || date > new Date()
+  }
                 onSelect={(date) => {
                   handleCustomDateChange("from", date)
                   setOpenPopover(null)
@@ -159,6 +175,7 @@ export default function PerformanRangeSelector({name,  onRangeChange }) {
                 mode="single"
                 selected={customRange.to}
                 captionLayout="dropdown"
+                disabled={(date)=> date < new Date(customRange.from) || date > new Date()}
                 onSelect={(date) => {
                   handleCustomDateChange("to", date)
                   setOpenPopover(null)

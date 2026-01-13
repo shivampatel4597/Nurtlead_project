@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from "react-redux";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { updateTask } from "../redux/features/taskSlice";
+import { updateTicket } from "../redux/features/ticketSlice";
 import { useNavigate } from "react-router-dom";
 import useSound from "use-sound";
 import beepSound from "../assets/beep.mp3";
@@ -20,7 +21,8 @@ import socket from "../../config/Socket_io_Client";
 
 dayjs.extend(relativeTime);
 
-export default function Bell_notification({ allocatedTask }) {
+export default function Bell_notification({ allocatedTask, ticket }) {
+
   const user = useSelector((state) => state.auth.user);
   const userId = user?.id;
   const dispatch = useDispatch();
@@ -52,14 +54,20 @@ export default function Bell_notification({ allocatedTask }) {
   const [tasks, setTasks] = useState([]);
   const [tickets, setTickets] = useState([]);
 
+  
   const totalNotifications = tasks.length + tickets.length;
 
   /* ---------- TASKS ---------- */
   useEffect(() => {
-    if (Array.isArray(allocatedTask)) {
+    if (Array.isArray(allocatedTask) ) {
       setTasks(allocatedTask.filter((task) => task.isRead === false));
     }
-  }, [allocatedTask]);
+    if(Array.isArray(ticket)){
+
+      setTickets(ticket)
+      
+    }
+  }, [allocatedTask, ticket]);
 
   /* ---------- SOCKET ---------- */
   useEffect(() => {
@@ -69,7 +77,7 @@ export default function Bell_notification({ allocatedTask }) {
 
     const handleTicket = (data) => {
       console.log("receiving ticket", data);
-      setTickets((prev) => [...prev, data]);
+      setTickets((prev) => [data, ...prev]);
       playRef.current?.(); // ✅ always works
     };
 
@@ -88,6 +96,7 @@ export default function Bell_notification({ allocatedTask }) {
   };
 
   const clearTicket = (id) => {
+      dispatch(updateTicket({ ticketId:id, update: { isRead: true } }));
     setTickets((prev) => prev.filter((t) => t.id !== id));
   };
 
@@ -117,20 +126,21 @@ export default function Bell_notification({ allocatedTask }) {
               <div
                 key={notif.id}
                 className="flex items-start justify-between gap-3 p-4 hover:bg-gray-50"
+                onClick={() => navigate(`/alloted_task`)}
               >
                 <div className="flex gap-3">
                   <Avatar>
-                    <AvatarImage src={notif.image} />
+                    <AvatarImage src={notif?.createdBy?.details?.userImage || notif.createdBy?.details?.imageKitImage} />
                     <AvatarFallback>
-                      {notif.createdByName?.[0]}
+                      {notif?.createdBy?.details?.name}
                     </AvatarFallback>
                   </Avatar>
                   <div>
                     <p className="text-sm">
                       <span className="font-semibold text-blue-500">
-                        {notif.createdByName}
+                        {notif?.createdBy?.details?.name}
                       </span>{" "}
-                      ({notif.createdByRole})
+                      ({notif?.createdBy?.details?.role})
                     </p>
                     <p className="text-sm">{notif.title}</p>
                     <div className="flex items-center text-xs text-gray-500 mt-1">
@@ -152,7 +162,7 @@ export default function Bell_notification({ allocatedTask }) {
             <Separator />
 
             {/* -------- TICKET NOTIFICATIONS -------- */}
-            {tickets.map((ticket) => (
+            {[...tickets].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map((ticket) => (
               <div
                 key={ticket.id}
                 onClick={() => navigate(`/support/${ticket.id}`)}
@@ -160,14 +170,14 @@ export default function Bell_notification({ allocatedTask }) {
               >
                 <div className="flex gap-3">
                   <Avatar>
-                    <AvatarImage src={ticket.image} />
+                    <AvatarImage src={  ticket?.user?.details?.imageKitImage || ticket?.image} />
                     <AvatarFallback>
                       {ticket.createdBy?.[0]}
                     </AvatarFallback>
-                  </Avatar>
+                  </Avatar> 
                   <div>
                     <p className="text-sm font-semibold text-blue-500">
-                      {ticket.company} (Ticket)
+                      {  ticket.company?.companyName || ticket.company} (Ticket)
                     </p>
                     <p className="text-sm">{ticket.subject}</p>
                     <div className="flex items-center text-xs text-gray-500 mt-1">

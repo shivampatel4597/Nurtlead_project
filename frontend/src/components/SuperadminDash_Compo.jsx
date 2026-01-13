@@ -15,7 +15,7 @@ const SuperadminDash_Compo = ({userInfo}) => {
   const navigate = useNavigate();
   const { cards, loading } = useSelector((state) => state.superadminDashboard)
     const {companies}  = useSelector((state)=> state.superadminDashboard)
-    console.log(cards)
+  
 
 
 

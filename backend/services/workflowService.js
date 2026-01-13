@@ -38,7 +38,7 @@ const workflowService = {
       if (!User) throw new Error("User not found");
 
       const workflowList = await companyRepository.companyWorkflows({ companyId: User.companyId })
-      // console.log("workflowlist is", workflowList)
+      console.log("workflowlist is", workflowList)
       return workflowList
 
     } catch (error) {

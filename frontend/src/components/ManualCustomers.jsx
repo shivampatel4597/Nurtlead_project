@@ -250,7 +250,7 @@ const ManualCustomers = ({onEdit}) => {
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((h) => (
-                  <th key={h.id} className="border px-4 py-2 bg-gray-200">
+                  <th key={h.id} className="border px-4 py-2 bg-blue-500 text-white">
                     {flexRender(h.column.columnDef.header, h.getContext())}
                   </th>
                 ))}

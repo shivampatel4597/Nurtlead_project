@@ -30,7 +30,7 @@ const Workflowdashboard = () => {
   const { submission, submissionLoading } = useSelector((state) => state.adminDashboard);
   const { cards, cardsLoading } = useSelector((state) => state.adminDashboard)
 
-console.log(cards)
+
 
   const [performanceRange, setPerformanceRange] = useState({ performance: { rangeType: '7days' } })
   const [submissionRange, setSubmissionRange] = useState({ submission: { rangeType: '7days' } })

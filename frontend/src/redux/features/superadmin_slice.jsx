@@ -7,7 +7,7 @@ export const superadmin_dashboard_cards = createAsyncThunk(
 
     try {
       const res = await axiosInstance.get('/superadminDashboard/cards');
-      console.log(res.data);
+   
       return res.data;
     }  catch (err) {
       return rejectWithValue(err.response?.data || err.message);

@@ -5,7 +5,7 @@ const TaskController = {
 
   async createTask(req, res) {
 
-    console.log("hitting this create rak")
+    // console.log("hitting this create rak")
     const userId = Number(req.user.id)
     const { title, description, assignedTo, startDate, dueDate, status, category, priority } = req.body
     try {

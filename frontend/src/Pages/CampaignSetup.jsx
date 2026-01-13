@@ -22,17 +22,17 @@ const CampaignSetup = () => {
   return (
     <>
 
-      <div className="w-full h-screen flex bg-[#f8f6f3] overflow-hidden">
+      <div className="w-full h-screen flex bg-[#f8f6f3] ">
 
         {/* LEFT SIDE — EMAIL PREVIEW */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1  p-6 overflow-y-auto">
             <h2 className="text-xl text-left font-bold mb-4">Subject: <span className='text-gray-500'>{campaign.title}</span></h2>
-          <div className="max-w-3xl mx-auto bg-white rounded-xl shadow p-6">
+          <div className="max-w-3xl mx-auto bg-white border-1  border-red-500 rounded-xl shadow p-6 mb-30">
 
             {chosen_template?.html ? <div
-              className="min-h-[600px]"
+              className=" border overflow-y-auto overflow-x-auto  "
               dangerouslySetInnerHTML={{ __html: chosen_template?.html }}
-            /> : <div className="min-h-[400px] flex flex-col items-center justify-center bg-gradient-to-br from-gray-100 via-white to-gray-200 p-6 rounded-xl shadow-lg">
+            /> : <div className=" flex flex-col items-center justify-center bg-gradient-to-br from-gray-100 via-white to-gray-200 p-6 rounded-xl shadow-lg">
 
               {/* Heading */}
               <h1 className="text-4xl font-bold text-gray-800 mb-4 tracking-wide text-center">

@@ -9,7 +9,7 @@ import { createCalenderEvents } from "../redux/features/CalendarSlice";
 import { toast } from "react-toastify";
 
 const EventCalendarForm = ({ showForm, setShowForm, timeSlot }) => {
-  console.log(showForm)
+
   const dispatch = useDispatch();
   const [loading, setLoading] = React.useState(false);
 

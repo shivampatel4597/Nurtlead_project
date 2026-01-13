@@ -26,7 +26,7 @@ const priorityColors = {
 const Admin_alltask = () => {
   const dispatch = useDispatch()
   const allTaskFromStore = useSelector(state => state.task.allTask)
-console.log(allTaskFromStore)
+// console.log(allTaskFromStore)
   const [search, setSearch] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")

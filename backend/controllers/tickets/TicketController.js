@@ -45,6 +45,27 @@ const TickController = {
 
 
     },
+
+        async FetchUnreadTickets(req, res) {
+        const userId = Number(req.user.id);
+
+        try {
+            const result = await TicketService.FetchUnreadTickets(userId)
+            return res.status(200).json({
+                success: true,
+                message: "fetched unread tickets",
+                result
+            })
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                message: "Something went wrong while fetching unread tickets",
+                error: error.message,
+            });
+        }
+
+
+    },
     
    async Fetch_Ticket_Chats(req, res) {
           const { ticketId } = req.params;
@@ -69,8 +90,9 @@ const TickController = {
     async UpdateTicket(req, res) {
         const userId = Number(req.user.id);
         const { ticketId } = req.params;
-        const { update } = req.body;
+        const update  = req.body;
 
+        console.log(ticketId, update)
         try {
             const result = await TicketService.TicketUpdation({userId, ticketId:Number(ticketId), update})
             return res.status(200).json({

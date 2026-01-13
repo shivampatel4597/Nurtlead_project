@@ -11,7 +11,7 @@ const Alloted_task = () => {
   const dispatch = useDispatch();
 
   const ALL_task = useSelector((state) => state.task.allotedTask);
-  console.log(ALL_task)
+  // console.log(ALL_task)
 
   const user_info = useSelector((state) => state.auth.user); // ✅ Current user info
 

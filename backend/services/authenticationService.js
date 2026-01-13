@@ -7,7 +7,7 @@ const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 const AuthenticationService = {
   // Create a new user
   async createUserAuth({ userName, email, password, role }) {
-    const hashedPassword = await bcrypt.hash(password, 10);
+  auth
     return UserAuthRepository.create({
       userName,
       email,
@@ -143,7 +143,8 @@ async ResetPassword({ userId, token, password }) {
         address: user.details.address,
         city: user.details.city,
         state: user.details.state,
-        country: user.details.country
+        country: user.details.country,
+        createdAt: user.createdAt
       }
     };
   },
@@ -185,7 +186,8 @@ async ResetPassword({ userId, token, password }) {
           city: user.details.city,
           state: user.details.state,
           country: user.details.country,
-          company: user.company
+          company: user.company,
+             createdAt: user.createdAt
         }
       }
     } catch (error) {

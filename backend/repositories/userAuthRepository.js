@@ -1,11 +1,11 @@
 const prisma = require("../config/prisma")
 
 const UserAuthRepository = {
-    async create(data, tx=prisma) {
+    async create(data, tx = prisma) {
         return tx.userAuth.create({ data, include: { details: true }, })
     },
 
-       async findSuperadmin({ role }) {
+    async findSuperadmin({ role }) {
         return prisma.userAuth.findFirst({
             where: { role }, include: { details: true, }
         })
@@ -17,7 +17,7 @@ const UserAuthRepository = {
         })
     },
 
-    async findByGoogleId({googleId}) {
+    async findByGoogleId({ googleId }) {
         return prisma.userAuth.findUnique({
             where: { googleId }
         })
@@ -30,7 +30,7 @@ const UserAuthRepository = {
         })
     },
 
-   async updateRefreshToken({ email, refreshToken }) {
+    async updateRefreshToken({ email, refreshToken }) {
         return prisma.userAuth.update({
             where: { email },
             data: { refreshToken }
@@ -38,7 +38,7 @@ const UserAuthRepository = {
     },
 
 
-       async updatePassword({ email, password}) {
+    async updatePassword({ email, password }) {
         return prisma.userAuth.update({
             where: { email },
             data: { password }
@@ -64,6 +64,13 @@ const UserAuthRepository = {
                 },
                 assignedTask: {
                     include: {
+                        createdBy: {   // ✅ creator details
+                            select: {
+                                id: true,
+                                email: true,
+                                details: true
+                            }
+                        },
                         assignedTo: {
                             select: {
                                 id: true, email: true,
@@ -71,7 +78,8 @@ const UserAuthRepository = {
                             }
                         }
                     }
-                }
+                },
+
             }
         })
     },
@@ -91,7 +99,7 @@ const UserAuthRepository = {
         })
     },
 
-    async updateUser({ userId, companyId }, tx=prisma) {
+    async updateUser({ userId, companyId }, tx = prisma) {
         return tx.userAuth.update({
             where: { id: userId },
             data: {

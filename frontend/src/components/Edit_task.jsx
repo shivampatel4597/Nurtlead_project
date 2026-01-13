@@ -77,8 +77,8 @@ const options = users&&users.map((user)=>({
           const foundUser = users.find((u) => u.details.userId === user.details.userId);
           return { value: foundUser?.details?.userId, label: foundUser?.details?.name || 'Unknown' };
         }),
-        startDate: editableTask.startDate?.split('T')[0],
-        dueDate: editableTask.dueDate?.split('T')[0],
+        startDate: new Date(editableTask.startDate?.split('T')[0]),
+        dueDate: new Date(editableTask.dueDate?.split('T')[0]),
         priority: editableTask.priority,
         status: editableTask.status,
       });

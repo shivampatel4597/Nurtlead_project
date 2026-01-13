@@ -228,6 +228,7 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
           return <span className={`px-4 py-1 rounded-md text-xs font-semibold ${color}`}>{value}</span>;
         }
       }),
+      
       columnHelper.accessor("status", {
         header: "Status",
         cell: info => {
@@ -418,7 +419,7 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="bg-gray-200 px-4 py-2 text-black    font-medium  tracking-wide  border border-gray-300"
+                    className="bg-blue-500 px-4 py-2 text-white    font-medium  tracking-wide  border border-gray-300"
                   >
                     {flexRender(header.column.columnDef.header, header.getContext())}
                   </th>

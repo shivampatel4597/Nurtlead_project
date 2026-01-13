@@ -32,7 +32,7 @@ const Primarydashboard = () => {
   const { submission, submissionLoading } = useSelector((state) => state.adminDashboard);
   const { primaryDashboardCards: cards, cardsLoading } = useSelector((state) => state.adminDashboard)
 
-  console.log(submission)
+ 
 
   const [performanceRange, setPerformanceRange] = useState({ performance: { rangeType: '7days' } })
   const [submissionRange, setSubmissionRange] = useState({ submission: { rangeType: '7days' } })

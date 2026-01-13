@@ -139,6 +139,26 @@ const WorkflowCustomers = ({onEdit}) => {
     );
 
     return [
+
+         columnHelper.display({
+        id: 'select',
+        header: ({ table }) => (
+          <input
+            type="checkbox"
+            checked={table.getIsAllPageRowsSelected()}
+            onChange={table.getToggleAllRowsSelectedHandler()}
+          />
+        ),
+        cell: ({ row }) => (
+          <input
+            type="checkbox"
+            checked={row.getIsSelected()}
+            disabled={!row.getCanSelect()}
+            onChange={row.getToggleSelectedHandler()}
+          />
+        )
+      }),
+
       columnHelper.accessor("createdAt", {
         id: "date",
         header: "Date",
@@ -282,7 +302,7 @@ const WorkflowCustomers = ({onEdit}) => {
                   {headerGroup.headers.map((header) => (
                     <th
                       key={header.id}
-                      className="bg-gray-200 px-4 py-2 text-black    font-medium  tracking-wide  border border-gray-300"
+                      className="bg-blue-500  px-4 py-2 text-white    font-medium  tracking-wide  border border-gray-300"
                     >
                       {flexRender(header.column.columnDef.header, header.getContext())}
                     </th>

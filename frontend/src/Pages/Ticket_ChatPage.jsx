@@ -53,7 +53,7 @@ useEffect(() => {
     initialStatus.current === "RESOLVED"
   ) {
     hasReopened.current = true;
-    dispatch(updateTicket({ update: "OPEN", ticketId }));
+    dispatch(updateTicket({ update: {status:"OPEN"}, ticketId }));
   }
 }, [ticketId, openTicket, dispatch]);
 
@@ -103,7 +103,7 @@ useEffect(() => {
   /* ---------------- CHANGE TICKET STATUS ---------------- */
   const changeTicketStatus = async (status) => {
     const result = await dispatch(
-      updateTicket({ update: status, ticketId })
+      updateTicket({ update: {status}, ticketId })
     );
     console.log(result)
     if (updateTicket.fulfilled.match(result)) {

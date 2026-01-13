@@ -23,7 +23,7 @@ ChartJS.register(
 const SubmissionBar = ({ submissions }) => {
   const values = [
     submissions?.closed || 0,
-    submissions?.inprogress || 0,
+    submissions?.inProgress || 0,
     submissions?.converted || 0,
   ];
 

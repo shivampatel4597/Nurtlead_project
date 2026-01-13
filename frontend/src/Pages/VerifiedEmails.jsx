@@ -21,7 +21,7 @@ const VerifiedEmails = () => {
   // ✅ STATIC DATA (replace with API later)
   const verifiedEmails = useSelector(state => state.email.verifiedEmails);
   const [spinningMap, setSpinningMap] = useState({});   
-  console.log(verifiedEmails)   
+   
   const [showEmailForm, setShowEmailForm] = useState(false)
 
 

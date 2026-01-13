@@ -23,7 +23,7 @@ export const menuItems = {
 
     { name: "User Manage", icon: UserPlus, children: [{ name: "Manage User", path: "/manage_user" }] },
     { name: "Task Manage", icon: ListChecks, children: [{ name: "Create Task", path: "/create_task" }, { name: "All Task", path: "/all_task" }, { name: "Completed Task", path: "/completed_task" }] },
-    { name: "Workflows", path: "/workflows", icon: Network },
+    { name: "Workflows", icon: Network, children: [{ name: "Normal Workflow", path: "/workflows" }, { name: "Manual Workflow", path: "/manual_workflow" }] },
     //  {name:"Todo", path:"/manage_todo", icon: ListCheck},
     { name: "Calendar", path: "/calendar", icon: CalendarCheckIcon },
 

@@ -45,9 +45,11 @@ const Template_designs = () => {
 
         return (
             <div
-                onClick={() => !isLoading && handleTemplateSelect(id)}
-                className={`border rounded-xl shadow-sm p-4 bg-white transition cursor-pointer relative`}
+              
+                className={`border rounded-xl shadow-sm p-4 bg-white transition  relative`}
             >
+                <div className="flex items-center justify-end mb-1 "><button className="cursor-pointer "><X size={15} color="red"/></button></div>
+
 
                 {/* Loader overlay */}
                 {isLoading && (
@@ -57,7 +59,7 @@ const Template_designs = () => {
                 )}
 
                 {/* PREVIEW AREA */}
-                <div className="w-full h-[150px] bg-gray-100 rounded-md overflow-hidden relative flex justify-center">
+                <div   onClick={() => !isLoading && handleTemplateSelect(id)} className="w-full h-[150px] bg-gray-100 rounded-md overflow-hidden relative flex justify-center hover:cursor-pointer hover:shadow-lg transition-shadow">
                     <iframe
                         srcDoc={htmlContent}
                         className="absolute top-0"
@@ -72,7 +74,7 @@ const Template_designs = () => {
                     />
                 </div>
 
-                <h2 className="mt-3 font-semibold text-lg">{title}</h2>
+                <h2 className="mt-3 font-semibold text-sm text-gray-700">{title}</h2>
             </div>
         );
     };
@@ -98,7 +100,7 @@ const Template_designs = () => {
             <div className="flex items-center justify-between ">
                 <h1 className="text-3xl font-bold mb-10">Choose a template for your broadcast</h1>
                 <button
-                    className="px-2 py-2 rounded-md border border-gray-300 cursor-pointer text-white bg-blue-500 hover:bg-blue-300 "
+                    className="px-3 py-2 rounded-md border border-gray-300 cursor-pointer text-white text-sm bg-blue-500 hover:bg-blue-300 "
 
                     onClick={() => navigate(`/design_email_template?campaignId=${campaignId}`)}
                 >

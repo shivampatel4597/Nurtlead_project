@@ -72,7 +72,7 @@ const WorkflowDashboardService = {
 
     // ⏰ HOURLY AGGREGATION (for today or yesterday)
     if (totalDays <= 1) {
-      
+
       const hours = eachHourOfInterval({ start, end });
 
       result = await Promise.all(
@@ -155,7 +155,7 @@ const WorkflowDashboardService = {
           const leads = await LeadsRepository.getAllLeadCount(dayStart, dayEnd, user.companyId);
           const submissions = await SubmissionRepository.getAllSubmissionsCount(dayStart, dayEnd, user.companyId);
           const customers = await CustomerRepository.getAllCustomersCount(dayStart, dayEnd, user.companyId);
-          console.log("data are ",leads, submissions, customers)
+          console.log("data are ", leads, submissions, customers)
           return {
             label: format(day, "dd MMM"),
             leads,
@@ -200,6 +200,11 @@ const WorkflowDashboardService = {
 
       case '30days':
         start = startOfDay(subDays(now, 29));
+        end = endOfDay(now);
+        break;
+
+      case 'allTime':
+        start = user.createdAt;
         end = endOfDay(now);
         break;
 
@@ -257,7 +262,7 @@ const WorkflowDashboardService = {
       const customersCount = company.customers.length
       // const createdTask = user.createdTask
       // const allottedTask = user.assignedTask
-      
+
 
       return { leadsCount, submissionsCount, customersCount }
     } catch (error) {

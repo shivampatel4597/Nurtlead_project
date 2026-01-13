@@ -5,7 +5,7 @@ import axiosInstance from "../../axios_utilities/axios_instance";
 export const fetchCompanies = createAsyncThunk("companies/all_companies", async () => {
     // console.log("it is working fine")
     const res = await axiosInstance.get('/company/getAll_companies')
-    console.log(res.data)
+
     return res.data;
 })
 
@@ -13,7 +13,7 @@ export const fetchCompanies = createAsyncThunk("companies/all_companies", async 
 
 export const registerCompanies = createAsyncThunk("companies/register_company", async(newCompany)=>{
  
-  console.log(newCompany instanceof FormData);
+
  
     const res = await axiosInstance.post('/company/register_company', newCompany, {
     headers :{'Content-Type': 'multipart/form-data'}

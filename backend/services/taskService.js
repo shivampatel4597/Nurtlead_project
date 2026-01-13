@@ -1,9 +1,10 @@
+const { task } = require("../config/prisma");
 const TaskRepository = require("../repositories/taskRepository")
 const UserAuthRepository = require('../repositories/userAuthRepository');
 const TaskService = {
     async createTask({ taskDetails }) {
         try {
-            console.log("inside this service file task")
+     
             const createdTask = await TaskRepository.CreateTask({ taskDetails })
             if (!createdTask) throw new Error("failed to create lead")
 
@@ -39,44 +40,41 @@ const TaskService = {
         }
 
     },
-async EditTask({ taskId, updatedTask }) {
-  try {
-    const taskExit = await TaskRepository.FindTaskById({ taskId });
+    async EditTask({ taskId, updatedTask }) {
+        try {
+            const taskExit = await TaskRepository.FindTaskById({ taskId });
 
-    if (!taskExit) {
-      const error = new Error("Task not found");
-      error.statusCode = 404;
-      throw error;
+            if (!taskExit) {
+                const error = new Error("Task not found");
+                error.statusCode = 404;
+                throw error;
+            }
+
+            // 🔑 Convert assignedTo array → Prisma relation format
+            const prismaPayload = {
+                ...updatedTask,
+                ...(updatedTask.assignedTo && {
+                    assignedTo: {
+                        set: updatedTask.assignedTo.map(id => ({ id })),
+                    },
+                }),
+            };
+
+            const updateTask = await TaskRepository.UpdateTask({
+                taskId,
+                updatedTask: prismaPayload,
+            });
+
+            if (!updateTask) throw new Error("failed to update task");
+
+            return updateTask;
+        } catch (error) {
+            console.log(error);
+            throw new Error(error.message || "failed to update task");
+        }
     }
 
-    // 🔑 Convert assignedTo array → Prisma relation format
-    const prismaPayload = {
-      ...updatedTask,
-      ...(updatedTask.assignedTo && {
-        assignedTo: {
-          set: updatedTask.assignedTo.map(id => ({ id })),
-        },
-      }),
-
-      startDate: new Date(updatedTask.startDate),
-      dueDate: new Date(updatedTask.dueDate),
-    };
-
-    const updateTask = await TaskRepository.UpdateTask({
-      taskId,
-      updatedTask: prismaPayload,
-    });
-
-    if (!updateTask) throw new Error("failed to update task");
-
-    return updateTask;
-  } catch (error) {
-    console.log(error);
-    throw new Error(error.message || "failed to update task");
-  }
-}
-
-,
+    ,
     async UserCreatedTask(userId) {
         try {
             const User = await UserAuthRepository.findById(userId)
@@ -107,10 +105,13 @@ async EditTask({ taskId, updatedTask }) {
         }
     },
     async UserAllottedTask(userId) {
+
         try {
             const User = await UserAuthRepository.findById(userId)
-            // console.log("inside user allotted", User)
+
+            
             const allottedTask = User.assignedTask
+
             if (!allottedTask) throw new Error("no allotted task")
 
             return {

@@ -7,7 +7,7 @@ export const createTask = createAsyncThunk(
   async (payload, { rejectWithValue }) => {
     try {
       const res = await axiosInstance.post("/task/create_task", payload);
-      console.log(res.data)
+  
       return res.data; // Make sure this returns { task: {...} }
     } catch (err) {
       return rejectWithValue(err.response?.data || "Something went wrong");
@@ -21,7 +21,7 @@ export const getTask = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await axiosInstance.get("/task/user_created_task");
-// console.log(res.data)
+
       return res.data;
     } catch (err) {
       return rejectWithValue(err.response?.data || "Something went wrong");
@@ -34,9 +34,10 @@ export const updateTask = createAsyncThunk(
   "/update_task",
   async ({ id, update }, { rejectWithValue }) => {
 
-    console.log(id, update)
+
     try {
       const res = await axiosInstance.put(`/task/${id}`, update);
+      
       return res.data; // should return { task: {...} }
     } catch (err) {
       return rejectWithValue(err.response?.data || "Something went wrong");
@@ -48,7 +49,7 @@ export const updateTask = createAsyncThunk(
 export const deleteTask = createAsyncThunk(
   "/delete_task",
   async ({ id }, { rejectWithValue }) => {
-    console.log(id)
+
     try {
       const res = await axiosInstance.delete(`/task/${id}`);
       return res.data
@@ -66,7 +67,7 @@ export const deleteCompletedTask = createAsyncThunk(
       const res = await axiosInstance.delete("task/deleteCompleted_task", {
         data: { ids },
       });
-      return { ids, ...res.data }; // return ids to remove from state
+      return { ids, ...res.data };
     } catch (err) {
       return rejectWithValue(err.response?.data || "Something went wrong");
     }
@@ -88,12 +89,13 @@ export const fetchAssignedTask = createAsyncThunk(
   }
 );
 
+// task allotted to user
 export const fetchAllottedTask = createAsyncThunk(
   "/allotted_task",
   async (_, { rejectWithValue }) => {
     try {
       const res = await axiosInstance.get("/task/user_allotted_task");
-   console.log(res.data)
+
       return res.data;
   
     } catch (err) {
@@ -108,7 +110,7 @@ export const getAll_CreatedTask = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await axiosInstance.get("/task/all_task_created");
-      console.log(res.data)
+      // console.log(res.data)
       return res.data;
     } catch (err) {
       return rejectWithValue(err.response?.data || "Something went wrong");
@@ -121,6 +123,7 @@ const taskSlice = createSlice({
   initialState: {
     task: [],
     allotedTask: [],
+    assignedTask: [],
     allTask: [],
     loading: false,
     error: null,
@@ -170,19 +173,19 @@ const taskSlice = createSlice({
 
 
 
-      // FETCH Assigned TASKS
-      .addCase(fetchAssignedTask.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(fetchAssignedTask.fulfilled, (state, action) => {
-        state.loading = false;
-        state.allotedTask = action.payload.task?.assignedTask|| [];
-      })
-      .addCase(fetchAssignedTask.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload || action.error.message;
-      })
+      // // FETCH Assigned TASKS
+      // .addCase(fetchAssignedTask.pending, (state) => {
+      //   state.loading = true;
+      //   state.error = null;
+      // })
+      // .addCase(fetchAssignedTask.fulfilled, (state, action) => {
+      //   state.loading = false;
+      //   state.allotedTask = action.payload.task?.assignedTask|| [];
+      // })
+      // .addCase(fetchAssignedTask.rejected, (state, action) => {
+      //   state.loading = false;
+      //   state.error = action.payload || action.error.message;
+      // })
 
           // FETCH Allotted TASKS
       .addCase(fetchAllottedTask.pending, (state) => {

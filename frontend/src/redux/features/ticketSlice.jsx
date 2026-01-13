@@ -4,9 +4,9 @@ import axiosInstance from "../../axios_utilities/axios_instance";
 // Create Ticket
 export const createTicket = createAsyncThunk("ticket/create_ticket", async (payload, { rejectWithValue }) => {
   try {
-    console.log(payload)
+ 
     const res = await axiosInstance.post("/ticket/create_tickets", payload);
-    return res.data;
+
   } catch (err) {
     return rejectWithValue(err.response.data);
   }
@@ -15,10 +15,22 @@ export const createTicket = createAsyncThunk("ticket/create_ticket", async (payl
 // Fetch All Tickets
 export const fetchTicket = createAsyncThunk("tickets/fetch_ticket", async (_, { rejectWithValue }) => {
 
-  console.log("hitting fetch ticket")
+  
   try {
     const res = await axiosInstance.get("/ticket");
-    // console.log(res.data)
+ 
+    return res.data;
+  } catch (err) {
+    return rejectWithValue(err.response.data);
+  }
+});
+
+export const FetchUnreadTicket = createAsyncThunk("tickets/fetch_unread_ticket", async (_, { rejectWithValue }) => {
+
+
+  try {
+    const res = await axiosInstance.get("/ticket/unread");
+   
     return res.data;
   } catch (err) {
     return rejectWithValue(err.response.data);
@@ -29,7 +41,7 @@ export const fetchTicketChat = createAsyncThunk("tickets/fetch_ticketChat", asyn
   try {
   
     const res = await axiosInstance.get(`/ticket/${ticketId}`)
-    console.log(res.data)
+
     return res.data
 
   } catch (err) {
@@ -41,7 +53,7 @@ export const fetchTicketChat = createAsyncThunk("tickets/fetch_ticketChat", asyn
 export const updateTicket = createAsyncThunk("tickets/updateTicket", async ({ update, ticketId }, { rejectWithValue }) => {
   try {
     console.log(update, ticketId)
-    const res = await axiosInstance.put(`/ticket/${ticketId}`, { update });
+    const res = await axiosInstance.put(`/ticket/${ticketId}`, update );
     return res.data;
   } catch (err) {
     return rejectWithValue(err.response.data);
@@ -52,6 +64,7 @@ const ticketSlice = createSlice({
   name: "ticket",
   initialState: {
     tickets: [],
+    unreadTickets: [],
     ticketChats: [],
     loading: false,
     error: null,
@@ -69,6 +82,21 @@ const ticketSlice = createSlice({
         state.tickets = action.payload.result; // assuming action.payload is an array of tickets
       })
       .addCase(fetchTicket.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error.message;
+      })
+
+
+      // Fetch Unread Tickets
+     .addCase(FetchUnreadTicket.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(FetchUnreadTicket.fulfilled, (state, action) => {
+        state.loading = false;
+        state.unreadTickets = action.payload.result; // assuming action.payload is an array of tickets
+      })
+      .addCase(FetchUnreadTicket.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || action.error.message;
       })

@@ -22,6 +22,7 @@ const CompanyRepository = require('../repositories/companyRepository')
 const PrimaryDashboardService = {
   async PerformanceMatrices({ startDate, endDate, rangeType, userId }) {
 
+  
     const user = await UserAuthRepository.findById(userId);
 
 
@@ -56,6 +57,11 @@ const PrimaryDashboardService = {
         end = endOfDay(now);
         break;
 
+          case 'allTime':
+        start = user.createdAt;
+        end = endOfDay(now);
+        break;
+
       case 'custom':
         if (!startDate || !endDate) throw new Error('Dates required for custom range');
         start = startOfDay(typeof startDate === 'string' ? parseISO(startDate) : startDate);
@@ -66,9 +72,13 @@ const PrimaryDashboardService = {
         throw new Error('Invalid rangeType');
     }
 
+
+ 
     const totalDays = differenceInDays(end, start);
     // console.log("🕒 Range:", rangeType, "→", totalDays, "days");
     // console.log("Start:", start, "End:", end);
+
+
 
     let result = [];
 
@@ -186,80 +196,87 @@ const PrimaryDashboardService = {
     return result;
   },
 
-  async SubmissionMatrices({ startDate, endDate, rangeType, userId }) {
+//   async SubmissionMatrices({ startDate, endDate, rangeType, userId }) {
+// console.log("hitting submission matrix")
+//     const user = await UserAuthRepository.findById(userId);
+//     const now = new Date();
+//     let start, end;
 
-    const user = await UserAuthRepository.findById(userId);
-    const now = new Date();
-    let start, end;
+//     // 📆 Determine date range based on rangeType
+//     switch (rangeType) {
+//       case 'today':
+//         start = startOfDay(now);
+//         end = endOfDay(now);
+//         break;
 
-    // 📆 Determine date range based on rangeType
-    switch (rangeType) {
-      case 'today':
-        start = startOfDay(now);
-        end = endOfDay(now);
-        break;
+//       case 'yesterday':
+//         const yesterday = subDays(now, 1);
+//         start = startOfDay(yesterday);
+//         end = endOfDay(yesterday);
+//         break;
 
-      case 'yesterday':
-        const yesterday = subDays(now, 1);
-        start = startOfDay(yesterday);
-        end = endOfDay(yesterday);
-        break;
+//       case '7days':
+//         start = startOfDay(subDays(now, 6));
+//         end = endOfDay(now);
+//         break;
 
-      case '7days':
-        start = startOfDay(subDays(now, 6));
-        end = endOfDay(now);
-        break;
+//       case '15days':
+//         start = startOfDay(subDays(now, 14));
+//         end = endOfDay(now);
+//         break;
 
-      case '15days':
-        start = startOfDay(subDays(now, 14));
-        end = endOfDay(now);
-        break;
+//       case '30days':
+//         start = startOfDay(subDays(now, 29));
+//         end = endOfDay(now);
+//         break;
 
-      case '30days':
-        start = startOfDay(subDays(now, 29));
-        end = endOfDay(now);
-        break;
+//        case 'allTime':
+//         start = user.createdAt;
+//         end = endOfDay(now);
+//         break;
 
-      case 'custom':
-        if (!startDate || !endDate) throw new Error('Dates required for custom range');
-        start = startOfDay(typeof startDate === 'string' ? parseISO(startDate) : startDate);
-        end = endOfDay(typeof endDate === 'string' ? parseISO(endDate) : endDate);
-        break;
+//       case 'custom':
+//         if (!startDate || !endDate) throw new Error('Dates required for custom range');
+//         start = startOfDay(typeof startDate === 'string' ? parseISO(startDate) : startDate);
+//         end = endOfDay(typeof endDate === 'string' ? parseISO(endDate) : endDate);
+//         break;
 
-      default:
-        throw new Error('Invalid rangeType');
-    }
+//       default:
+//         throw new Error('Invalid rangeType');
+//     }
 
 
-    // 🧩 Fetch all submissions in the given range
-    // console.log('rangeType', rangeType, 'startDate', start, 'endDate', end);
+//     console.log(start,end)
 
-    const submissions = await SubmissionRepository.getSubmissionsDetail(start, end, user.companyId);
+//     // 🧩 Fetch all submissions in the given range
+//     // console.log('rangeType', rangeType, 'startDate', start, 'endDate', end);
 
-    // 🧮 Initialize counters
-    let total = submissions.length;
-    let inProgress = 0;
-    let converted = 0;
-    let closed = 0;
+//     const submissions = await SubmissionRepository.getSubmissionsDetail(start, end, user.companyId);
 
-    // 🔢 Count based on status
-    submissions.forEach((s) => {
-      const status = s.status?.toLowerCase();
-      if (status === 'inprogress' || status === 'in progress') inProgress++;
-      else if (status === 'converted') converted++;
-      else if (status === 'closed') closed++;
-    });
+//     // 🧮 Initialize counters
+//     let total = submissions.length;
+//     let inProgress = 0;
+//     let converted = 0;
+//     let closed = 0;
 
-    // 📊 Return in the format your UI expects
-    return {
-      totalSubmissions: total,
-      inProgress,
-      converted,
-      closed,
-    };
+//     // 🔢 Count based on status
+//     submissions.forEach((s) => {
+//       const status = s.status?.toLowerCase();
+//       if (status === 'inprogress' || status === 'in progress') inProgress++;
+//       else if (status === 'converted') converted++;
+//       else if (status === 'closed') closed++;
+//     });
 
-  }
-  ,
+//     // 📊 Return in the format your UI expects
+//     return {
+//       totalSubmissions: total,
+//       inProgress,
+//       converted,
+//       closed,
+//     };
+
+//   }
+//   ,
 
   async PrimaryDashboardCards({ userId }) {
     try {
