@@ -231,7 +231,7 @@ const ManualWorkflow = () => {
             {table.getRowModel().rows.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="text-center py-8 text-gray-500">
-                  {workflows.length === 0 ? "No workflows created yet." : "No workflows match your search."}
+                  {manuaLeadCategories.length === 0 ? "No manual workflows created yet." : "No workflows match your search."}
                 </td>
               </tr>
             ) : (
