@@ -52,8 +52,8 @@ if(createTicket.fulfilled.match(result)){
                 {...register('subject')}
                 id="subject"
                 type="text"
-                className="w-full text-lg text-black focus:outline-none"
-                placeholder="Write your task"
+                className="w-full text-sm text-black focus:outline-none"
+                placeholder="Write your ticket subject"
               />
             </div>
           </div>
@@ -71,7 +71,7 @@ if(createTicket.fulfilled.match(result)){
                 <select
                   {...register('type')}
                   id="type"
-                  className="w-full text-lg py-1 text-black bg-white focus:outline-none cursor-pointer"
+                  className="w-full text-lg py-1 text-black text-sm bg-white focus:outline-none cursor-pointer"
                 >
                   <option value="">Select...</option>
                   <option value="FEATURE">Feature Request</option>
@@ -87,7 +87,7 @@ if(createTicket.fulfilled.match(result)){
 <div  className="flex flex-col rounded-lg py-2 px-1 ">
     <label htmlFor="description" className="text-md text-gray-400 mb-1">Describe <span className='text-red-600'>*</span></label>
     
-    <textarea id="description" rows={4} placeholder='write your message here...' className='text-black   border-1 border-gray-500 rounded-md px-2 py-1 '
+    <textarea id="description" rows={4} placeholder='write your message here...' className='text-black text-sm  border-1 border-gray-500 rounded-md px-2 py-1 '
     {...register('description')}
     
     >
@@ -110,7 +110,7 @@ if(createTicket.fulfilled.match(result)){
               type="submit"
               className="bg-blue-600 px-4 py-2 rounded text-white hover:bg-blue-700 transition cursor-pointer"
             >
-              Save Task
+              Submit Ticket
             </button>
           </div>
 </div>

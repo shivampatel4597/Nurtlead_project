@@ -85,12 +85,13 @@ const LeadsController = {
     try {
       const userId = req.user.id;
       const workflowId = Number(req.body.workflowId)
+      const assignedUserIds = JSON.parse(req.body.assignedUserIds)
       const filePath = req.file.path
 
 
 
 
-      const result = await LeadService.bulkUploadLead({ userId, workflowId, filePath });
+      const result = await LeadService.bulkUploadLead({ userId, workflowId,assignedUserIds, filePath });
 
       return res.status(201).json({
         result

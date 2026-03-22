@@ -50,16 +50,17 @@ export const deleteLeads = createAsyncThunk("leads/delete", async ({ id }) => {
     return res.data
 })
 
-export const csvUpload = createAsyncThunk("leads/csv_upload", async ({ csvfile, workflowId }) => {
+export const csvUpload = createAsyncThunk("leads/csv_upload", async ({ csvfile, workflowId,  assignedUserIds }) => {
 
     const formData = new FormData()
     formData.append("file", csvfile)
     formData.append("workflowId", workflowId)
+    formData.append("assignedUserIds", JSON.stringify(assignedUserIds) )
 
     const res = await axiosInstance.post('leads/csv_upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
     })
-console.log(res.data)
+
     return res.data
 })
 

@@ -4,21 +4,21 @@ import WorkflowLeads from "../components/WorkflowLeads";
 import ManualLeads from "../components/ManualLeads";
 import EditLead from "../components/EditLead";
 
+
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@/components/ui/tabs";
+
+
 import EditManual_Lead from "../components/EditManual_Lead";
 import CreateLead from "../components/CreateLead";
 
 const LeadsTable = () => {
 
-  const [selectedLeadType, setSelectedLeadType] = useState("Workflow Leads");
+
   // to add lead 
 const [selectedWorkflowId, setSelectedWorkflowId] = useState(null);
 const [selectedManualCategoryId, setSelectedManualCategoryId] = useState(null); 
@@ -73,44 +73,57 @@ const [openAddManualLeadModal, setOpenAddManualLeadModal] = useState(false);
 
     
       {/* Select Lead Category */}
-      <div className="mb-2 mt-2 flex items-center justify-between">
-        <p className="font-medium text-xl text-gray-600 ml-10">
-          {`${selectedLeadType} selected.`}
-        </p>
-
- <Select onValueChange={(value) => setSelectedLeadType(value)}>
-  <SelectTrigger
-    className="
-    w-auto border rounded-md border-2 border-gray-500 bg-purple-200 text-md   shadow-md
-    "
-  >
+      <div className="mb-2 mt-2 flex items-center justify-between ">
+       
 
 
-    <SelectValue placeholder="Lead Category" />
-  </SelectTrigger>
 
-  <SelectContent>
-    <SelectGroup>
-      <SelectItem value="Workflow Leads">
-        Workflow Leads
-      </SelectItem>
-      <SelectItem value="Manual Category Leads">
-        Manual Category Leads
-      </SelectItem>
-    </SelectGroup>
-  </SelectContent>
-</Select>
+<Tabs defaultValue="workflow" className="w-full">
+  
+  {/* Header */}
+  <div className=" mb-2 mt-2 flex items-center justify-between">
+
+
+    <TabsList className=" bg-purple-500">
+      <TabsTrigger className="
+      text-white
+      data-[state=active]:bg-white
+      data-[state=active]:text-purple-600
+      
+      data-[state=active]:shadow
+      rounded-md
+      px-4
+    " value="workflow">Workflow Leads</TabsTrigger>
+      <TabsTrigger className="
+      text-white
+      data-[state=active]:bg-white
+      data-[state=active]:text-purple-600
+      
+      data-[state=active]:shadow
+      rounded-md
+      px-4
+    " value="manual">Manual Category Leads</TabsTrigger>
+    </TabsList>
+  </div>
+
+  {/* Workflow Leads */}
+  <TabsContent value="workflow">
+    <WorkflowLeads
+      onEdit={handleEditLead}
+      onAddLead={handleAddLead}
+    />
+  </TabsContent>
+
+  {/* Manual Leads */}
+  <TabsContent value="manual">
+    <ManualLeads onEdit={handleEdit_ManualLead} />
+  </TabsContent>
+
+</Tabs>
+
 
       </div>
-<div className="w-full">
-      {/* 🔥 Pass handleEditLead to BOTH components */}
-      {selectedLeadType === "Workflow Leads" ? (
-        <WorkflowLeads onEdit={handleEditLead} onAddLead = {handleAddLead} />
-      ) : (
-        <ManualLeads onEdit={handleEdit_ManualLead} />
-      )}
-</div>
-      
+
 
 
 

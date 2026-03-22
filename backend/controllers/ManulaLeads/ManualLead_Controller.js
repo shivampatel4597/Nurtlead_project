@@ -84,13 +84,13 @@ async bulkUpload_Csv(req, res) {
     try {
       const userId = Number(req.user.id);
       const manualLeadCategoryId = Number(req.body.manualLeadCategoryId)
-
+      const assignedUserIds = JSON.parse(req.body.assignedUserIds)
       const filePath = req.file.path
 
 
 
 
-      const result = await ManualLeadService.bulkUpload_ManualLead({ userId, manualLeadCategoryId, filePath });
+      const result = await ManualLeadService.bulkUpload_ManualLead({ userId,assignedUserIds, manualLeadCategoryId, filePath });
 
       return res.status(201).json({
         result
@@ -111,6 +111,7 @@ async bulkUpload_Csv(req, res) {
       const { id } = req.params;
       const idNumber = parseInt(id, 10)
       const updatedData = req.body;
+
 
       const result = await ManualLeadService.UpdateManual_Lead({ manualLeadId: idNumber, updatedData });
 

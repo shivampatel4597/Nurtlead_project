@@ -78,7 +78,11 @@ const workflowService = {
         throw new Error(error.message || "failed to connect");
       }
 
-      const updateWorkflow = await workflowRepository.updateWorkflow({ workflowId, appConnectionId: createAppConnection.id })
+      let update = {
+        appConnectionId: createAppConnection.id 
+      }
+      
+      const updateWorkflow = await workflowRepository.updateWorkflow({ workflowId, update })
       const webhook = await workflowRepository.createWebhookConnection(webHookDetails)
 
       if (!webhook) {
@@ -105,17 +109,21 @@ const workflowService = {
     try {
       // 1️⃣ Find trigger config
       const triggerConfig = await workflowRepository.findTriggerConfigId(webhookSecret);
-      // console.log( "trigger config look like",triggerConfig)
+
+      // ------------find workflow------------------
+      const workflow = await workflowRepository.findWorkflowById(triggerConfig.workflowId)
+       const Employees = await CompanyRepository.getCompanyEmployees(User.companyId)
+     
       if (!triggerConfig) {
         throw new Error("Trigger config not found");
       }
 
       const fieldMappings = triggerConfig.fieldMappings?.fields;
 
-      const mappingExists =
-        Array.isArray(fieldMappings) && fieldMappings.length > 0;
+      //  1 check mapping 
+      const mappingExists = Array.isArray(fieldMappings) && fieldMappings.length > 0;
 
-        console.log("check mapping", mappingExists);
+        // console.log("check mapping", mappingExists);
       // ---------------------------------------------------------
       // 2️⃣ IF MAPPING EXISTS => CREATE SUBMISSION
       // ---------------------------------------------------------
@@ -157,7 +165,7 @@ const workflowService = {
         return submission;
       }
 
-      // ---------------------------------------------------------
+
       // 3️⃣ NO MAPPING => SEND PAYLOAD TO FRONTEND VIA SOCKET
       // ---------------------------------------------------------
       const webhookPayloadMapping = await workflowRepository.wehookPayloadMapping({

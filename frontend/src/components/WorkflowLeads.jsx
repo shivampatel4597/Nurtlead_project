@@ -7,7 +7,17 @@ import {
   getPaginationRowModel
 } from '@tanstack/react-table';
 import { Button } from "@/components/ui/button";
-import { fetchAllLeads, fetchWorkflow_Leads, deleteLeads } from "../redux/features/leadSlice";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { fetchAllLeads, fetchWorkflow_Leads, deleteLeads , updateLeads} from "../redux/features/leadSlice";
+import { fetchUsers } from "../redux/features/userSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { EyeIcon, PenBox, Beer, Plus, ArrowDownToLine, MoveDown, FileDown } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
@@ -42,6 +52,7 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
   const user_info = useSelector(state => state.auth.user);
   const workflows = useSelector((state) => state.workflow.workflows);
   const workflowLoading = useSelector((state) => state.workflow.loading);
+ const users = useSelector((state) => state.user.users);
 
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
   const [showWorkflowForm, setShowWorkflowForm] = useState(false)
@@ -52,6 +63,7 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
   const [showImportBox, setShowImportBox] = useState(false);
   const { leads, loading } = useSelector((state) => state.lead)
   const leadsData = useSelector((state) => state.lead.workflowLeads);
+
   const leadWorkflowLoading = useSelector(state => state.lead.workflowLeadsLoading)
   const [showExportFilter, setShowExportFilter] = useState(false)
   const [selectedWorkflow, setSelectedWorkflow] = useState({ id: "all_leads", name: "All Leads" });
@@ -88,6 +100,9 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
 
   }, [dispatch, selectedWorkflow?.id, user_info?.company?.id]);
 
+    useEffect(() => {
+    dispatch(fetchUsers());
+  }, [dispatch]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -143,6 +158,20 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
   const handleEditLead = useCallback((id) => {
     onEdit(id);
   }, []);
+
+  const handleAssignLead = useCallback(async ({leadId, assignedToId})=>{
+    try{
+    const result = await dispatch(updateLeads({ id:leadId, update: {assignedToId}}));
+              if (updateLeads.fulfilled.match(result)) {
+                  toast.success(result.payload?.message || 'Lead assigned successfully');
+              } else {
+                  toast.error(result.payload?.message || 'Failed to assigned lead');
+              }
+
+    }catch(error){
+toast.error(result.payload?.message || 'Failed to update lead');
+    }
+  })
 
   const data = useMemo(() => {
     const baseData =
@@ -226,6 +255,32 @@ const WorkflowLeads = ({onEdit, onAddLead}) => {
             //  default: color = "bg-white";
           }
           return <span className={`px-4 py-1 rounded-md text-xs font-semibold ${color}`}>{value}</span>;
+        }
+      }),
+
+         columnHelper.accessor("assignedToId", {
+        header: "Assigned To",
+        cell: info => {
+          const assignedToId = info.getValue();
+           const leadId= info.row.original.id;
+
+          return (<Select onValueChange = {( assignedToId)=> handleAssignLead({leadId, assignedToId})} value={assignedToId ?? ""}>
+      <SelectTrigger className="w-[150px]">
+        <SelectValue placeholder="Assign Lead" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          <SelectLabel>Employees</SelectLabel>
+          {
+            users && users.map((user)=>(
+    <SelectItem value={user?.details?.userId}>{user?.details?.name}</SelectItem>
+            ))
+          }
+      
+          
+        </SelectGroup>
+      </SelectContent>
+    </Select>);
         }
       }),
       

@@ -21,6 +21,7 @@ const Roles_permission = () => {
   const dispatch = useDispatch();
 
   const users = useSelector((state) => state.user.users);
+  console.log(users)
   const loading = useSelector((state) => state.user.loading);
   const error = useSelector((state) => state.user.error);
 

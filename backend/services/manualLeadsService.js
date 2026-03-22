@@ -131,6 +131,7 @@ const ManualLeadsService = {
                             userId: updatedLead.userId,
                             companyId: updatedLead.companyId,
                             manualLeadCategoryId: updatedLead.manualLeadCategoryId,
+                            assignedToId : updatedLead.assignedToId !== null ? updatedLead.assignedToId : null,
                             payload: updatedLead.payload,
                             tag: updatedLead.tag,
                             requirements: updatedLead.requirements,
@@ -221,12 +222,22 @@ const ManualLeadsService = {
     }
     ,
     // ManualLeadService.js
-    async bulkUpload_ManualLead({ userId, manualLeadCategoryId, filePath }) {
-        console.log("file pathis", filePath)
+    async bulkUpload_ManualLead({ userId, manualLeadCategoryId,assignedUserIds, filePath }) {
+        
         const user = await UserAuthRepository.findById(userId);
+          const Employees = await CompanyRepository.getCompanyEmployees(user.companyId)
         if (!user) throw new Error("User not found");
 
         const companyId = user.companyId;
+
+
+        let assignees;
+
+        if(Array.isArray(assignedUserIds) && assignedUserIds.length > 0){
+            assignees = assignedUserIds
+        }else{
+            assignees = Employees?.users?.map((user) =>user.id) ?? []
+        }
 
         // 1️⃣ Get ALL existing emails & phones from DB
         const existingLeads =
@@ -268,24 +279,39 @@ const ManualLeadsService = {
                     phoneSet.add(phone);
 
                     newLeads.push({
-                        payload: {
                             ...lead,
                             email,
                             phone,
-                        },
-                        manualLeadCategoryId,
-                        companyId,
-                        userId,
+                        
                     });
                 })
                 .on("end", resolve)
                 .on("error", reject);
         });
 // console.log("new leads are", newLeads)
+
+  
+        let index = 0;
+        // prepare data for Prisma
+        const leadData = newLeads.map((lead) => {
+
+            const assignedToId =  assignees.length > 0 ? assignees[index % assignees.length] : null;
+            
+             index++;
+
+            return {
+            payload: lead,
+            manualLeadCategoryId,
+            companyId,
+            userId,
+            assignedToId
+        }
+        });
+
         // 3️⃣ Bulk insert ONLY unique leads
         const createdLeads =
             await ManualLeadsRepository.createBulkManualLead_Csv({
-                data: newLeads,
+                data: leadData,
             });
 
         // 4️⃣ Cleanup uploaded file

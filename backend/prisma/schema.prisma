@@ -55,6 +55,11 @@ model UserAuth {
   calender     Calender[]
   assignedTask Task[]        @relation("Task assignment")
   createdTask  Task[]        @relation("createdTask")
+  assignedLeads Leads[]  @relation("AssignedLeads")
+  assignedManualLeads ManualLeads[]  @relation("AssignedManualLeads")
+  assignedCustomers Customers[]  @relation("AssignedCustomers")
+  assignedManualCustomers ManualCustomers[]  @relation("AssignedManualCustomers")
+  assignedSubmissions Submission[]  @relation("AssignedSubmission")
   queryTickets QueryTicket[]
   ticketchat   QueryTicketChat[]
 
@@ -99,6 +104,8 @@ model Leads {
   company      Company   @relation(fields: [companyId], references: [id])
   workflowId   Int
   workflow     Workflow  @relation(fields: [workflowId], references: [id])
+  assignedToId   Int?
+  assignedTo     UserAuth? @relation("AssignedLeads", fields: [assignedToId], references: [id])
   payload      Json
   status       Status?
   requirements Json?
@@ -118,6 +125,8 @@ model ManualLeads {
   company              Company            @relation(fields: [companyId], references: [id])
   manualLeadCategoryId Int
   manualLeadCategory   ManualLeadCategory @relation(fields: [manualLeadCategoryId], references: [id])
+  assignedToId   Int?
+  assignedTo     UserAuth? @relation("AssignedManualLeads", fields: [assignedToId], references: [id])
   payload              Json
   status               Status?
   requirements         Json?
@@ -136,6 +145,8 @@ model Customers {
   company      Company           @relation(fields: [companyId], references: [id])
   workflowId   Int
   workflow     Workflow          @relation(fields: [workflowId], references: [id])
+  assignedToId   Int?
+  assignedTo     UserAuth? @relation("AssignedCustomers", fields: [assignedToId], references: [id])
   payload      Json
   status       CustomerStatus?
   requirements Json?
@@ -155,6 +166,8 @@ model ManualCustomers {
   company      Company           @relation(fields: [companyId], references: [id])
   manualLeadCategoryId Int
   manualLeadCategory   ManualLeadCategory @relation(fields: [manualLeadCategoryId], references: [id])
+  assignedToId   Int?
+  assignedTo     UserAuth? @relation("AssignedManualCustomers", fields: [assignedToId], references: [id])
   payload      Json
   status       CustomerStatus?
   requirements Json?
@@ -174,6 +187,8 @@ model Submission {
   company      Company             @relation(fields: [companyId], references: [id])
   workflowId   Int
   workflow     Workflow            @relation(fields: [workflowId], references: [id])
+  assignedToId   Int?
+  assignedTo     UserAuth? @relation("AssignedSubmission", fields: [assignedToId], references: [id])
   payload      Json
   status       SubmissionStatus?
   priority     SubmissionPriority?
@@ -391,6 +406,7 @@ model Workflow {
   leads                  Leads[]
   customers              Customers[]
   leadFieldMappingConfig LeadsFieldMappingsConfig?
+  rrPointer              Int?
   isActive               Boolean                   @default(true)
   createdAt              DateTime                  @default(now())
   updatedAt              DateTime                  @updatedAt

@@ -5,6 +5,7 @@ const CustomerRepository = require('../repositories/customersRepository')
 const CompanyRepository = require('../repositories/companyRepository')
 const workflowRepository = require('../repositories/workflowRepository')
 const LeadsFieldMappingRepository = require('../repositories/LeadFieldMappingRepository')
+
 const { Parser } = require('json2csv')
 const { format, startOfDay, endOfDay } = require('date-fns')
 const fs = require('fs')
@@ -110,30 +111,35 @@ const LeadsService = {
 
 
             const lead = await leadsRepository.findLeadById({ leadId })
-
+          console.log("lead is ", lead)
             if (!lead) throw new Error("lead not found");
 
             const updatedLead = await leadsRepository.updateLead({ leadId, updatedData })
 
+            console.log("updated lead is ",updatedLead)
+      
             if (!updatedLead) throw new Error("failed to update lead")
 
             // convert to customer
             if (lead.status !== "CONVERTED" && updatedLead.status === "CONVERTED") {
                 let customer = await CustomerRepository.findCustomerByEmail({ email: updatedLead.payload.email, workflowId: updatedLead.workflowId })
-
+         console.log("customer is ", customer)
                 // check customer exist or not
                 if (!customer) {
-                    await CustomerRepository.createCustomer({
+                  const fine =   await CustomerRepository.createCustomer({
                         data: {
                             userId: updatedLead.userId,
                             companyId: updatedLead.companyId,
                             workflowId: updatedLead.workflowId,
+                            assignedToId : updatedLead.assignedToId !== null ? updatedLead.assignedToId : null,
                             payload: updatedLead.payload,
                             tag: updatedLead.tag,
-                            requirements: updatedLead.requirement,
+                            requirements: updatedLead.requirements,
                             note: updatedLead.note
                         }
                     })
+
+                    console.log(fine)
                 }
             }
 
@@ -182,7 +188,7 @@ const LeadsService = {
         }
     },
 
-        async GetAllWorkflow_Leads({ companyId }) {
+    async GetAllWorkflow_Leads({ companyId }) {
 
         try {
 
@@ -214,14 +220,23 @@ const LeadsService = {
         }
     }
     ,
-    async bulkUploadLead({ userId, workflowId, filePath }) {
+    async bulkUploadLead({ userId, workflowId,assignedUserIds, filePath }) {
         // console.log("hitting this")
         const User = await UserAuthRepository.findById(userId);
-      
+       const Employees = await CompanyRepository.getCompanyEmployees(User.companyId)
         if (!User) throw new Error("User not found");
         const companyId = User.companyId;
 
         const results = [];
+        let assignees;
+
+        if(Array.isArray(assignedUserIds) && assignedUserIds.length > 0){
+            assignees = assignedUserIds
+        }else{
+            assignees = Employees?.users?.map((user) =>user.id) ?? []
+        }
+
+
 
         // wrap csv parsing in a promise so we can await it
         await new Promise((resolve, reject) => {
@@ -256,13 +271,22 @@ const LeadsService = {
             }
         });
 
+        let index = 0;
         // prepare data for Prisma
-        const leadData = newLeads.map((lead) => ({
+        const leadData = newLeads.map((lead) => {
+
+            const assignedToId =  assignees.length > 0 ? assignees[index % assignees.length] : null;
+            
+             index++;
+
+            return {
             payload: lead,
             workflowId,
             companyId,
-            userId
-        }));
+            userId,
+            assignedToId
+        }
+        });
 
         // console.log(leadData)
         // create new leads in DB
@@ -273,11 +297,12 @@ const LeadsService = {
         return {
             success: true,
             message: "Uploaded CSV File Successfully",
-            newLeads: createdLeads,
+            createdLeads,
             duplicateLeads
         };
     },
- async Export_csv({ status, priority, startDate, endDate, workflowId }) {
+
+    async Export_csv({ status, priority, startDate, endDate, workflowId }) {
   try {
     let leads = [];
 

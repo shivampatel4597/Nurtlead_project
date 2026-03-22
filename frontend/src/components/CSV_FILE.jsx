@@ -1,11 +1,14 @@
-import React, { useRef, useState } from "react";
-import { FileDown, ArrowDownToLine, UploadCloud } from "lucide-react";
-import { useDispatch } from "react-redux";
-import { csvUpload} from "../redux/features/leadSlice";
-import { Manual_csvUpload } from "../redux/features/ManualLeadSlice";
+import React, { useRef, useState, useEffect } from "react";
+import { ArrowDownToLine, UploadCloud, LoaderCircle } from "lucide-react";
 import { toast } from "react-toastify";
-import { LoaderCircle } from "lucide-react";
+import { useSelector, useDispatch } from "react-redux";
+
+import { csvUpload } from "../redux/features/leadSlice";
+import { Manual_csvUpload } from "../redux/features/ManualLeadSlice";
+import { fetchUsers } from "../redux/features/userSlice";
+
 import parseAndFilterDuplicates from "../../config/ParseCsvduplicate";
+
 import {
   Dialog,
   DialogContent,
@@ -13,184 +16,238 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
-const CSV_FILE = ({ setShowImportBox, selectedCategory , idType }) => {
- 
+const CSV_FILE = ({ setShowImportBox, selectedCategory, idType }) => {
   const dispatch = useDispatch();
-    const [loading, setLoading] = React.useState(false)
+  const users = useSelector((state) => state.user.users);
+
   const fileInputRef = useRef(null);
+
   const [file, setFile] = useState(null);
-  // const [templateDownloaded, setTemplateDownloaded] = useState(true);
+  const [parsedCsv, setParsedCsv] = useState(null);
+  const [leads, setLeads] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [selectedUserIds, setSelectedUserIds] = useState([]);
+
+  useEffect(() => {
+    dispatch(fetchUsers());
+  }, [dispatch]);
+
+  const handleSelectUser = (userId) => {
+    setSelectedUserIds((prev) =>
+      prev.includes(userId)
+        ? prev.filter((id) => id !== userId)
+        : [...prev, userId]
+    );
+  };
 
   const handleInputClick = () => {
-   
-    if (fileInputRef.current) {
-      fileInputRef.current.value = null;
-      fileInputRef.current.click();
+    fileInputRef.current?.click();
+  };
+
+  const handleChange = async (e) => {
+    const selectedFile = e.target.files[0];
+    if (!selectedFile) return;
+
+    try {
+      const parsed = await parseAndFilterDuplicates(selectedFile);
+
+      if (parsed.uniqueRows.length === 0) {
+        toast.error("No valid unique rows found in CSV");
+        return;
+      }
+
+      setFile(selectedFile);
+      setParsedCsv(parsed);
+      setLeads(parsed.uniqueRows.length);
+    } catch (err) {
+      toast.error("Failed to read CSV file");
     }
   };
 
-  const handleChange = (e) => {
-    setFile(e.target.files[0]);
+  /* 🔥 Lead distribution logic */
+  const getLeadDistribution = () => {
+    if (!leads || selectedUserIds.length === 0) return {};
+
+    const base = Math.floor(leads / selectedUserIds.length);
+    let remainder = leads % selectedUserIds.length;
+
+    const distribution = {};
+
+    selectedUserIds.forEach((userId) => {
+      distribution[userId] = base + (remainder > 0 ? 1 : 0);
+      if (remainder > 0) remainder--;
+    });
+
+    return distribution;
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  setLoading(true);
+  const leadDistribution = getLeadDistribution();
 
-  if (!file) return;
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  try {
-    // ✅ FRONTEND DUPLICATE FILTER
-    const {
-          uniqueRows,
-          duplicateRows,
-          uniqueCsv,
-          duplicateCsv
-        } =
-      await parseAndFilterDuplicates(file);
-      console.log(uniqueCsv)
-// console.log("unque rows", uniqueRows)
-// console.log("duplicate", duplicateRows)
-    if (uniqueRows.length === 0) {
-      toast.error("No valid unique rows found in CSV");
-      setLoading(false);
-      return;
-    }
+    if (!file || !parsedCsv) return;
 
+    setLoading(true);
 
+    try {
+      const { uniqueCsv } = parsedCsv;
+      let res;
 
-    let res;
+      if (idType === "workflow") {
+        res = await dispatch(
+          csvUpload({
+            csvfile: uniqueCsv,
+            workflowId: selectedCategory.id,
+            assignedUserIds: selectedUserIds,
+          })
+        ).unwrap();
+      } else {
+        res = await dispatch(
+          Manual_csvUpload({
+            csvfile: uniqueCsv,
+            manualLeadCategoryId: selectedCategory.id,
+            assignedUserIds: selectedUserIds,
+          })
+        ).unwrap();
+      }
 
-    if (idType === "workflow") {
-      res = await dispatch(
-        csvUpload({
-          csvfile: uniqueCsv, // ✅ send clean data
-          workflowId: selectedCategory.id,
-        })
-      ).unwrap();
-    } else {
-      res = await dispatch(
-        Manual_csvUpload({
-          csvfile: uniqueCsv, // ✅ send clean data
-          manualLeadCategoryId: selectedCategory.id,
-        })
-      ).unwrap();
-    }
-
-    setFile(null);
-    setShowImportBox(false);
-    setTemplateDownloaded(false);
-    setLoading(false);
-
-    toast.success(
-      `✅ Uploaded ${res?.result?.createdLeads.count} leads | ⚠️ ${res.result.duplicateLeads} duplicates skipped`
+  toast.success(
+      `✅ Uploaded ${res?.result?.createdLeads.count} leads | ⚠️ ${res.result.duplicateLeads.length} duplicates skipped`
     );
-  } catch (err) {
-    setLoading(false)
-   if(err?.type === "INVALID_HEADERS"){ 
-    toast.error("Invalid CSV format (Download Template)")
-    return
-   }
-    toast.error("❌ Failed to upload CSV file!");
 
-  }
-};
 
+      setShowImportBox(false);
+    } catch (err) {
+      toast.error("❌ Failed to upload CSV file");
+    } finally {
+      setLoading(false);
+      setFile(null);
+      setParsedCsv(null);
+      setLeads(0);
+      setSelectedUserIds([]);
+    }
+  };
 
   const handleDownloadTemplate = () => {
-    const headers = ["name", "email", "phone",];
+    const headers = ["name", "email", "phone"];
     const csvContent =
       "data:text/csv;charset=utf-8," + headers.join(",") + "\n";
-    const encodedUri = encodeURI(csvContent);
+
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "lead_template.csv");
+    link.href = encodeURI(csvContent);
+    link.download = "lead_template.csv";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-   
   };
 
   return (
-    <Dialog open={true} onOpenChange={() => setShowImportBox(false)}>
-      <DialogContent className="w-full max-w-md rounded-2xl shadow-xl bg-white p-6">
-        {/* Header */}
-        <DialogHeader className="border-b pb-4 mb-4">
-          <DialogTitle className="text-xl font-semibold text-gray-800">
-            Import CSV
-          </DialogTitle>
+    <Dialog open onOpenChange={() => setShowImportBox(false)}>
+      <DialogContent className="max-w-md h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Import CSV</DialogTitle>
           <p className="text-sm text-gray-500">
-            Upload your leads using the provided CSV format.
+            Upload leads using the CSV template.
           </p>
         </DialogHeader>
 
-        {/* Sample Download */}
-        <div className="flex items-center justify-between mb-4">
-          <p className="text-base font-medium text-gray-600">Need a sample?</p>
-          <button
-            onClick={handleDownloadTemplate}
-            className="cursor-pointer px-3 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white text-sm flex items-center gap-2 transition-all duration-300"
-          >
-            <ArrowDownToLine size={16} /> Download
-          </button>
-        </div>
-
-        {/* File Upload */}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-          <div
-            onClick={handleInputClick}
-            className="flex flex-col items-center justify-center gap-2 p-6 rounded-lg border-2 transition-all duration-300 
-             
-                border-dashed border-blue-400 hover:border-blue-500 bg-blue-50 cursor-pointer
-                
-            "
-          >
-            <UploadCloud className="w-8 h-8 text-gray-500" />
-            {file ? (
-              <p className="text-gray-700 text-sm font-medium truncate max-w-xs">
-                {file.name}
-              </p>
-            ) : (
-              <p
-                className="text-sm 
-                 text-gray-500
-              "
-              >
-         
-                   Click to select CSV file
-          
-              </p>
-            )}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Download Template */}
+          <div className="flex justify-between items-center">
+            <p className="text-sm">Need a sample?</p>
+            <button
+              type="button"
+              onClick={handleDownloadTemplate}
+              className="flex items-center gap-2 text-sm bg-green-500 text-white px-3 py-2 rounded"
+            >
+              <ArrowDownToLine size={16} /> Download
+            </button>
           </div>
 
+          {/* Hidden input */}
           <input
             type="file"
             ref={fileInputRef}
             onChange={handleChange}
             className="hidden"
-           
           />
 
-          {/* Footer Buttons */}
-          <DialogFooter className="flex justify-end gap-3 pt-4 border-t">
+          <p className="text-sm font-medium">Total leads: {leads}</p>
+
+          {/* Upload Box */}
+          <div
+            onClick={handleInputClick}
+            className="border-2 border-dashed p-6 rounded-lg text-center cursor-pointer bg-blue-50"
+          >
+            <UploadCloud className="mx-auto mb-2" />
+            {file ? <p>{file.name}</p> : <p>Click to select CSV file</p>}
+          </div>
+
+          {/* User Selection with Lead Count */}
+          <ScrollArea className="h-40 border rounded">
+            {users.map((user) => {
+              const assignedLeads = leadDistribution[user.id] || 0;
+              const isSelected = selectedUserIds.includes(user.id);
+
+              return (
+                <div
+                  key={user.id || user._id}
+                  className="flex items-center justify-between p-2 hover:bg-gray-50"
+                >
+                  <div className="flex items-center gap-3">
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={() => handleSelectUser(user.id)}
+                    />
+
+                    <Avatar>
+                      <AvatarImage src={user?.details?.image} />
+                      <AvatarFallback>
+                        {user?.details?.name?.[0] || "U"}
+                      </AvatarFallback>
+                    </Avatar>
+
+                    <div>
+                      <p className="text-sm font-medium">
+                        {user?.details?.name}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {user?.details?.email}
+                      </p>
+                    </div>
+                  </div>
+
+                  {isSelected && (
+                    <span className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded">
+                      {assignedLeads} leads
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </ScrollArea>
+
+          {/* Footer */}
+          <DialogFooter>
             <button
               type="button"
               onClick={() => setShowImportBox(false)}
-              className="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 font-medium transition-all duration-300"
+              className="bg-red-500 text-white px-4 py-2 rounded"
             >
               Cancel
             </button>
+
             <button
               type="submit"
-              className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
-              !file
-                  ? "bg-gray-300 text-gray-600 cursor-not-allowed"
-                  : "bg-blue-500 text-white hover:bg-blue-600"
-              }`}
-              disabled={ !file}
+              disabled={!file || loading}
+              className="bg-blue-500 text-white px-4 py-2 rounded"
             >
-          {loading ? <LoaderCircle className='animate-spin' /> : 'Submit'}
+              {loading ? <LoaderCircle className="animate-spin" /> : "Submit"}
             </button>
           </DialogFooter>
         </form>

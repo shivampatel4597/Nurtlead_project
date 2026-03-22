@@ -7,14 +7,22 @@ import {
   getPaginationRowModel
 } from '@tanstack/react-table';
 import { Button } from "@/components/ui/button";
-
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { useDispatch, useSelector } from "react-redux";
 import { EyeIcon, PenBox, Beer, Plus, ArrowDownToLine, MoveDown, FileDown } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
 import CSV_FILE from "../components/CSV_FILE";
 // import View_lead from "../components/View_lead";
 import View_Manual_lead from "./View_Manual_lead";
-
+import { fetchUsers } from "../redux/features/userSlice";
 import { rolePermissions } from "../config/permissions";
 import { format } from "date-fns";
 import Export_filter from "../components/Export_filter";
@@ -26,7 +34,7 @@ import {fetch_AllManualLeads, fetch_SpecificManualLeads, deleteLeads , Manual_le
 import Add_columns from "../components/Add_columns";
 import CreateWorkflow_form from "../components/workflows/CreateWorkflow_form";
 import { toast } from 'react-toastify';
-
+import { updateLeads } from "../redux/features/ManualLeadSlice";
 
 
 
@@ -40,6 +48,7 @@ const ManualLeads = ({onEdit}) => {
   const [showRightSidebar, setShowRightSidebar] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const user_info = useSelector(state => state.auth.user);
+  const users = useSelector((state) => state.user.users);
   const manuaLeadCategories = useSelector((state) => state.manualLeadCategory.manuaLeadCategories)
   const manuaLeadCategoryLoading = useSelector((state) => state.manualLeadCategory.manuaLeadCategoryLoading)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
@@ -88,6 +97,9 @@ const ManualLeads = ({onEdit}) => {
 
   }, [dispatch, selectedManualCategory?.id, user_info?.company?.id]);
 
+      useEffect(() => {
+      dispatch(fetchUsers());
+    }, [dispatch]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -148,6 +160,20 @@ const ManualLeads = ({onEdit}) => {
   const handleEditLead = useCallback((id) => {
  onEdit(id);
   }, []);
+
+    const handleAssignLead = useCallback(async ({leadId, assignedToId})=>{
+      try{
+      const result = await dispatch (updateLeads({ id:leadId, update: {assignedToId}}));
+                if (updateLeads.fulfilled.match(result)) {
+                    toast.success(result.payload?.message || 'Lead assigned successfully');
+                } else {
+                    toast.error(result.payload?.message || 'Failed to assigned lead');
+                }
+  
+      }catch(error){
+  toast.error(result.payload?.message || 'Failed to update lead');
+      }
+    })
 
   const data = useMemo(() => {
     const baseData =
@@ -229,6 +255,33 @@ const ManualLeads = ({onEdit}) => {
           return <span className={`px-4 py-1 rounded-md text-xs font-semibold ${color}`}>{value}</span>;
         }
       }),
+
+           columnHelper.accessor("assignedToId", {
+              header: "Assigned To",
+              cell: info => {
+                const assignedToId = info.getValue();
+                 const leadId= info.row.original.id;
+      
+                return (<Select onValueChange = {( assignedToId)=> handleAssignLead({leadId, assignedToId})} value={assignedToId ?? ""}>
+            <SelectTrigger className="w-[150px]">
+              <SelectValue placeholder="Assign Lead" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Employees</SelectLabel>
+                {
+                  users && users.map((user)=>(
+          <SelectItem value={user?.details?.userId}>{user?.details?.name}</SelectItem>
+                  ))
+                }
+            
+                
+              </SelectGroup>
+            </SelectContent>
+          </Select>);
+              }
+            }),
+
       columnHelper.accessor("status", {
         header: "Status",
         cell: info => {

@@ -1,7 +1,8 @@
 "use client"
 
-import { ChevronRight } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import { NavLink, useLocation } from "react-router-dom"
+import { useEffect, useState } from "react"
 
 import {
   Collapsible,
@@ -13,7 +14,6 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
-  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
@@ -23,6 +23,20 @@ import {
 
 export function NavMain({ items }) {
   const location = useLocation()
+  const [openItem, setOpenItem] = useState(null)
+
+  // ✅ Auto-open parent if route matches
+  useEffect(() => {
+    const activeParent = items.find(
+      (item) =>
+        item.children?.some((c) => location.pathname === c.path) ||
+        location.pathname === item.path
+    )
+
+    if (activeParent) {
+      setOpenItem(activeParent.name)
+    }
+  }, [location.pathname, items])
 
   return (
     <SidebarGroup>
@@ -30,7 +44,7 @@ export function NavMain({ items }) {
 
       <SidebarMenu>
         {items.map((item) => {
-          // auto-open parent if any child is active
+          const isOpen = openItem === item.name
           const isParentActive =
             item.children?.some((c) => location.pathname === c.path) ||
             location.pathname === item.path
@@ -38,83 +52,63 @@ export function NavMain({ items }) {
           return (
             <Collapsible
               key={item.name}
-              asChild
-              defaultOpen={isParentActive}
+              open={isOpen}
+              onOpenChange={() =>
+                setOpenItem(isOpen ? null : item.name)
+              }
             >
               <SidebarMenuItem className="mb-5">
                 {/* ===== Parent ===== */}
-                <SidebarMenuButton
-                  asChild
-                  className="
+                <CollapsibleTrigger asChild>
+                  <SidebarMenuButton
+                    data-active={isParentActive ? "true" : undefined}
+                    className="
+                      flex justify-between items-center
                       hover:bg-purple-500 hover:text-white
                       data-[active=true]:bg-purple-500
                       data-[active=true]:text-white
                     "
-                >
-                  <NavLink
-                    to={
-                      item.children?.length
-                        ? item.children[0].path
-                        : item.path
-                    }
-                    data-active={isParentActive ? "true" : undefined}
                   >
-                    <item.icon />
-                    <span>{item.name}</span>
-                  </NavLink>
-                </SidebarMenuButton>
+                    <div className="flex items-center gap-2">
+                      <item.icon  size={17}/>
+                      <span className="text-base">{item.name}</span>
+                    </div>
 
-                {/* ===== Toggle arrow ===== */}
+                    {item.children?.length && (
+                      <ChevronDown
+                        className={`transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    )}
+                  </SidebarMenuButton>
+                </CollapsibleTrigger>
+
+                {/* ===== Submenu ===== */}
                 {item.children?.length && (
-                  <>
-                    <CollapsibleTrigger asChild>
-                      <SidebarMenuAction
-                        className={`
-      bg-transparent
-      hover:bg-transparent
-      focus:bg-transparent
-      active:bg-transparent
-      focus-visible:ring-0
-      focus-visible:ring-offset-0
-
-      transition-transform duration-200
-      data-[state=open]:rotate-90
- 
-
-      ${isParentActive ? "[&_svg]:text-white" : "[&_svg]:text-black"}
-    `}
-                      >
-                        <ChevronRight />
-                      </SidebarMenuAction>
-                    </CollapsibleTrigger>
-
-
-
-                    {/* ===== Submenu ===== */}
-                    <CollapsibleContent>
-                      <SidebarMenuSub>
-                        {item.children.map((subItem) => (
-               <SidebarMenuSubItem key={subItem.name}>
-  <NavLink to={subItem.path} end>
-    {({ isActive }) => (
-      <SidebarMenuSubButton
-        data-active={isActive ? "true" : undefined}
-        className="
-          hover:text-gray-700
-          data-[active=true]:border-1 border-ggray-400
-          data-[active=true]:text-black
-        "
-      >
-        {subItem.name}
-      </SidebarMenuSubButton>
-    )}
-  </NavLink>
-</SidebarMenuSubItem>
-
-                        ))}
-                      </SidebarMenuSub>
-                    </CollapsibleContent>
-                  </>
+                  <CollapsibleContent>
+                    <SidebarMenuSub>
+                      {item.children.map((subItem) => (
+                        <SidebarMenuSubItem key={subItem.name}>
+                          <NavLink to={subItem.path} end>
+                            {({ isActive }) => (
+                              <SidebarMenuSubButton
+                                data-active={isActive ? "true" : undefined}
+                                className="
+                                text-sm
+                                  hover:text-gray-700
+                                  
+                                  data-[active=true]:text-black
+                                "
+                              >
+                                {subItem.name}
+                              </SidebarMenuSubButton>
+                            )}
+                          </NavLink>
+                        </SidebarMenuSubItem>
+                      ))}
+                    </SidebarMenuSub>
+                  </CollapsibleContent>
                 )}
               </SidebarMenuItem>
             </Collapsible>

@@ -22,7 +22,7 @@ export const fetch_SpecificManualLeads = createAsyncThunk("manual_leads/manualca
 export const createManualLeads = createAsyncThunk("manual_leads/create_manual_lead", async (leadsDetails) => {
 
     const res = await axiosInstance.post('/manual_leads/create_manual_lead', leadsDetails)
-    console.log(res.data)
+
 
     return res.data
 })
@@ -33,7 +33,7 @@ export const updateLeads = createAsyncThunk("manual_leads/update", async ({ id, 
     try {
 
         const res = await axiosInstance.put(`/manual_leads/${id}`, update)
-        console.log(res.data)
+      
 
         return res.data
     }
@@ -45,7 +45,7 @@ export const updateLeads = createAsyncThunk("manual_leads/update", async ({ id, 
 
 
 export const createColumns = createAsyncThunk("manual_leads/create_columns", async ({ workflowId, columnDetails }) => {
-    console.log(columnDetails)
+
     const res = await axiosInstance.post('/manual_leads/add_columns', { workflowId, columnDetails })
 
     return res.data
@@ -57,16 +57,17 @@ export const deleteLeads = createAsyncThunk("manual_leads/delete", async ({ id }
     return res.data
 })
 
-export const Manual_csvUpload = createAsyncThunk("manual_leads/csv_upload", async ({ csvfile, manualLeadCategoryId }) => {
-console.log("hitting this manual l ead csv upload")
+export const Manual_csvUpload = createAsyncThunk("manual_leads/csv_upload", async ({ csvfile, manualLeadCategoryId,  assignedUserIds }) => {
+
     const formData = new FormData()
     formData.append("file", csvfile)
     formData.append("manualLeadCategoryId", manualLeadCategoryId)
+    formData.append("assignedUserIds", JSON.stringify(assignedUserIds))
 
     const res = await axiosInstance.post('manual_leads/csv_upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
     })
-console.log(res.data)
+
     return res.data
 })
 

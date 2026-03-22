@@ -23,10 +23,10 @@ const workflowRepository = {
             data: worflowDetails
         })
     },
-    async updateWorkflow({ workflowId, appConnectionId }) {
+    async updateWorkflow({ workflowId, update }) {
         return prisma.workflow.update({
             where: { id: workflowId },
-            data: { appConnectionId }
+            data: update
         })
     },
 

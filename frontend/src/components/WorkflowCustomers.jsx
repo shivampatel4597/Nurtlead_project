@@ -2,14 +2,25 @@ import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchAllCustomer, fetchWorkflow_Customer, customerExport } from "../redux/features/customerSlice";
 import { fetchWorkflows } from "../redux/features/Workflow_Slice";
+import { fetchUsers } from "../redux/features/userSlice";
 import WorkflowSelect from "./WorkflowSelect";
 import SelectColumns from "./SelectColumns";
 import Export_filter from "./Export_filter";
 import View_Customer from "./View_Customer";
+import { updateCustomers } from "../redux/features/customerSlice";
 import { rolePermissions } from "../config/permissions";
 import { EyeIcon, PenBox , FileDown} from "lucide-react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   useReactTable,
   getCoreRowModel,
@@ -18,14 +29,15 @@ import {
   flexRender,
 } from "@tanstack/react-table";
 import { format } from "date-fns";
-
+import { toast } from 'react-toastify';
 const WorkflowCustomers = ({onEdit}) => {
 
   const dispatch = useDispatch();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [showRightSidebar, setShowRightSidebar] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const userInfo = useSelector((state) => state.auth.user);
+   const users = useSelector((state) => state.user.users);
   const workflows = useSelector((state) => state.workflow.workflows);
   const workflowLoading = useSelector((state) => state.workflow.loading);
   const workflowError = useSelector((state) => state.workflow.error);
@@ -73,6 +85,11 @@ const WorkflowCustomers = ({onEdit}) => {
 
   }, [dispatch, selectedWorkflow?.id, userInfo?.company?.id]);
 
+  
+      useEffect(() => {
+      dispatch(fetchUsers());
+    }, [dispatch]);
+
   // Debounce search
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(search), 500);
@@ -115,6 +132,23 @@ const WorkflowCustomers = ({onEdit}) => {
   const handleEditCustomer = useCallback((id) => {
     onEdit(id);
   }, []);
+
+   const handleAssignLead = useCallback(async ({leadId, assignedToId})=>{
+      try{
+      const result = await dispatch(updateCustomers({ id:leadId, update: {assignedToId}}));
+
+      
+                if (updateCustomers.fulfilled.match(result)) {
+                    toast.success(result.payload?.message || 'Customer assigned successfully');
+                } else {
+                    toast.error(result.payload?.message || 'Failed to assigned customer');
+                }
+  
+      }catch(error){
+  toast.error(result.payload?.message || 'Failed to update customer');
+      }
+    })
+
   // ✅ Table data
   const data = useMemo(() => {
     const baseData =
@@ -180,6 +214,33 @@ const WorkflowCustomers = ({onEdit}) => {
         header: "Priority",
         cell: (info) => info.getValue() ?? "—",
       }),
+
+              columnHelper.accessor("assignedToId", {
+              header: "Assigned To",
+              cell: info => {
+                const assignedToId = info.getValue();
+                 const leadId= info.row.original.id;
+      
+                return (<Select onValueChange = {( assignedToId)=> handleAssignLead({leadId, assignedToId})} value={assignedToId ?? ""}>
+            <SelectTrigger className="w-[150px]">
+              <SelectValue placeholder="Assign Lead" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Employees</SelectLabel>
+                {
+                  users && users.map((user)=>(
+          <SelectItem value={user?.details?.userId}>{user?.details?.name}</SelectItem>
+                  ))
+                }
+            
+                
+              </SelectGroup>
+            </SelectContent>
+          </Select>);
+              }
+            }),
+
       columnHelper.accessor("status", {
         header: "Status",
         cell: (info) => info.getValue() ?? "—",

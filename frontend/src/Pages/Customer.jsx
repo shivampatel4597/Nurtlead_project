@@ -1,78 +1,97 @@
-import React from 'react'
-import { useState } from 'react';
+import React, { useState } from "react";
+
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import WorkflowCustomers from '../components/WorkflowCustomers';
-import ManualCustomers from '../components/ManualCustomers';
-import EditCustomer from '../components/Editcustomer';
-import EditManualCustomer from '../components/EditManualCustomer';
-import { set } from 'date-fns';
-const Customer = () => {   
-    const [selectedCustomerType, setSelectedCustomerType] = useState("Workflow Customers");
-    const [selectedCustomerId, setSelectedCustomerId] = useState(null);
-    const [selectedManualCustomerId, setSelectedManualCustomerId] = useState(null);
-    const [openCustomer_EditModal, setOpenCustomerEditModal] = useState(false);
-    const [openManualCustomer_EditModal, setOpenManualCustomerEditModal] = useState(false);
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@/components/ui/tabs";
+
+import WorkflowCustomers from "../components/WorkflowCustomers";
+import ManualCustomers from "../components/ManualCustomers";
+import EditCustomer from "../components/Editcustomer";
+import EditManualCustomer from "../components/EditManualCustomer";
+
+const Customer = () => {
+  const [selectedCustomerId, setSelectedCustomerId] = useState(null);
+  const [selectedManualCustomerId, setSelectedManualCustomerId] = useState(null);
+
+  const [openCustomer_EditModal, setOpenCustomerEditModal] = useState(false);
+  const [openManualCustomer_EditModal, setOpenManualCustomerEditModal] =
+    useState(false);
 
   const handleEditCustomer = (id) => {
     setSelectedCustomerId(id);
-   setOpenCustomerEditModal(true);
+    setOpenCustomerEditModal(true);
   };
 
   const handleEditManualCustomer = (id) => {
     setSelectedManualCustomerId(id);
-   setOpenManualCustomerEditModal(true);
-  }
+    setOpenManualCustomerEditModal(true);
+  };
 
   return (
     <>
-
-    <EditCustomer
+      {/* 🔥 Edit Modals (mounted once) */}
+      <EditCustomer
         selectedUser={selectedCustomerId}
         openEditModal={openCustomer_EditModal}
         setOpenEditModal={setOpenCustomerEditModal}
       />
 
       <EditManualCustomer
-       selectedUser={selectedManualCustomerId}
+        selectedUser={selectedManualCustomerId}
         openEditModal={openManualCustomer_EditModal}
         setOpenEditModal={setOpenManualCustomerEditModal}
       />
-     {/* Select Customer Category */}
-          <div className="mb-2 mt-2 flex items-center justify-between">
-            <p className="font-medium text-xl italic text-gray-600 ml-10">
-              {`${selectedCustomerType} selected.`}
-            </p>
-    
-            <Select onValueChange={(value) => setSelectedCustomerType(value)}>
-              <SelectTrigger className="w-auto border rounded-md border-2 border-gray-500 bg-purple-200 text-md  shadow-md">
-                <SelectValue placeholder="Customer Category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="Workflow Customers">Workflow Customers</SelectItem>
-                  <SelectItem value="Manual Category Customers">Manual Category Customers</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
 
-       
-      {selectedCustomerType === "Workflow Customers" ? (
-    <WorkflowCustomers onEdit={handleEditCustomer}/>
-      ) : (
- <ManualCustomers onEdit={handleEditManualCustomer}/>
-      )}
+      {/* 🔥 Customer Category Tabs */}
+      <Tabs defaultValue="workflow" className="w-full">
+        {/* Header */}
+        <div className="mb-2 mt-2 flex items-center justify-between">
+          <TabsList className="bg-purple-500">
+            <TabsTrigger
+              value="workflow"
+              className="
+                text-white
+                data-[state=active]:bg-white
+                data-[state=active]:text-purple-600
+                data-[state=active]:shadow
+                rounded-md
+                px-4
+              "
+            >
+              Workflow Customers
+            </TabsTrigger>
+
+            <TabsTrigger
+              value="manual"
+              className="
+                text-white
+                data-[state=active]:bg-white
+                data-[state=active]:text-purple-600
+                data-[state=active]:shadow
+                rounded-md
+                px-4
+              "
+            >
+              Manual Category Customers
+            </TabsTrigger>
+          </TabsList>
+        </div>
+
+        {/* Workflow Customers */}
+        <TabsContent value="workflow">
+          <WorkflowCustomers onEdit={handleEditCustomer} />
+        </TabsContent>
+
+        {/* Manual Customers */}
+        <TabsContent value="manual">
+          <ManualCustomers onEdit={handleEditManualCustomer} />
+        </TabsContent>
+      </Tabs>
     </>
- 
-  )
-}
+  );
+};
 
-export default Customer
+export default Customer;

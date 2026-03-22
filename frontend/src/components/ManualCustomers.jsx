@@ -1,14 +1,23 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetch_AllManualCustomers, fetch_SpecificManualCustomers , ManualCustomer_Export} from "../redux/features/ManualCustomerSlice";
+import { fetch_AllManualCustomers, fetch_SpecificManualCustomers , ManualCustomer_Export, updateManualCustomers} from "../redux/features/ManualCustomerSlice";
 import Export_filter from "./Export_filter";
 import { fetchManual_LeadCategory } from "../redux/features/ManualLeadCategoryslice";
-
+import { fetchUsers } from "../redux/features/userSlice";
 import WorkflowSelect from "./WorkflowSelect";
 import SelectColumns from "./SelectColumns";
-import View_Customer from "./View_Customer";
+
 import View_Manual_Customer from "./View_Manual_Customer";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { rolePermissions } from "../config/permissions";
 import { EyeIcon, PenBox, FileDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -22,7 +31,7 @@ import {
 } from "@tanstack/react-table";
 
 import { format } from "date-fns";
-
+import { toast } from 'react-toastify';
 const columnHelper = createColumnHelper();
 
 const ManualCustomers = ({onEdit}) => {
@@ -30,6 +39,7 @@ const ManualCustomers = ({onEdit}) => {
   const navigate = useNavigate();
 
   const userInfo = useSelector((state) => state.auth.user);
+  const users = useSelector((state) => state.user.users);
   const permissions = rolePermissions[userInfo?.role?.toLowerCase()];
 
   const categories = useSelector(
@@ -76,6 +86,11 @@ const ManualCustomers = ({onEdit}) => {
     }
   }, [dispatch, selectedManualCategory.id, userInfo?.company?.id]);
 
+  
+      useEffect(() => {
+      dispatch(fetchUsers());
+    }, [dispatch]);
+
   // debounce search
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(search), 500);
@@ -86,6 +101,23 @@ const ManualCustomers = ({onEdit}) => {
  const handleEditCustomer = useCallback((id) => {
     onEdit(id);
   }, []);
+
+     const handleAssignLead = useCallback(async ({leadId, assignedToId})=>{
+        try{
+        const result = await dispatch(updateManualCustomers({ id:leadId, update: {assignedToId}}));
+  
+        
+                  if (updateManualCustomers.fulfilled.match(result)) {
+                      toast.success(result.payload?.message || 'Customer assigned successfully');
+                  } else {
+                      toast.error(result.payload?.message || 'Failed to assigned customer');
+                  }
+    
+        }catch(error){
+    toast.error(result.payload?.message || 'Failed to update customer');
+        }
+      })
+
   // ✅ filter + sort
   const data = useMemo(() => {
     const base =
@@ -134,6 +166,31 @@ const ManualCustomers = ({onEdit}) => {
             : "—",
       }),
       ...payloadColumns,
+         columnHelper.accessor("assignedToId", {
+                    header: "Assigned To",
+                    cell: info => {
+                      const assignedToId = info.getValue();
+                       const leadId= info.row.original.id;
+            
+                      return (<Select onValueChange = {( assignedToId)=> handleAssignLead({leadId, assignedToId})} value={assignedToId ?? ""}>
+                  <SelectTrigger className="w-[150px]">
+                    <SelectValue placeholder="Assign Lead" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectLabel>Employees</SelectLabel>
+                      {
+                        users && users.map((user)=>(
+                <SelectItem value={user?.details?.userId}>{user?.details?.name}</SelectItem>
+                        ))
+                      }
+                  
+                      
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>);
+                    }
+                  }),
       columnHelper.accessor("note", {
         header: "Note",
         cell: (info) => info.getValue() ?? "—",

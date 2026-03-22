@@ -173,7 +173,7 @@ const Primarydashboard = () => {
         <div>
           {cardsLoading ? (
             // 🔹 Shimmer effect while loading
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 py-6 mt-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-6 mt-6">
               {[...Array(4)].map((_, index) => (
                 <div
                   key={index}
@@ -198,7 +198,7 @@ const Primarydashboard = () => {
             </div>
           ) : (
             // 🔹 Actual data once loaded
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 py-6 mt-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-6 mt-6">
               {stats
                 .filter((card) => card.roles.includes(role))
                 .map((card, index) => (
